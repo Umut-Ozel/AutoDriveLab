@@ -7,6 +7,7 @@
     "home": "Ana Sayfa",
     "catalog": "Araç Kataloğu",
     "compare": "Karşılaştır",
+    "simulator": "Simülatör",
     "explore": "Kataloğu Keşfet"
   },
   "hero": {
@@ -50,6 +51,7 @@
   "detail": {
     "backToCatalog": "Kataloğa Dön",
     "compareVehicle": "Karşılaştır",
+    "simulateVehicle": "Simülatörde Aç",
     "overview": "Genel Bakış",
     "telemetryTitle": "Performans Telemetrisi",
     "specsTitle": "Teknik Özellikler",
@@ -167,6 +169,61 @@
     "higherBetter": "Yüksek avantajlı",
     "lowerBetter": "Düşük avantajlı",
     "notEnoughVehicles": "Karşılaştırma yapabilmek için katalogda en az 2 araç bulunmalıdır."
+  },
+  "simulator": {
+    "eyebrow": "BOYLAMSAL ARAÇ DİNAMİĞİ",
+    "title": "Vites Oranı & Hızlanma Simülatörü",
+    "subtitle": "Gerçek tork eğrisi, şanzıman dişli oranları, lastik tutunma limiti ve aerodinamik dirençle 0–25 sn hızlanma telemetrisini canlı simüle edin.",
+    "physicsBadge": "Fizik Tabanlı Simülasyon",
+    "selectVehicle": "Araç Seçin",
+    "inspectDetail": "Araç Detayı",
+    "controlsTitle": "Mühendislik Parametreleri (Sandbox)",
+    "resetFactory": "Fabrika Ayarlarına Sıfırla",
+    "factoryLabel": "Fabrika",
+    "modifiedLabel": "Özel Ayar",
+    "sliders": {
+      "finalDrive": "Son Dişli Oranı (Final Drive)",
+      "weight": "Araç Ağırlığı / Balast",
+      "shiftRpm": "Vites Atma Devri (Shift RPM)",
+      "cd": "Hava Direnci (Cd)"
+    },
+    "metrics": {
+      "zeroTo100": "0–100 km/s",
+      "zeroTo200": "0–200 km/s",
+      "hundredTo200": "100–200 km/s",
+      "quarterMile": "0–400m (Çeyrek Mil)",
+      "trapSpeed": "Çıkış Hızı",
+      "topSpeed": "Teorik Azami Hız",
+      "aeroLimited": "Aero Limitli",
+      "redlineLimited": "Kesici Limitli"
+    },
+    "charts": {
+      "timeTab": "Hız & Devir / Zaman (0–25 sn)",
+      "sawtoothTab": "Vites / Hız (Testere Dişi)",
+      "timeLabel": "Zaman",
+      "speedLabel": "Hız",
+      "rpmLabel": "Devir",
+      "gearLabel": "Vites",
+      "distanceLabel": "Mesafe",
+      "shiftRpmLine": "Vites Atma",
+      "redlineLine": "Kesici",
+      "scrubHint": "Anlık telemetri için grafik üzerinde gezinin"
+    },
+    "gearTable": {
+      "title": "Şanzıman & Vites Oranları",
+      "gear": "Vites",
+      "ratio": "Oran",
+      "overall": "Toplam Oran",
+      "shiftSpeed": "Vites Atma Hızı",
+      "redlineSpeed": "Kesici Hızı",
+      "rpmDrop": "Sonraki Vites Devri"
+    },
+    "units": {
+      "sec": "sn",
+      "kmh": "km/s",
+      "kg": "kg",
+      "m": "m"
+    }
   },
   "footer": {
     "tagline": "Modern spor otomobil mühendisliği ve teknik veri platformu.",

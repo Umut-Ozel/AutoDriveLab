@@ -1,0 +1,545 @@
+import type { Vehicle } from '@/types/vehicle';
+import { getEngineCurve, getTorqueAtRpm } from './dyno';
+
+const AIR_DENSITY = 1.225; // kg/m^3 at sea level (15°C)
+const GRAVITY = 9.81; // m/s^2
+const ROTATIONAL_INERTIA_FACTOR = 1.04; // Effective mass factor for wheels/drivetrain
+const QUARTER_MILE_METERS = 400; // 0-400m metric quarter mile
+
+export interface DrivetrainProfile {
+  /** Forward gear ratios (1st gear to top gear) */
+  gearRatios: number[];
+  /** Final drive (differential) ratio */
+  finalDrive: number;
+  /** Driven tire rolling radius in meters */
+  tireRadiusM: number;
+  /** Aerodynamic drag coefficient (Cd) */
+  cd: number;
+  /** Frontal area in m^2 */
+  frontalAreaM2: number;
+  /** Drivetrain mechanical efficiency (0..1) */
+  efficiency: number;
+  /** Rolling resistance coefficient (Crr) */
+  crr: number;
+  /** Gear shift interruption duration in seconds */
+  shiftTimeSec: number;
+  /** Maximum tire traction acceleration in g's (launch grip limit) */
+  maxTractionG: number;
+}
+
+export interface SimulationOverrides {
+  /** Multiplier for final drive ratio (e.g. 0.80 to 1.25; 1.0 = factory) */
+  finalDriveMultiplier?: number;
+  /** Total vehicle mass in kg (factory curb weight + ballast) */
+  massKg?: number;
+  /** Upshift RPM */
+  shiftRpm?: number;
+  /** Aerodynamic drag coefficient Cd */
+  cd?: number;
+}
+
+export interface TimeSeriesPoint {
+  timeSec: number;
+  speedKmh: number;
+  rpm: number;
+  gear: number;
+  distanceM: number;
+  accelerationG: number;
+  isShifting: boolean;
+}
+
+export interface GearSummaryRow {
+  gear: number;
+  ratio: number;
+  overallRatio: number;
+  shiftSpeedKmh: number;
+  redlineSpeedKmh: number;
+  dropRpm: number | null;
+}
+
+export interface SawtoothSegment {
+  gear: number;
+  startSpeedKmh: number;
+  startRpm: number;
+  endSpeedKmh: number;
+  endRpm: number;
+  dropToRpm: number | null;
+}
+
+export type TopSpeedLimiter = 'aero' | 'redline';
+
+export interface SimulationResult {
+  profile: DrivetrainProfile;
+  effectiveFinalDrive: number;
+  effectiveMassKg: number;
+  effectiveShiftRpm: number;
+  effectiveCd: number;
+  redlineRpm: number;
+  idleRpm: number;
+  isElectric: boolean;
+  /** Key performance milestones (null if not reached within 25s) */
+  zeroTo100Sec: number | null;
+  zeroTo200Sec: number | null;
+  hundredTo200Sec: number | null;
+  quarterMileSec: number | null;
+  quarterMileTrapKmh: number | null;
+  theoreticalTopSpeedKmh: number;
+  topSpeedLimiter: TopSpeedLimiter;
+  /** Downsampled points for charting (~0.1s resolution + exact shift transitions) */
+  timeSeries: TimeSeriesPoint[];
+  gearTable: GearSummaryRow[];
+  sawtoothSegments: SawtoothSegment[];
+}
+
+/**
+ * Vehicle-specific realistic drivetrain & aero profiles for the 6 catalog cars.
+ */
+const VEHICLE_PROFILES: Record<string, DrivetrainProfile> = {
+  'porsche-911-gt3-992': {
+    gearRatios: [3.75, 2.38, 1.72, 1.34, 1.11, 0.96, 0.84],
+    finalDrive: 4.19,
+    tireRadiusM: 0.361,
+    cd: 0.34,
+    frontalAreaM2: 2.07,
+    efficiency: 0.9,
+    crr: 0.013,
+    shiftTimeSec: 0.06,
+    maxTractionG: 1.02,
+  },
+  'ferrari-296-gtb': {
+    gearRatios: [3.85, 2.75, 2.13, 1.69, 1.36, 1.12, 0.93, 0.77],
+    finalDrive: 3.42,
+    tireRadiusM: 0.361,
+    cd: 0.33,
+    frontalAreaM2: 2.03,
+    efficiency: 0.9,
+    crr: 0.013,
+    shiftTimeSec: 0.05,
+    maxTractionG: 1.05,
+  },
+  'bmw-m4-csl': {
+    gearRatios: [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
+    finalDrive: 3.15,
+    tireRadiusM: 0.339,
+    cd: 0.34,
+    frontalAreaM2: 2.24,
+    efficiency: 0.88,
+    crr: 0.013,
+    shiftTimeSec: 0.1,
+    maxTractionG: 0.94,
+  },
+  'mercedes-amg-gt-63-coupe': {
+    gearRatios: [5.35, 3.24, 2.25, 1.64, 1.21, 1.0, 0.86, 0.72, 0.6],
+    finalDrive: 3.06,
+    tireRadiusM: 0.358,
+    cd: 0.32,
+    frontalAreaM2: 2.28,
+    efficiency: 0.86,
+    crr: 0.013,
+    shiftTimeSec: 0.09,
+    maxTractionG: 1.16,
+  },
+  'audi-rs-etron-gt': {
+    // Authentic 2-speed planetary rear-axle transmission (1st: ~15.46:1, 2nd: ~8.05:1)
+    gearRatios: [1.92, 1.0],
+    finalDrive: 8.05,
+    tireRadiusM: 0.358,
+    cd: 0.24,
+    frontalAreaM2: 2.35,
+    efficiency: 0.93,
+    crr: 0.011,
+    shiftTimeSec: 0.12,
+    maxTractionG: 1.15,
+  },
+  'nissan-gtr-nismo': {
+    gearRatios: [4.06, 2.3, 1.6, 1.25, 1.0, 0.79],
+    finalDrive: 3.7,
+    tireRadiusM: 0.354,
+    cd: 0.26,
+    frontalAreaM2: 2.25,
+    efficiency: 0.87,
+    crr: 0.013,
+    shiftTimeSec: 0.08,
+    maxTractionG: 1.22,
+  },
+};
+
+/**
+ * Returns the factory drivetrain & aero profile for a vehicle, or generates
+ * a physically consistent default profile for newly added vehicles.
+ */
+export function getFactoryDrivetrainProfile(vehicle: Vehicle): DrivetrainProfile {
+  const known = VEHICLE_PROFILES[vehicle.slug];
+  if (known) {
+    return { ...known, gearRatios: [...known.gearRatios] };
+  }
+
+  const curve = getEngineCurve(vehicle);
+  const drivetrain = vehicle.specs?.drivetrain ?? 'RWD';
+  const maxTractionG =
+    drivetrain === 'AWD' ? 1.16 : drivetrain === 'FWD' ? 0.72 : 0.98;
+
+  if (vehicle.specs?.fuel_type === 'electric') {
+    return {
+      gearRatios: [1.9, 1.0],
+      finalDrive: 8.0,
+      tireRadiusM: 0.355,
+      cd: 0.25,
+      frontalAreaM2: 2.3,
+      efficiency: 0.93,
+      crr: 0.011,
+      shiftTimeSec: 0.12,
+      maxTractionG,
+    };
+  }
+
+  const defaultGears = [3.85, 2.45, 1.75, 1.35, 1.08, 0.9, 0.76];
+  const targetTopMs = (vehicle.specs?.top_speed_kmh || 300) / 3.6;
+  const tireRadiusM = 0.355;
+  const topGear = defaultGears[defaultGears.length - 1];
+  const computedFinalDrive =
+    (curve.redlineRpm * 2 * Math.PI * tireRadiusM) /
+    (60 * targetTopMs * topGear);
+  const finalDrive = Math.round(Math.min(5.0, Math.max(2.6, computedFinalDrive)) * 100) / 100;
+
+  return {
+    gearRatios: defaultGears,
+    finalDrive,
+    tireRadiusM,
+    cd: 0.32,
+    frontalAreaM2: 2.18,
+    efficiency: drivetrain === 'AWD' ? 0.86 : 0.89,
+    crr: 0.013,
+    shiftTimeSec: 0.08,
+    maxTractionG,
+  };
+}
+
+function speedMsFromRpm(
+  rpm: number,
+  gearRatio: number,
+  finalDrive: number,
+  tireRadiusM: number
+): number {
+  const totalRatio = gearRatio * finalDrive;
+  if (totalRatio <= 0) return 0;
+  return (rpm * 2 * Math.PI * tireRadiusM) / (60 * totalRatio);
+}
+
+function rpmFromSpeedMs(
+  speedMs: number,
+  gearRatio: number,
+  finalDrive: number,
+  tireRadiusM: number
+): number {
+  if (tireRadiusM <= 0) return 0;
+  return (speedMs * 60 * gearRatio * finalDrive) / (2 * Math.PI * tireRadiusM);
+}
+
+/**
+ * Computes theoretical top speed across available gears, considering both
+ * aerodynamic + rolling resistance equilibrium and top-gear redline limit.
+ */
+function computeTheoreticalTopSpeed(
+  vehicle: Vehicle,
+  profile: DrivetrainProfile,
+  finalDrive: number,
+  massKg: number,
+  cd: number,
+  redlineRpm: number
+): { topSpeedKmh: number; limiter: TopSpeedLimiter } {
+  const rollingForce = profile.crr * massKg * GRAVITY;
+  let bestSpeedMs = 0;
+  let limiter: TopSpeedLimiter = 'aero';
+
+  // Scan speed in 0.5 m/s increments up to 130 m/s (~468 km/h)
+  const maxGearSpeedMs = speedMsFromRpm(
+    redlineRpm,
+    profile.gearRatios[profile.gearRatios.length - 1],
+    finalDrive,
+    profile.tireRadiusM
+  );
+
+  const scanLimitMs = Math.min(130, maxGearSpeedMs);
+
+  for (let v = 10; v <= scanLimitMs + 0.001; v += 0.25) {
+    const clampedV = Math.min(v, scanLimitMs);
+    const dragForce = 0.5 * AIR_DENSITY * cd * profile.frontalAreaM2 * clampedV * clampedV;
+    const totalResist = dragForce + rollingForce;
+
+    // Best available drive force at this speed across any gear below redline
+    let maxDriveForce = 0;
+    for (const ratio of profile.gearRatios) {
+      const rpm = rpmFromSpeedMs(clampedV, ratio, finalDrive, profile.tireRadiusM);
+      if (rpm <= redlineRpm) {
+        const torque = getTorqueAtRpm(vehicle, rpm);
+        const fWheel =
+          (torque * ratio * finalDrive * profile.efficiency) / profile.tireRadiusM;
+        if (fWheel > maxDriveForce) {
+          maxDriveForce = fWheel;
+        }
+      }
+    }
+
+    if (maxDriveForce >= totalResist) {
+      bestSpeedMs = clampedV;
+    } else if (clampedV > 25) {
+      break;
+    }
+  }
+
+  if (Math.abs(bestSpeedMs - maxGearSpeedMs) < 0.6) {
+    limiter = 'redline';
+  }
+
+  return {
+    topSpeedKmh: Math.round(bestSpeedMs * 3.6),
+    limiter,
+  };
+}
+
+/**
+ * Runs a 1D time-stepped (dt = 0.02s, 0..25s) longitudinal acceleration simulation
+ * powered directly by `getTorqueAtRpm(vehicle, rpm)`.
+ */
+export function runAccelerationSimulation(
+  vehicle: Vehicle,
+  overrides?: SimulationOverrides
+): SimulationResult {
+  const curve = getEngineCurve(vehicle);
+  const profile = getFactoryDrivetrainProfile(vehicle);
+  const isElectric = vehicle.specs?.fuel_type === 'electric';
+
+  const finalDriveMultiplier = overrides?.finalDriveMultiplier ?? 1;
+  const effectiveFinalDrive =
+    Math.round(profile.finalDrive * finalDriveMultiplier * 100) / 100;
+  const effectiveMassKg = Math.max(
+    600,
+    overrides?.massKg ?? vehicle.specs?.weight_kg ?? 1500
+  );
+  const effectiveCd = Math.max(0.18, overrides?.cd ?? profile.cd);
+
+  const minShiftRpm = Math.round((curve.redlineRpm * 0.65) / 100) * 100;
+  const defaultShiftRpm = isElectric
+    ? Math.round((curve.redlineRpm * 0.78) / 100) * 100
+    : curve.redlineRpm;
+  const effectiveShiftRpm = Math.min(
+    curve.redlineRpm,
+    Math.max(minShiftRpm, overrides?.shiftRpm ?? defaultShiftRpm)
+  );
+
+  // Build gear ratio table & sawtooth segments
+  const gearTable: GearSummaryRow[] = [];
+  const sawtoothSegments: SawtoothSegment[] = [];
+
+  for (let i = 0; i < profile.gearRatios.length; i++) {
+    const ratio = profile.gearRatios[i];
+    const nextRatio = profile.gearRatios[i + 1];
+    const overallRatio = Math.round(ratio * effectiveFinalDrive * 100) / 100;
+    const isTopGear = i === profile.gearRatios.length - 1;
+
+    const shiftSpeedMs = speedMsFromRpm(
+      isTopGear ? curve.redlineRpm : effectiveShiftRpm,
+      ratio,
+      effectiveFinalDrive,
+      profile.tireRadiusM
+    );
+    const redlineSpeedMs = speedMsFromRpm(
+      curve.redlineRpm,
+      ratio,
+      effectiveFinalDrive,
+      profile.tireRadiusM
+    );
+
+    const dropRpm = nextRatio
+      ? Math.round(effectiveShiftRpm * (nextRatio / ratio))
+      : null;
+
+    gearTable.push({
+      gear: i + 1,
+      ratio,
+      overallRatio,
+      shiftSpeedKmh: Math.round(shiftSpeedMs * 3.6),
+      redlineSpeedKmh: Math.round(redlineSpeedMs * 3.6),
+      dropRpm,
+    });
+
+    const prevSeg = sawtoothSegments[i - 1];
+    const startSpeedKmh = prevSeg ? prevSeg.endSpeedKmh : 0;
+    const startRpm = prevSeg
+      ? prevSeg.dropToRpm ?? curve.idleRpm
+      : isElectric
+        ? 0
+        : curve.idleRpm;
+
+    sawtoothSegments.push({
+      gear: i + 1,
+      startSpeedKmh,
+      startRpm,
+      endSpeedKmh: Math.round(shiftSpeedMs * 3.6 * 10) / 10,
+      endRpm: isTopGear ? curve.redlineRpm : effectiveShiftRpm,
+      dropToRpm: dropRpm,
+    });
+  }
+
+  // Time-stepped 1D longitudinal integration
+  const dt = 0.02;
+  const maxTimeSec = 25;
+  const effectiveInertialMass = effectiveMassKg * ROTATIONAL_INERTIA_FACTOR;
+  const maxTractionForce = effectiveMassKg * profile.maxTractionG * GRAVITY;
+  const rollingForce = profile.crr * effectiveMassKg * GRAVITY;
+  const launchRpm = isElectric ? 0 : Math.min(curve.redlineRpm * 0.48, 3400);
+
+  let t = 0;
+  let v = 0; // m/s
+  let x = 0; // meters
+  let gearIdx = 0;
+  let shiftTimer = 0;
+  let shiftStartRpm = launchRpm;
+
+  let zeroTo100Sec: number | null = null;
+  let zeroTo200Sec: number | null = null;
+  let quarterMileSec: number | null = null;
+  let quarterMileTrapKmh: number | null = null;
+
+  const target100Ms = 100 / 3.6;
+  const target200Ms = 200 / 3.6;
+
+  const timeSeries: TimeSeriesPoint[] = [];
+  let sampleCounter = 0;
+
+  while (t <= maxTimeSec + 1e-6) {
+    const ratio = profile.gearRatios[gearIdx];
+    const rawRpm = rpmFromSpeedMs(
+      v,
+      ratio,
+      effectiveFinalDrive,
+      profile.tireRadiusM
+    );
+
+    let displayRpm = rawRpm;
+    let driveForce = 0;
+    const isShifting = shiftTimer > 0;
+
+    if (isShifting) {
+      // Smoothly drop RPM visually during clutch disengagement
+      const progress = Math.min(1, 1 - shiftTimer / Math.max(0.01, profile.shiftTimeSec));
+      displayRpm = shiftStartRpm + (rawRpm - shiftStartRpm) * progress;
+      driveForce = 0;
+      shiftTimer = Math.max(0, shiftTimer - dt);
+    } else {
+      const evalRpm =
+        gearIdx === 0 && rawRpm < launchRpm ? launchRpm : rawRpm;
+      displayRpm = evalRpm;
+
+      // Trigger upshift if not in top gear and shift RPM reached
+      if (gearIdx < profile.gearRatios.length - 1 && rawRpm >= effectiveShiftRpm) {
+        // Record exact shift peak before stepping into next gear
+        timeSeries.push({
+          timeSec: Math.round(t * 100) / 100,
+          speedKmh: Math.round(v * 3.6 * 10) / 10,
+          rpm: Math.round(Math.min(curve.redlineRpm, rawRpm)),
+          gear: gearIdx + 1,
+          distanceM: Math.round(x * 10) / 10,
+          accelerationG: 0,
+          isShifting: true,
+        });
+
+        shiftStartRpm = rawRpm;
+        gearIdx += 1;
+        shiftTimer = profile.shiftTimeSec;
+        driveForce = 0;
+      } else if (rawRpm >= curve.redlineRpm) {
+        // Top-gear rev limiter
+        displayRpm = curve.redlineRpm;
+        driveForce = 0;
+      } else {
+        const engineTorque = getTorqueAtRpm(vehicle, evalRpm);
+        const wheelForce =
+          (engineTorque * ratio * effectiveFinalDrive * profile.efficiency) /
+          profile.tireRadiusM;
+        driveForce = Math.min(wheelForce, maxTractionForce);
+      }
+    }
+
+    const dragForce =
+      0.5 * AIR_DENSITY * effectiveCd * profile.frontalAreaM2 * v * v;
+    const netForce = driveForce - dragForce - (v > 0.01 || driveForce > 0 ? rollingForce : 0);
+    const accelMs2 = netForce / effectiveInertialMass;
+
+    // Sample every 0.1s (5 steps) plus t=0
+    if (sampleCounter % 5 === 0) {
+      timeSeries.push({
+        timeSec: Math.round(t * 100) / 100,
+        speedKmh: Math.round(v * 3.6 * 10) / 10,
+        rpm: Math.round(Math.min(curve.redlineRpm, Math.max(0, displayRpm))),
+        gear: gearIdx + 1,
+        distanceM: Math.round(x * 10) / 10,
+        accelerationG: Math.round((accelMs2 / GRAVITY) * 100) / 100,
+        isShifting,
+      });
+    }
+
+    const prevV = v;
+    const prevX = x;
+    const prevT = t;
+
+    v = Math.max(0, v + accelMs2 * dt);
+    x += ((prevV + v) * 0.5) * dt;
+    t += dt;
+    sampleCounter++;
+
+    // Exact linear-interpolated milestone captures
+    if (zeroTo100Sec === null && v >= target100Ms && v > prevV) {
+      const frac = (target100Ms - prevV) / (v - prevV);
+      zeroTo100Sec = Math.round((prevT + frac * dt) * 100) / 100;
+    }
+
+    if (zeroTo200Sec === null && v >= target200Ms && v > prevV) {
+      const frac = (target200Ms - prevV) / (v - prevV);
+      zeroTo200Sec = Math.round((prevT + frac * dt) * 100) / 100;
+    }
+
+    if (quarterMileSec === null && x >= QUARTER_MILE_METERS && x > prevX) {
+      const frac = (QUARTER_MILE_METERS - prevX) / (x - prevX);
+      quarterMileSec = Math.round((prevT + frac * dt) * 100) / 100;
+      const trapMs = prevV + frac * (v - prevV);
+      quarterMileTrapKmh = Math.round(trapMs * 3.6 * 10) / 10;
+    }
+  }
+
+  const hundredTo200Sec =
+    zeroTo100Sec !== null && zeroTo200Sec !== null
+      ? Math.round((zeroTo200Sec - zeroTo100Sec) * 100) / 100
+      : null;
+
+  const { topSpeedKmh, limiter } = computeTheoreticalTopSpeed(
+    vehicle,
+    profile,
+    effectiveFinalDrive,
+    effectiveMassKg,
+    effectiveCd,
+    curve.redlineRpm
+  );
+
+  return {
+    profile,
+    effectiveFinalDrive,
+    effectiveMassKg,
+    effectiveShiftRpm,
+    effectiveCd,
+    redlineRpm: curve.redlineRpm,
+    idleRpm: curve.idleRpm,
+    isElectric,
+    zeroTo100Sec,
+    zeroTo200Sec,
+    hundredTo200Sec,
+    quarterMileSec,
+    quarterMileTrapKmh,
+    theoreticalTopSpeedKmh: topSpeedKmh,
+    topSpeedLimiter: limiter,
+    timeSeries,
+    gearTable,
+    sawtoothSegments,
+  };
+}

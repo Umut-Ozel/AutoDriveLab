@@ -18,10 +18,12 @@ export function Navbar({ locale, dict }: NavbarProps) {
   const homePath = `/${locale}`;
   const catalogPath = `/${locale}/catalog`;
   const comparePath = `/${locale}/compare`;
+  const simulatorPath = `/${locale}/simulator`;
 
   const isHomeActive = pathname === homePath;
   const isCatalogActive = pathname?.startsWith(catalogPath);
   const isCompareActive = pathname?.startsWith(comparePath);
+  const isSimulatorActive = pathname?.startsWith(simulatorPath);
 
   return (
     <header className="sticky top-0 z-50 border-b border-silver/15 bg-carbon/85 backdrop-blur-md">
@@ -38,10 +40,10 @@ export function Navbar({ locale, dict }: NavbarProps) {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-4 sm:gap-7" aria-label="Primary">
+        <nav className="flex items-center gap-3 sm:gap-6" aria-label="Primary">
           <Link
             href={homePath}
-            className={`relative py-1 text-sm font-medium transition-colors ${
+            className={`relative hidden py-1 text-sm font-medium transition-colors sm:inline-block ${
               isHomeActive ? 'text-white' : 'text-silver hover:text-white'
             }`}
           >
@@ -53,7 +55,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
           <Link
             href={catalogPath}
-            className={`relative py-1 text-sm font-medium transition-colors ${
+            className={`relative py-1 text-xs font-medium transition-colors sm:text-sm ${
               isCatalogActive ? 'text-white' : 'text-silver hover:text-white'
             }`}
           >
@@ -65,12 +67,24 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
           <Link
             href={comparePath}
-            className={`relative py-1 text-sm font-medium transition-colors ${
+            className={`relative py-1 text-xs font-medium transition-colors sm:text-sm ${
               isCompareActive ? 'text-white' : 'text-silver hover:text-white'
             }`}
           >
             {dict.compare}
             {isCompareActive && (
+              <span className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-racing" />
+            )}
+          </Link>
+
+          <Link
+            href={simulatorPath}
+            className={`relative py-1 text-xs font-medium transition-colors sm:text-sm ${
+              isSimulatorActive ? 'text-white' : 'text-silver hover:text-white'
+            }`}
+          >
+            {dict.simulator}
+            {isSimulatorActive && (
               <span className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-racing" />
             )}
           </Link>

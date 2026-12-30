@@ -7,6 +7,7 @@
     "home": "Home",
     "catalog": "Catalog",
     "compare": "Compare",
+    "simulator": "Simulator",
     "explore": "Explore Catalog"
   },
   "hero": {
@@ -50,6 +51,7 @@
   "detail": {
     "backToCatalog": "Back to Catalog",
     "compareVehicle": "Compare",
+    "simulateVehicle": "Open in Simulator",
     "overview": "Overview",
     "telemetryTitle": "Performance Telemetry",
     "specsTitle": "Technical Specifications",
@@ -167,6 +169,61 @@
     "higherBetter": "Higher is better",
     "lowerBetter": "Lower is better",
     "notEnoughVehicles": "At least 2 vehicles are required in the catalog to compare."
+  },
+  "simulator": {
+    "eyebrow": "LONGITUDINAL VEHICLE DYNAMICS",
+    "title": "Gear Ratio & Acceleration Simulator",
+    "subtitle": "Simulate 0–25 s longitudinal acceleration in real time using the torque curve, gearbox ratios, traction limits, and aerodynamic drag.",
+    "physicsBadge": "Physics-Based Model",
+    "selectVehicle": "Select Vehicle",
+    "inspectDetail": "Vehicle Specs",
+    "controlsTitle": "Engineering Parameters (Sandbox)",
+    "resetFactory": "Reset to Factory",
+    "factoryLabel": "Factory",
+    "modifiedLabel": "Custom Setup",
+    "sliders": {
+      "finalDrive": "Final Drive Ratio",
+      "weight": "Vehicle Weight / Ballast",
+      "shiftRpm": "Shift RPM",
+      "cd": "Aerodynamic Drag (Cd)"
+    },
+    "metrics": {
+      "zeroTo100": "0–100 km/h",
+      "zeroTo200": "0–200 km/h",
+      "hundredTo200": "100–200 km/h",
+      "quarterMile": "0–400m (Quarter Mile)",
+      "trapSpeed": "Trap Speed",
+      "topSpeed": "Theoretical Top Speed",
+      "aeroLimited": "Aero Limited",
+      "redlineLimited": "Redline Limited"
+    },
+    "charts": {
+      "timeTab": "Speed & RPM / Time (0–25 s)",
+      "sawtoothTab": "Gear / Speed (Sawtooth)",
+      "timeLabel": "Time",
+      "speedLabel": "Speed",
+      "rpmLabel": "RPM",
+      "gearLabel": "Gear",
+      "distanceLabel": "Distance",
+      "shiftRpmLine": "Shift RPM",
+      "redlineLine": "Redline",
+      "scrubHint": "Hover or drag across the chart for live telemetry"
+    },
+    "gearTable": {
+      "title": "Transmission & Gear Ratios",
+      "gear": "Gear",
+      "ratio": "Ratio",
+      "overall": "Overall",
+      "shiftSpeed": "Shift Speed",
+      "redlineSpeed": "Redline Speed",
+      "rpmDrop": "Next-Gear RPM"
+    },
+    "units": {
+      "sec": "s",
+      "kmh": "km/h",
+      "kg": "kg",
+      "m": "m"
+    }
   },
   "footer": {
     "tagline": "Modern sports car engineering and technical telemetry platform.",

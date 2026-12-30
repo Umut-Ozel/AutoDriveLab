@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowLeftRight } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, Gauge } from 'lucide-react';
 import { i18n, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
@@ -77,13 +77,23 @@ export default async function VehicleDetailPage({
           {dict.detail.backToCatalog}
         </Link>
 
-        <Link
-          href={`/${lang}/compare?a=${vehicle.slug}`}
-          className="inline-flex items-center gap-2 rounded-md border border-racing bg-racing px-4 py-2 font-mono text-xs font-medium tracking-wide text-white shadow-[0_0_20px_rgba(220,38,38,0.22)] transition-colors hover:bg-racing-hover"
-        >
-          <ArrowLeftRight className="h-3.5 w-3.5" />
-          {dict.detail.compareVehicle}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href={`/${lang}/simulator?vehicle=${vehicle.slug}`}
+            className="inline-flex items-center gap-2 rounded-md border border-silver/20 bg-anthracite px-4 py-2 font-mono text-xs font-medium tracking-wide text-white transition-colors hover:border-silver/40 hover:bg-anthracite/80"
+          >
+            <Gauge className="h-3.5 w-3.5 text-silver" />
+            {dict.detail.simulateVehicle}
+          </Link>
+
+          <Link
+            href={`/${lang}/compare?a=${vehicle.slug}`}
+            className="inline-flex items-center gap-2 rounded-md border border-racing bg-racing px-4 py-2 font-mono text-xs font-medium tracking-wide text-white shadow-[0_0_20px_rgba(220,38,38,0.22)] transition-colors hover:bg-racing-hover"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            {dict.detail.compareVehicle}
+          </Link>
+        </div>
       </div>
 
       {/* Top Gallery & Summary */}
