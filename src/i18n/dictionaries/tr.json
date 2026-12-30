@@ -6,6 +6,7 @@
   "nav": {
     "home": "Ana Sayfa",
     "catalog": "Araç Kataloğu",
+    "compare": "Karşılaştır",
     "explore": "Kataloğu Keşfet"
   },
   "hero": {
@@ -48,6 +49,7 @@
   },
   "detail": {
     "backToCatalog": "Kataloğa Dön",
+    "compareVehicle": "Karşılaştır",
     "overview": "Genel Bakış",
     "telemetryTitle": "Performans Telemetrisi",
     "specsTitle": "Teknik Özellikler",
@@ -98,6 +100,51 @@
       "comingSoonDesc": "Bu araç için etkileşimli 360° stüdyo 3D modeli hazırlanıyor."
     },
     "notApplicable": "—"
+  },
+  "compare": {
+    "eyebrow": "VS MODU — MÜHENDİSLİK KIYASLAMASI",
+    "title": "Araç Karşılaştırma",
+    "subtitle": "İki performans otomobilini teknik veriler, güç/ağırlık oranları ve telemetri farklarıyla yan yana kıyaslayın.",
+    "vehicleA": "Araç A",
+    "vehicleB": "Araç B",
+    "swap": "Yer Değiştir",
+    "inspectDetail": "Detayları Gör",
+    "sections": {
+      "identity": "Kimlik & Aktarma",
+      "performance": "Performans & Ağırlık",
+      "engineering": "Türetilmiş Mühendislik Metrikleri"
+    },
+    "metrics": {
+      "brandModel": "Marka / Model",
+      "year": "Model Yılı",
+      "bodyType": "Kasa Tipi",
+      "engine": "Motor",
+      "transmission": "Şanzıman",
+      "drivetrain": "Çekiş Sistemi",
+      "fuelType": "Yakıt Tipi",
+      "horsepower": "Maksimum Güç",
+      "torque": "Maksimum Tork",
+      "zeroToHundred": "0–100 km/s",
+      "topSpeed": "Azami Hız",
+      "weight": "Boş Ağırlık",
+      "powerToWeight": "Güç / Ağırlık Oranı",
+      "weightToPower": "Ağırlık / Güç Oranı",
+      "torqueToWeight": "Tork / Ağırlık Oranı"
+    },
+    "units": {
+      "hp": "BG",
+      "nm": "Nm",
+      "sec": "sn",
+      "kmh": "km/s",
+      "kg": "kg",
+      "hpPerTon": "BG/ton",
+      "kgPerHp": "kg/BG",
+      "nmPerTon": "Nm/ton"
+    },
+    "tie": "Eşit",
+    "higherBetter": "Yüksek avantajlı",
+    "lowerBetter": "Düşük avantajlı",
+    "notEnoughVehicles": "Karşılaştırma yapabilmek için katalogda en az 2 araç bulunmalıdır."
   },
   "footer": {
     "tagline": "Modern spor otomobil mühendisliği ve teknik veri platformu.",

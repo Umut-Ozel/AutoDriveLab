@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight } from 'lucide-react';
 import { i18n, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
@@ -64,14 +64,24 @@ export default async function VehicleDetailPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      {/* Back to Catalog Button */}
-      <Link
-        href={`/${lang}/catalog`}
-        className="inline-flex items-center gap-2 rounded-md border border-silver/20 bg-anthracite px-4 py-2 font-mono text-xs font-medium tracking-wide text-white transition-colors hover:border-silver/40 hover:bg-anthracite/80"
-      >
-        <ArrowLeft className="h-4 w-4 text-silver" />
-        {dict.detail.backToCatalog}
-      </Link>
+      {/* Top Action Bar: Back to Catalog & Compare */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={`/${lang}/catalog`}
+          className="inline-flex items-center gap-2 rounded-md border border-silver/20 bg-anthracite px-4 py-2 font-mono text-xs font-medium tracking-wide text-white transition-colors hover:border-silver/40 hover:bg-anthracite/80"
+        >
+          <ArrowLeft className="h-4 w-4 text-silver" />
+          {dict.detail.backToCatalog}
+        </Link>
+
+        <Link
+          href={`/${lang}/compare?a=${vehicle.slug}`}
+          className="inline-flex items-center gap-2 rounded-md border border-racing bg-racing px-4 py-2 font-mono text-xs font-medium tracking-wide text-white shadow-[0_0_20px_rgba(220,38,38,0.22)] transition-colors hover:bg-racing-hover"
+        >
+          <ArrowLeftRight className="h-3.5 w-3.5" />
+          {dict.detail.compareVehicle}
+        </Link>
+      </div>
 
       {/* Top Gallery & Summary */}
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

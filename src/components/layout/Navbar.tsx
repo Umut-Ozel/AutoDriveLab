@@ -17,9 +17,11 @@ export function Navbar({ locale, dict }: NavbarProps) {
 
   const homePath = `/${locale}`;
   const catalogPath = `/${locale}/catalog`;
+  const comparePath = `/${locale}/compare`;
 
   const isHomeActive = pathname === homePath;
   const isCatalogActive = pathname?.startsWith(catalogPath);
+  const isCompareActive = pathname?.startsWith(comparePath);
 
   return (
     <header className="sticky top-0 z-50 border-b border-silver/15 bg-carbon/85 backdrop-blur-md">
@@ -36,7 +38,7 @@ export function Navbar({ locale, dict }: NavbarProps) {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-6 sm:gap-8" aria-label="Primary">
+        <nav className="flex items-center gap-4 sm:gap-7" aria-label="Primary">
           <Link
             href={homePath}
             className={`relative py-1 text-sm font-medium transition-colors ${
@@ -57,6 +59,18 @@ export function Navbar({ locale, dict }: NavbarProps) {
           >
             {dict.catalog}
             {isCatalogActive && (
+              <span className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-racing" />
+            )}
+          </Link>
+
+          <Link
+            href={comparePath}
+            className={`relative py-1 text-sm font-medium transition-colors ${
+              isCompareActive ? 'text-white' : 'text-silver hover:text-white'
+            }`}
+          >
+            {dict.compare}
+            {isCompareActive && (
               <span className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-racing" />
             )}
           </Link>
