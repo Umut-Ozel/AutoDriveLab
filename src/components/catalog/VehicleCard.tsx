@@ -17,13 +17,16 @@ interface VehicleCardProps {
 }
 
 export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
+  const detailHref = `/${locale}/catalog/${vehicle.slug}`;
+  const brandHref = `/${locale}/brands/${vehicle.brand.slug}`;
+
   return (
-    <Link
-      href={`/${locale}/catalog/${vehicle.slug}`}
-      className="group flex flex-col overflow-hidden rounded-lg border border-silver/15 bg-anthracite transition-all duration-300 hover:-translate-y-0.5 hover:border-silver/35"
-    >
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-silver/15 bg-anthracite transition-all duration-300 hover:-translate-y-0.5 hover:border-silver/35">
       {/* Vehicle Studio Visual */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-carbon">
+      <Link
+        href={detailHref}
+        className="relative aspect-[16/10] w-full overflow-hidden bg-carbon"
+      >
         <Image
           src={getPrimaryVehicleImage(vehicle)}
           alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
@@ -36,23 +39,35 @@ export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
           <Badge>{vehicle.year}</Badge>
           <Badge>{vehicle.specs.drivetrain}</Badge>
         </div>
-      </div>
+      </Link>
 
       {/* Header & Tagline */}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-silver">
+          <div className="min-w-0">
+            <Link
+              href={brandHref}
+              className="inline-block font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-silver transition-colors hover:text-white"
+            >
               {vehicle.brand.name}
-            </p>
+            </Link>
             <h3 className="mt-1 text-lg font-semibold tracking-tight text-white">
-              {vehicle.model}{' '}
-              <span className="font-normal text-silver">{vehicle.trim}</span>
+              <Link
+                href={detailHref}
+                className="transition-colors hover:text-white/90"
+              >
+                {vehicle.model}{' '}
+                <span className="font-normal text-silver">{vehicle.trim}</span>
+              </Link>
             </h3>
           </div>
-          <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded border border-silver/15 bg-carbon text-silver transition-colors group-hover:border-silver/35 group-hover:text-white">
+          <Link
+            href={detailHref}
+            aria-label={`${vehicle.brand.name} ${vehicle.model}`}
+            className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded border border-silver/15 bg-carbon text-silver transition-colors group-hover:border-silver/35 group-hover:text-white"
+          >
             <ArrowUpRight className="h-4 w-4" />
-          </span>
+          </Link>
         </div>
 
         <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-silver">
@@ -60,8 +75,11 @@ export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
         </p>
 
         {/* Cockpit Telemetry Row */}
-        <div className="mt-5 grid grid-cols-3 divide-x divide-silver/15 rounded-md border border-silver/15 bg-carbon/70 py-3">
-          <div className="px-3 text-center">
+        <Link
+          href={detailHref}
+          className="mt-5 grid grid-cols-3 divide-x divide-silver/15 rounded-md border border-silver/15 bg-carbon/70 py-3"
+        >
+          <div className="px-2 text-center sm:px-3">
             <p className="telemetry-num font-mono text-sm font-semibold text-white">
               {vehicle.horsepower}
             </p>
@@ -70,7 +88,7 @@ export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
             </p>
           </div>
 
-          <div className="px-3 text-center">
+          <div className="px-2 text-center sm:px-3">
             <p className="telemetry-num font-mono text-sm font-semibold text-white">
               {vehicle.torque_nm}
             </p>
@@ -79,7 +97,7 @@ export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
             </p>
           </div>
 
-          <div className="px-3 text-center">
+          <div className="px-2 text-center sm:px-3">
             <p className="telemetry-num font-mono text-sm font-semibold text-white">
               {vehicle.zero_to_hundred_sec.toFixed(1)}
               <span className="text-xs font-normal text-silver">
@@ -90,8 +108,8 @@ export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
               {dict.zeroToHundred}
             </p>
           </div>
-        </div>
+        </Link>
       </div>
-    </Link>
+    </article>
   );
 }

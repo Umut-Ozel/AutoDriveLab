@@ -6,9 +6,12 @@
   "nav": {
     "home": "Ana Sayfa",
     "catalog": "Araç Kataloğu",
+    "brands": "Markalar",
     "compare": "Karşılaştır",
     "simulator": "Simülatör",
-    "explore": "Kataloğu Keşfet"
+    "explore": "Kataloğu Keşfet",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat"
   },
   "hero": {
     "eyebrow": "PERFORMANS TELEMETRİ ARŞİVİ",
@@ -224,6 +227,20 @@
       "kg": "kg",
       "m": "m"
     }
+  },
+  "brands": {
+    "eyebrow": "OTOMOTİV MİRASI",
+    "title": "Marka Tarihçeleri",
+    "subtitle": "Katalogdaki performans üreticilerinin kuruluş hikayelerini, mühendislik dönüm noktalarını ve modellerini keşfedin.",
+    "founded": "Kuruluş",
+    "headquarters": "Merkez",
+    "modelsInCatalog": "Katalogda Model",
+    "exploreBrand": "Tarihçeyi İncele",
+    "backToBrands": "Tüm Markalar",
+    "historyTitle": "Mühendislik Mirası",
+    "milestonesTitle": "İkonik Dönüm Noktaları",
+    "vehiclesTitle": "Katalogdaki Modeller",
+    "noVehicles": "Bu marka için henüz katalogda araç bulunmuyor."
   },
   "footer": {
     "tagline": "Modern spor otomobil mühendisliği ve teknik veri platformu.",

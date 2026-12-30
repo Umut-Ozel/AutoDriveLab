@@ -59,8 +59,8 @@ export default async function LocaleLayout({
       lang={lang}
       className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-carbon font-sans text-white antialiased">
-        <div className="flex min-h-screen flex-col bg-carbon text-white">
+      <body className="min-h-screen overflow-x-clip bg-carbon font-sans text-white antialiased">
+        <div className="flex min-h-screen flex-col overflow-x-clip bg-carbon text-white">
           <Navbar locale={lang} dict={dict.nav} />
           <main className="flex-1">{children}</main>
           <Footer dict={dict.footer} />

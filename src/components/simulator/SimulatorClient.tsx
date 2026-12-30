@@ -250,7 +250,7 @@ export function SimulatorClient({
                 id="sim-vehicle-select"
                 value={vehicle.slug}
                 onChange={(e) => handleVehicleChange(e.target.value)}
-                className="w-full appearance-none rounded-md border border-silver/20 bg-carbon py-2.5 pl-3.5 pr-9 text-sm font-medium text-white transition-colors focus:border-racing focus:outline-none"
+                className="min-h-[44px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-2.5 pl-3.5 pr-9 text-sm font-medium text-white transition-colors focus:border-racing focus:outline-none"
               >
                 {vehicles.map((item) => (
                   <option
@@ -301,7 +301,7 @@ export function SimulatorClient({
               type="button"
               onClick={handleReset}
               disabled={!isModified}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                 isModified
                   ? 'border border-racing bg-racing text-white hover:bg-racing-hover'
                   : 'cursor-not-allowed border border-silver/15 bg-carbon text-silver/50'

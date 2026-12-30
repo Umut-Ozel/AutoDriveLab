@@ -117,9 +117,12 @@ export default async function VehicleDetailPage({
               <Badge>{dict.detail.fuelTypes[vehicle.specs.fuel_type]}</Badge>
             </div>
 
-            <p className="mt-5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-silver">
+            <Link
+              href={`/${lang}/brands/${vehicle.brand.slug}`}
+              className="mt-5 inline-block font-mono text-xs font-medium uppercase tracking-[0.2em] text-silver transition-colors hover:text-white"
+            >
               {vehicle.brand.name}
-            </p>
+            </Link>
             <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               {vehicle.model}{' '}
               <span className="font-normal text-silver">{vehicle.trim}</span>

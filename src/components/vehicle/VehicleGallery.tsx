@@ -83,7 +83,7 @@ export function VehicleGallery({
             role="tab"
             aria-selected={viewMode === 'photos'}
             onClick={() => setViewMode('photos')}
-            className={`inline-flex items-center gap-2 rounded px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide transition-colors ${
               viewMode === 'photos'
                 ? 'bg-racing text-white'
                 : 'text-silver hover:text-white'
@@ -98,7 +98,7 @@ export function VehicleGallery({
             role="tab"
             aria-selected={viewMode === '3d'}
             onClick={() => setViewMode('3d')}
-            className={`inline-flex items-center gap-2 rounded px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide transition-colors ${
               viewMode === '3d'
                 ? 'bg-racing text-white'
                 : 'text-silver hover:text-white'
@@ -164,17 +164,20 @@ export function VehicleGallery({
 
             {/* Bottom-left metadata label & resolution */}
             {(currentItem.label || currentItem.resolution) && (
-              <div className="absolute bottom-3.5 left-3.5 flex items-center gap-2 rounded-md border border-silver/20 bg-carbon/80 px-3 py-1.5 backdrop-blur-sm">
+              <div className="absolute bottom-3 left-3 flex max-w-[56%] items-center gap-2 rounded-md border border-silver/20 bg-carbon/85 px-2.5 py-1.5 backdrop-blur-sm sm:bottom-3.5 sm:left-3.5 sm:max-w-none sm:px-3">
                 {currentItem.label && (
-                  <span className="font-mono text-[11px] font-medium text-white">
+                  <span className="truncate font-mono text-[10px] font-medium text-white sm:text-[11px]">
                     {currentItem.label}
                   </span>
                 )}
                 {currentItem.label && currentItem.resolution && (
-                  <span className="h-3 w-px bg-silver/30" aria-hidden="true" />
+                  <span
+                    className="hidden h-3 w-px bg-silver/30 sm:inline-block"
+                    aria-hidden="true"
+                  />
                 )}
                 {currentItem.resolution && (
-                  <span className="telemetry-num font-mono text-[11px] text-silver">
+                  <span className="telemetry-num hidden font-mono text-[11px] text-silver sm:inline">
                     {currentItem.resolution}
                   </span>
                 )}
@@ -187,7 +190,7 @@ export function VehicleGallery({
               download={downloadFilename}
               onClick={handleDownloadClick}
               data-vehicle-id={vehicleId}
-              className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-2 rounded-md border border-silver/25 bg-carbon/85 px-3.5 py-1.5 font-mono text-xs font-medium text-white backdrop-blur-sm transition-colors hover:border-silver/50 hover:bg-anthracite"
+              className="absolute bottom-3 right-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-silver/25 bg-carbon/85 px-3 py-1.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm transition-colors hover:border-silver/50 hover:bg-anthracite sm:bottom-3.5 sm:right-3.5 sm:gap-2 sm:px-3.5 sm:text-xs"
             >
               <Download className="h-3.5 w-3.5" />
               {dict.download}

@@ -6,9 +6,12 @@
   "nav": {
     "home": "Home",
     "catalog": "Catalog",
+    "brands": "Brands",
     "compare": "Compare",
     "simulator": "Simulator",
-    "explore": "Explore Catalog"
+    "explore": "Explore Catalog",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "hero": {
     "eyebrow": "PERFORMANCE TELEMETRY ARCHIVE",
@@ -224,6 +227,20 @@
       "kg": "kg",
       "m": "m"
     }
+  },
+  "brands": {
+    "eyebrow": "AUTOMOTIVE HERITAGE",
+    "title": "Brand Histories",
+    "subtitle": "Explore the founding stories, iconic engineering milestones, and performance models of each manufacturer.",
+    "founded": "Founded",
+    "headquarters": "Headquarters",
+    "modelsInCatalog": "Models in Catalog",
+    "exploreBrand": "Explore Heritage",
+    "backToBrands": "All Brands",
+    "historyTitle": "Engineering Heritage",
+    "milestonesTitle": "Iconic Milestones",
+    "vehiclesTitle": "Catalog Models",
+    "noVehicles": "No vehicles are currently listed for this brand."
   },
   "footer": {
     "tagline": "Modern sports car engineering and technical telemetry platform.",

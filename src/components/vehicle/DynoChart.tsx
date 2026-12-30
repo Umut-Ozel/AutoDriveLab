@@ -313,7 +313,7 @@ export function DynoChart({ curve, locale, dict }: DynoChartProps) {
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}
           onPointerLeave={handlePointerLeave}
-          className="h-auto w-full cursor-crosshair touch-none select-none overflow-visible"
+          className="h-auto w-full cursor-crosshair touch-none select-none overflow-hidden"
         >
           <defs>
             <linearGradient id="dynoPowerFill" x1="0" y1="0" x2="0" y2="1">

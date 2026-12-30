@@ -289,7 +289,7 @@ export function SimulatorCharts({
             onPointerMove={handlePointerMove}
             onPointerDown={handlePointerDown}
             onPointerLeave={handlePointerLeave}
-            className="h-auto w-full cursor-crosshair touch-none select-none overflow-visible"
+            className="h-auto w-full cursor-crosshair touch-none select-none overflow-hidden"
           >
             {/* Horizontal Grid + Dual Y-Axis */}
             {yTickRatios.map((ratio) => {
@@ -442,7 +442,7 @@ export function SimulatorCharts({
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
             role="img"
             aria-label={dict.charts.sawtoothTab}
-            className="h-auto w-full select-none overflow-visible"
+            className="h-auto w-full select-none overflow-hidden"
           >
             {/* Redline Band */}
             <rect

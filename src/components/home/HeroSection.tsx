@@ -39,7 +39,7 @@ export function HeroSection({
             </span>
           </div>
 
-          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+          <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]">
             {dict.titleLine1}
             <span className="block text-silver">{dict.titleLine2}</span>
           </h1>
@@ -61,29 +61,29 @@ export function HeroSection({
           </div>
 
           {/* Cockpit Telemetry Counters */}
-          <div className="mt-12 grid max-w-md grid-cols-3 divide-x divide-silver/15 border-t border-silver/15 pt-6">
-            <div className="pr-4">
-              <p className="telemetry-num font-mono text-2xl font-semibold text-white">
+          <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-silver/15 border-t border-silver/15 pt-6 sm:mt-12">
+            <div className="pr-3 sm:pr-4">
+              <p className="telemetry-num font-mono text-xl font-semibold text-white sm:text-2xl">
                 0{stats.vehicleCount}
               </p>
-              <p className="mt-1 text-xs text-silver">{dict.stats.vehicles}</p>
+              <p className="mt-1 text-[11px] text-silver sm:text-xs">{dict.stats.vehicles}</p>
             </div>
 
-            <div className="px-4">
-              <p className="telemetry-num font-mono text-2xl font-semibold text-white">
+            <div className="px-3 sm:px-4">
+              <p className="telemetry-num font-mono text-xl font-semibold text-white sm:text-2xl">
                 0{stats.brandCount}
               </p>
-              <p className="mt-1 text-xs text-silver">{dict.stats.brands}</p>
+              <p className="mt-1 text-[11px] text-silver sm:text-xs">{dict.stats.brands}</p>
             </div>
 
-            <div className="pl-4">
-              <p className="telemetry-num font-mono text-2xl font-semibold text-white">
+            <div className="pl-3 sm:pl-4">
+              <p className="telemetry-num font-mono text-xl font-semibold text-white sm:text-2xl">
                 {stats.fastestZeroToHundred.toFixed(1)}
-                <span className="ml-0.5 text-sm font-normal text-silver">
+                <span className="ml-0.5 text-xs font-normal text-silver sm:text-sm">
                   {secondsUnit}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-silver">{dict.stats.fastest}</p>
+              <p className="mt-1 text-[11px] text-silver sm:text-xs">{dict.stats.fastest}</p>
             </div>
           </div>
         </div>

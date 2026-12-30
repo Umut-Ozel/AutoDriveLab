@@ -73,7 +73,7 @@ export function CatalogClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={dict.searchPlaceholder}
-              className="w-full rounded-md border border-silver/20 bg-carbon py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-silver/70 transition-colors focus:border-silver/50 focus:outline-none"
+              className="min-h-[44px] w-full rounded-md border border-silver/20 bg-carbon py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-silver/70 transition-colors focus:border-silver/50 focus:outline-none"
             />
             {query && (
               <button
@@ -105,7 +105,7 @@ export function CatalogClient({
           <button
             type="button"
             onClick={() => setSelectedBrand('all')}
-            className={`rounded-md px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide transition-colors ${
+            className={`min-h-[38px] rounded-md px-3.5 py-2 font-mono text-xs font-medium tracking-wide transition-colors ${
               selectedBrand === 'all'
                 ? 'bg-racing text-white'
                 : 'border border-silver/20 bg-carbon text-silver hover:border-silver/40 hover:text-white'
@@ -121,7 +121,7 @@ export function CatalogClient({
                 key={brand.id}
                 type="button"
                 onClick={() => setSelectedBrand(brand.slug)}
-                className={`rounded-md px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide transition-colors ${
+                className={`min-h-[38px] rounded-md px-3.5 py-2 font-mono text-xs font-medium tracking-wide transition-colors ${
                   isActive
                     ? 'bg-racing text-white'
                     : 'border border-silver/20 bg-carbon text-silver hover:border-silver/40 hover:text-white'
