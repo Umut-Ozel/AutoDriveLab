@@ -6,9 +6,11 @@ import { i18n, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
 import { getLocalizedText } from '@/types/vehicle';
+import { getEngineCurve } from '@/lib/engineering/dyno';
 import { Badge } from '@/components/ui/Badge';
 import { VehicleGallery } from '@/components/vehicle/VehicleGallery';
 import { TelemetryStrip } from '@/components/vehicle/TelemetryStrip';
+import { DynoChart } from '@/components/vehicle/DynoChart';
 import { TechnicalSpecsGrid } from '@/components/vehicle/TechnicalSpecsGrid';
 
 export async function generateStaticParams() {
@@ -61,6 +63,7 @@ export default async function VehicleDetailPage({
   }
 
   const vehicleTitle = `${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`;
+  const engineCurve = getEngineCurve(vehicle);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -134,6 +137,15 @@ export default async function VehicleDetailPage({
           vehicle={vehicle}
           dict={dict.detail}
           cardDict={dict.card}
+        />
+      </div>
+
+      {/* Interactive Dyno Curve */}
+      <div className="mt-10">
+        <DynoChart
+          curve={engineCurve}
+          locale={lang}
+          dict={dict.detail.dyno}
         />
       </div>
 

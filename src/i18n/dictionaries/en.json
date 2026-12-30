@@ -99,6 +99,28 @@
       "comingSoonTitle": "3D View Coming Soon",
       "comingSoonDesc": "An interactive 360° studio 3D model for this vehicle is in preparation."
     },
+    "dyno": {
+      "eyebrow": "ENGINEERING TELEMETRY",
+      "title": "Dyno Curve — Torque & Power",
+      "physicsBadge": "Physics-Based Model",
+      "measuredBadge": "Measured Dyno Data",
+      "rpmLabel": "Engine Speed",
+      "torqueLabel": "Torque",
+      "powerPsLabel": "Power (PS)",
+      "powerKwLabel": "Power (kW)",
+      "peakPower": "Peak Power",
+      "peakTorque": "Peak Torque",
+      "redline": "Redline",
+      "scrubHint": "Hover or drag across the chart for live telemetry",
+      "unitPs": "PS",
+      "unitKw": "kW",
+      "unitNm": "Nm",
+      "archetypes": {
+        "electric": "Electric Drive — Instant Torque & Constant-Power Band",
+        "na_high_rev": "Naturally Aspirated High-Revving Profile",
+        "turbo_hybrid": "Forced Induction / Hybrid Broad Torque Plateau"
+      }
+    },
     "notApplicable": "—"
   },
   "compare": {

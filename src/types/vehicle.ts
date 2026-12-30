@@ -29,6 +29,14 @@ export interface Brand {
 }
 
 /**
+ * Optional measured dyno point (for future Supabase measured dyno data).
+ */
+export interface MeasuredDynoPoint {
+  rpm: number;
+  torque_nm: number;
+}
+
+/**
  * Maps 1:1 to future Supabase `vehicles.specs` JSONB column.
  */
 export interface VehicleSpecs {
@@ -45,6 +53,9 @@ export interface VehicleSpecs {
     height: number;
     wheelbase: number;
   };
+  /** Optional real measured dyno points (prioritized over physics model when present) */
+  dyno_curve?: MeasuredDynoPoint[];
+  redline_rpm?: number;
 }
 
 /**

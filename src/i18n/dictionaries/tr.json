@@ -99,6 +99,28 @@
       "comingSoonTitle": "3D Görünüm Yakında",
       "comingSoonDesc": "Bu araç için etkileşimli 360° stüdyo 3D modeli hazırlanıyor."
     },
+    "dyno": {
+      "eyebrow": "MÜHENDİSLİK TELEMETRİSİ",
+      "title": "Dyno Eğrisi — Tork & Güç",
+      "physicsBadge": "Fizik Tabanlı Simülasyon",
+      "measuredBadge": "Ölçülmüş Dyno Verisi",
+      "rpmLabel": "Devir (RPM)",
+      "torqueLabel": "Tork",
+      "powerPsLabel": "Güç (BG)",
+      "powerKwLabel": "Güç (kW)",
+      "peakPower": "Maks. Güç",
+      "peakTorque": "Maks. Tork",
+      "redline": "Kesici",
+      "scrubHint": "Anlık değerler için grafik üzerinde gezinin",
+      "unitPs": "BG",
+      "unitKw": "kW",
+      "unitNm": "Nm",
+      "archetypes": {
+        "electric": "Elektrikli Motor — Sabit Tork & Sabit Güç Bölgesi",
+        "na_high_rev": "Atmosferik Yüksek Devir Karakteristiği",
+        "turbo_hybrid": "Aşırı Besleme / Hibrit Geniş Tork Platosu"
+      }
+    },
     "notApplicable": "—"
   },
   "compare": {
