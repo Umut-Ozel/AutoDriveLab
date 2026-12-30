@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "title": "oto-proje — Performance Automotive Platform",
+    "description": "Minimalist cockpit-inspired sports and performance vehicle catalog and technical telemetry archive."
+  },
+  "nav": {
+    "home": "Home",
+    "catalog": "Catalog",
+    "explore": "Explore Catalog"
+  },
+  "hero": {
+    "eyebrow": "PERFORMANCE TELEMETRY ARCHIVE",
+    "titleLine1": "Pure Engineering.",
+    "titleLine2": "Cockpit Precision.",
+    "subtitle": "Explore the world's most iconic sports and performance cars with stripped-back telemetry, verified technical specifications, and studio clarity.",
+    "primaryCta": "Explore Catalog",
+    "secondaryCta": "Featured",
+    "stats": {
+      "vehicles": "Curated Models",
+      "brands": "Manufacturers",
+      "fastest": "Fastest 0-100"
+    }
+  },
+  "featured": {
+    "eyebrow": "SHOWCASE",
+    "title": "Featured Vehicles",
+    "subtitle": "Handpicked performance machines defined by track pedigree and mechanical focus.",
+    "viewAll": "View Full Catalog"
+  },
+  "catalog": {
+    "eyebrow": "VEHICLE CATALOG",
+    "title": "Performance Archive",
+    "subtitle": "Filter by manufacturer or search instantly by model, trim, or powertrain.",
+    "searchPlaceholder": "Search model, brand, or trim (e.g. GT3, Ferrari, CSL)...",
+    "allBrands": "All Brands",
+    "resultsCount": "vehicles listed",
+    "noResultsTitle": "No matching vehicles found",
+    "noResultsDesc": "Try adjusting your search query or resetting the brand filter.",
+    "resetFilters": "Reset Filters"
+  },
+  "card": {
+    "hp": "HP",
+    "torque": "Nm",
+    "zeroToHundred": "0-100",
+    "seconds": "s",
+    "year": "Year",
+    "inspect": "Inspect"
+  },
+  "detail": {
+    "backToCatalog": "Back to Catalog",
+    "overview": "Overview",
+    "telemetryTitle": "Performance Telemetry",
+    "specsTitle": "Technical Specifications",
+    "powertrain": "Powertrain & Drivetrain",
+    "chassis": "Chassis & Dimensions",
+    "labels": {
+      "horsepower": "Peak Output",
+      "torque": "Peak Torque",
+      "zeroToHundred": "0–100 km/h",
+      "topSpeed": "Top Speed",
+      "engine": "Engine",
+      "displacement": "Displacement",
+      "transmission": "Transmission",
+      "drivetrain": "Drivetrain",
+      "fuelType": "Fuel Type",
+      "weight": "Curb Weight",
+      "length": "Length",
+      "width": "Width",
+      "height": "Height",
+      "wheelbase": "Wheelbase",
+      "bodyType": "Body Style",
+      "year": "Model Year",
+      "origin": "Origin"
+    },
+    "fuelTypes": {
+      "petrol": "Petrol",
+      "hybrid": "Plug-in Hybrid",
+      "electric": "All-Electric"
+    },
+    "bodyTypes": {
+      "coupe": "Coupe",
+      "sedan": "Sports Sedan",
+      "supercar": "Supercar",
+      "suv": "Performance SUV"
+    },
+    "drivetrains": {
+      "RWD": "Rear-Wheel Drive (RWD)",
+      "AWD": "All-Wheel Drive (AWD)",
+      "FWD": "Front-Wheel Drive (FWD)"
+    },
+    "gallery": {
+      "photosTab": "Photos",
+      "model3dTab": "3D View",
+      "download": "Download",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "comingSoonTitle": "3D View Coming Soon",
+      "comingSoonDesc": "An interactive 360° studio 3D model for this vehicle is in preparation."
+    },
+    "notApplicable": "—"
+  },
+  "footer": {
+    "tagline": "Modern sports car engineering and technical telemetry platform.",
+    "rights": "All rights reserved."
+  }
+}

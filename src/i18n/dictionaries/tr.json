@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "title": "oto-proje — Performans Otomotiv Platformu",
+    "description": "Minimalist kokpit estetiğinde spor ve performans araç kataloğu ve teknik veri arşivi."
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "catalog": "Araç Kataloğu",
+    "explore": "Kataloğu Keşfet"
+  },
+  "hero": {
+    "eyebrow": "PERFORMANS TELEMETRİ ARŞİVİ",
+    "titleLine1": "Saf Mühendislik.",
+    "titleLine2": "Kokpit Hassasiyeti.",
+    "subtitle": "Dünyanın en ikonik spor ve performans otomobillerini sadeleştirilmiş teknik veriler, gerçek performans metrikleri ve stüdyo netliğiyle inceleyin.",
+    "primaryCta": "Kataloğu Keşfet",
+    "secondaryCta": "Öne Çıkanlar",
+    "stats": {
+      "vehicles": "Seçkin Model",
+      "brands": "Üretici Marka",
+      "fastest": "En Hızlı 0-100"
+    }
+  },
+  "featured": {
+    "eyebrow": "VİTRİN",
+    "title": "Öne Çıkan Araçlar",
+    "subtitle": "Pist mirası ve modern mühendislik odağıyla seçilmiş performans modelleri.",
+    "viewAll": "Tüm Kataloğu Gör"
+  },
+  "catalog": {
+    "eyebrow": "ARAÇ KATALOĞU",
+    "title": "Performans Arşivi",
+    "subtitle": "Markaya göre filtreleyin veya model, motor ve gövde tipiyle anında arayın.",
+    "searchPlaceholder": "Model, marka veya donanım ara (örn. GT3, Ferrari, CSL)...",
+    "allBrands": "Tüm Markalar",
+    "resultsCount": "araç listeleniyor",
+    "noResultsTitle": "Eşleşen araç bulunamadı",
+    "noResultsDesc": "Farklı bir arama kelimesi deneyin veya marka filtresini sıfırlayın.",
+    "resetFilters": "Filtreleri Sıfırla"
+  },
+  "card": {
+    "hp": "BG",
+    "torque": "Nm",
+    "zeroToHundred": "0-100",
+    "seconds": "sn",
+    "year": "Yıl",
+    "inspect": "İncele"
+  },
+  "detail": {
+    "backToCatalog": "Kataloğa Dön",
+    "overview": "Genel Bakış",
+    "telemetryTitle": "Performans Telemetrisi",
+    "specsTitle": "Teknik Özellikler",
+    "powertrain": "Motor ve Aktarma",
+    "chassis": "Şasi ve Boyutlar",
+    "labels": {
+      "horsepower": "Maksimum Güç",
+      "torque": "Maksimum Tork",
+      "zeroToHundred": "0–100 km/s",
+      "topSpeed": "Maksimum Hız",
+      "engine": "Motor",
+      "displacement": "Motor Hacmi",
+      "transmission": "Şanzıman",
+      "drivetrain": "Çekiş Sistemi",
+      "fuelType": "Yakıt Tipi",
+      "weight": "Boş Ağırlık",
+      "length": "Uzunluk",
+      "width": "Genişlik",
+      "height": "Yükseklik",
+      "wheelbase": "Aks Mesafesi",
+      "bodyType": "Gövde Tipi",
+      "year": "Model Yılı",
+      "origin": "Menşei"
+    },
+    "fuelTypes": {
+      "petrol": "Benzin",
+      "hybrid": "Hibrit (PHEV)",
+      "electric": "Tam Elektrikli"
+    },
+    "bodyTypes": {
+      "coupe": "Coupe",
+      "sedan": "Spor Sedan",
+      "supercar": "Süper Spor",
+      "suv": "Performans SUV"
+    },
+    "drivetrains": {
+      "RWD": "Arkadan İtiş (RWD)",
+      "AWD": "Dört Tekerlekten Çekiş (AWD)",
+      "FWD": "Önden Çekiş (FWD)"
+    },
+    "gallery": {
+      "photosTab": "Fotoğraflar",
+      "model3dTab": "3D Görünüm",
+      "download": "İndir",
+      "previous": "Önceki fotoğraf",
+      "next": "Sonraki fotoğraf",
+      "comingSoonTitle": "3D Görünüm Yakında",
+      "comingSoonDesc": "Bu araç için etkileşimli 360° stüdyo 3D modeli hazırlanıyor."
+    },
+    "notApplicable": "—"
+  },
+  "footer": {
+    "tagline": "Modern spor otomobil mühendisliği ve teknik veri platformu.",
+    "rights": "Tüm hakları saklıdır."
+  }
+}
