@@ -27,6 +27,9 @@ yarn-error.log*
 # env files
 .env*
 
+# raw media inbox (uploaded to Supabase Storage via npm run sync:media)
+media-inbox/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
