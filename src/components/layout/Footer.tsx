@@ -1,3 +1,6 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import type { Dictionary } from '@/i18n/get-dictionary';
 
 interface FooterProps {
@@ -5,10 +8,18 @@ interface FooterProps {
 }
 
 export function Footer({ dict }: FooterProps) {
+  const pathname = usePathname();
   const year = new Date().getFullYear();
+  const hideOnDesktopCockpit = Boolean(
+    pathname?.includes('/simulator/acceleration')
+  );
 
   return (
-    <footer className="border-t border-silver/15 bg-carbon">
+    <footer
+      className={`border-t border-silver/15 bg-carbon ${
+        hideOnDesktopCockpit ? 'lg:hidden' : ''
+      }`}
+    >
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
           <p className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white">

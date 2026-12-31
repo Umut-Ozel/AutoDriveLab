@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useRef, useState, type PointerEvent } from 'react';
-import { Activity } from 'lucide-react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/get-dictionary';
 import type {
@@ -175,14 +174,14 @@ export function SimulatorCharts({
         compact ? 'flex h-full min-h-0 flex-col' : ''
       }`}
     >
-      {/* Header: Tabs + Physics Badge */}
+      {/* Header: Single-Row Chart Tabs */}
       <div
-        className={`flex flex-col gap-2.5 border-b border-silver/15 sm:flex-row sm:items-center sm:justify-between ${
-          compact ? 'px-3.5 py-2.5' : 'p-4 sm:p-5'
+        className={`flex items-center border-b border-silver/15 ${
+          compact ? 'px-3 py-2' : 'p-4 sm:p-5'
         }`}
       >
         <div
-          className="inline-flex flex-wrap items-center gap-1 rounded-md border border-silver/20 bg-carbon p-1"
+          className="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-md border border-silver/20 bg-carbon p-0.5"
           role="tablist"
           aria-label="Simulation charts"
         >
@@ -191,7 +190,7 @@ export function SimulatorCharts({
             role="tab"
             aria-selected={activeTab === 'time'}
             onClick={() => setActiveTab('time')}
-            className={`rounded px-3 py-1.5 font-mono text-[11px] font-medium tracking-wide transition-colors sm:text-xs ${
+            className={`whitespace-nowrap rounded px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide transition-colors ${
               activeTab === 'time'
                 ? 'bg-racing text-white'
                 : 'text-silver hover:text-white'
@@ -208,7 +207,7 @@ export function SimulatorCharts({
               setActiveTab('sawtooth');
               setHoverIdx(null);
             }}
-            className={`rounded px-3 py-1.5 font-mono text-[11px] font-medium tracking-wide transition-colors sm:text-xs ${
+            className={`whitespace-nowrap rounded px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide transition-colors ${
               activeTab === 'sawtooth'
                 ? 'bg-racing text-white'
                 : 'text-silver hover:text-white'
@@ -217,11 +216,6 @@ export function SimulatorCharts({
             {dict.charts.sawtoothTab}
           </button>
         </div>
-
-        <span className="inline-flex self-start items-center gap-1.5 rounded border border-silver/20 bg-carbon px-2.5 py-1 font-mono text-[10px] font-medium text-silver sm:self-auto">
-          <Activity className="h-3 w-3 text-racing" />
-          {dict.physicsBadge}
-        </span>
       </div>
 
       {/* Live Telemetry Strip (Time Chart) */}

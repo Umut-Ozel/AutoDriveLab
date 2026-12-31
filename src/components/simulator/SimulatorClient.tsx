@@ -326,9 +326,9 @@ export function SimulatorClient({
   return (
     <div className="flex flex-col gap-5 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)]">
       {/* LEFT COLUMN: Fixed-Width Control Panel (independently scrollable if needed on lg+) */}
-      <aside className="gallery-scrollbar flex flex-col gap-3.5 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+      <aside className="gallery-scrollbar flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
         {/* Compact Vehicle Selector + Mini Preview Card */}
-        <div className="rounded-xl border border-silver/15 bg-anthracite p-3.5">
+        <div className="rounded-xl border border-silver/15 bg-anthracite p-3">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="sim-vehicle-select"
@@ -345,12 +345,12 @@ export function SimulatorClient({
             </Link>
           </div>
 
-          <div className="relative mt-2">
+          <div className="relative mt-1.5">
             <select
               id="sim-vehicle-select"
               value={vehicle.slug}
               onChange={(e) => handleVehicleChange(e.target.value)}
-              className="min-h-[38px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-1.5 pl-3 pr-8 text-xs font-medium text-white transition-colors focus:border-racing focus:outline-none sm:text-sm"
+              className="min-h-[34px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-1 pl-2.5 pr-8 text-xs font-medium text-white transition-colors focus:border-racing focus:outline-none"
             >
               {vehicles.map((item) => (
                 <option
@@ -363,20 +363,20 @@ export function SimulatorClient({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-silver"
+              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-silver"
               aria-hidden="true"
             />
           </div>
 
           {/* Compact Vehicle Summary Strip */}
-          <div className="mt-3 flex items-center gap-3 rounded-lg border border-silver/15 bg-carbon/60 p-2">
-            <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded border border-silver/15 bg-carbon">
+          <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-silver/15 bg-carbon/60 p-1.5">
+            <div className="relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded border border-silver/15 bg-carbon">
               {coverImage ? (
                 <Image
                   src={coverImage}
                   alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
                   fill
-                  sizes="96px"
+                  sizes="80px"
                   className="object-cover"
                 />
               ) : (
@@ -385,14 +385,14 @@ export function SimulatorClient({
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-silver">
+              <p className="truncate font-mono text-[9.5px] uppercase tracking-[0.14em] text-silver">
                 {vehicle.brand.name}
               </p>
               <p className="truncate text-xs font-semibold text-white">
                 {vehicle.model}{' '}
                 <span className="font-normal text-silver">{vehicle.trim}</span>
               </p>
-              <div className="telemetry-num mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+              <div className="telemetry-num mt-1 flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
                 <span className="rounded bg-anthracite px-1.5 py-0.5 font-semibold text-white">
                   {vehicle.horsepower} {hpUnit}
                 </span>
@@ -408,11 +408,11 @@ export function SimulatorClient({
         </div>
 
         {/* Sandbox Engineering Controls */}
-        <div className="flex flex-col rounded-xl border border-silver/15 bg-anthracite p-3.5">
-          <div className="flex items-center justify-between gap-2 border-b border-silver/15 pb-2.5">
+        <div className="flex flex-col rounded-xl border border-silver/15 bg-anthracite p-3">
+          <div className="flex items-center justify-between gap-2 border-b border-silver/15 pb-2">
             <div className="flex items-center gap-1.5">
               <Sliders className="h-3.5 w-3.5 text-racing" />
-              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-white">
+              <h2 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white">
                 {dict.controlsTitle}
               </h2>
             </div>
@@ -422,20 +422,20 @@ export function SimulatorClient({
               onClick={handleReset}
               disabled={!isModified}
               title={dict.resetFactory}
-              className={`inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-[10px] font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 font-mono text-[10px] font-medium transition-colors ${
                 isModified
                   ? 'border border-racing bg-racing text-white hover:bg-racing-hover'
                   : 'cursor-not-allowed border border-silver/15 bg-carbon text-silver/45'
               }`}
             >
               <RotateCcw className="h-3 w-3" />
-              <span className="hidden sm:inline">{dict.factoryLabel}</span>
+              <span>{dict.factoryLabel}</span>
             </button>
           </div>
 
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-2.5 space-y-2">
             {/* Slider 1: Final Drive */}
-            <div className="space-y-1.5 rounded-lg border border-silver/15 bg-carbon/55 p-2.5">
+            <div className="space-y-1 rounded-lg border border-silver/15 bg-carbon/55 px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="slider-final-drive"
@@ -470,7 +470,7 @@ export function SimulatorClient({
             </div>
 
             {/* Slider 2: Weight / Ballast */}
-            <div className="space-y-1.5 rounded-lg border border-silver/15 bg-carbon/55 p-2.5">
+            <div className="space-y-1 rounded-lg border border-silver/15 bg-carbon/55 px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="slider-weight"
@@ -509,7 +509,7 @@ export function SimulatorClient({
             </div>
 
             {/* Slider 3: Shift RPM */}
-            <div className="space-y-1.5 rounded-lg border border-silver/15 bg-carbon/55 p-2.5">
+            <div className="space-y-1 rounded-lg border border-silver/15 bg-carbon/55 px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="slider-shift-rpm"
@@ -543,7 +543,7 @@ export function SimulatorClient({
             </div>
 
             {/* Slider 4: Aerodynamic Drag Cd */}
-            <div className="space-y-1.5 rounded-lg border border-silver/15 bg-carbon/55 p-2.5">
+            <div className="space-y-1 rounded-lg border border-silver/15 bg-carbon/55 px-2.5 py-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="slider-cd"
@@ -574,21 +574,6 @@ export function SimulatorClient({
               </div>
             </div>
           </div>
-
-          {/* Full Reset CTA at bottom of control panel */}
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={!isModified}
-            className={`mt-3 inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
-              isModified
-                ? 'border border-racing bg-racing text-white hover:bg-racing-hover'
-                : 'cursor-not-allowed border border-silver/15 bg-carbon text-silver/45'
-            }`}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {dict.resetFactory}
-          </button>
         </div>
       </aside>
 
