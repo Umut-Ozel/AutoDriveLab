@@ -67,6 +67,7 @@ export function DragStripModule({
   simB,
   locale,
   dict,
+  compact = false,
 }: SimulationModuleProps) {
   const dragDict = dict.simulationLab.drag;
   const numLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
@@ -292,9 +293,19 @@ export function DragStripModule({
         : dragDict.ready;
 
   return (
-    <div className="space-y-5">
+    <div
+      className={
+        compact
+          ? 'flex flex-col gap-3 lg:h-full lg:min-h-0 lg:justify-between'
+          : 'space-y-5'
+      }
+    >
       {/* Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-silver/15 bg-carbon/80 p-3 sm:px-4">
+      <div
+        className={`flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-lg border border-silver/15 bg-carbon/80 ${
+          compact ? 'px-3 py-2 sm:px-3.5' : 'p-3 sm:px-4'
+        }`}
+      >
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -379,9 +390,17 @@ export function DragStripModule({
       </div>
 
       {/* Horizontal 2-Lane Asphalt Drag Track */}
-      <div className="relative overflow-hidden rounded-xl border border-silver/20 bg-[#0D0D10] bg-cockpit-grid">
+      <div
+        className={`relative overflow-hidden rounded-xl border border-silver/20 bg-[#0D0D10] bg-cockpit-grid ${
+          compact ? 'lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : ''
+        }`}
+      >
         {/* Top Distance Scale Ruler — exact same horizontal inset (px-5 sm:px-9) as track & gridlines */}
-        <div className="relative border-b border-silver/15 bg-carbon/85 px-5 py-2 sm:px-9">
+        <div
+          className={`relative shrink-0 border-b border-silver/15 bg-carbon/85 px-5 sm:px-9 ${
+            compact ? 'py-1.5' : 'py-2'
+          }`}
+        >
           <div className="relative h-4">
             {markers.map((m) => {
               const pct = (m / distance) * 100;
@@ -407,7 +426,11 @@ export function DragStripModule({
         </div>
 
         {/* Lanes Container */}
-        <div className="relative divide-y divide-dashed divide-silver/20">
+        <div
+          className={`relative divide-y divide-dashed divide-silver/20 ${
+            compact ? 'lg:grid lg:min-h-0 lg:flex-1 lg:grid-rows-2' : ''
+          }`}
+        >
           {/* Background Vertical Distance Gridlines */}
           <div className="pointer-events-none absolute inset-y-0 left-5 right-5 z-0 sm:left-9 sm:right-9">
             {markers.map((m) => {
@@ -443,6 +466,7 @@ export function DragStripModule({
             finishTimeSec={aFinishTime}
             secUnit={dict.units.sec}
             numLocale={numLocale}
+            compact={compact}
           />
 
           {/* Lane B (Bottom — Ice Blue / White) */}
@@ -461,13 +485,14 @@ export function DragStripModule({
             finishTimeSec={bFinishTime}
             secUnit={dict.units.sec}
             numLocale={numLocale}
+            compact={compact}
           />
         </div>
       </div>
 
-      {/* Finish Banner & Telemetry Summary */}
+      {/* Finish Banner (Fixed-Height Reserved Slot -> Zero Layout Shift) & Telemetry Summary */}
       <div
-        className={`rounded-xl border transition-all duration-300 motion-reduce:transition-none ${
+        className={`shrink-0 rounded-xl border transition-colors duration-300 motion-reduce:transition-none ${
           status === 'finished'
             ? outcome.winner === 'a'
               ? 'border-racing/50 bg-racing/[0.07]'
@@ -477,53 +502,83 @@ export function DragStripModule({
             : 'border-silver/15 bg-carbon/50'
         }`}
       >
-        {/* Winner Headline Bar (appears prominently on finish) */}
-        {status === 'finished' && (
-          <div className="animate-telemetry-in flex flex-wrap items-center justify-between gap-3 border-b border-silver/15 px-4 py-3.5 sm:px-5">
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
-                  outcome.winner === 'a'
-                    ? 'border-racing/40 bg-racing/20 text-racing'
-                    : outcome.winner === 'b'
-                      ? 'border-sky-400/40 bg-sky-400/20 text-sky-300'
-                      : 'border-silver/25 bg-anthracite text-silver'
-                }`}
-              >
-                {outcome.winner === 'tie' ? (
-                  <Flag className="h-4 w-4" />
-                ) : (
-                  <Trophy className="h-4 w-4" />
-                )}
-              </span>
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-silver">
-                  {distance}m {dragDict.winner}
-                </p>
-                <p className="text-sm font-semibold text-white sm:text-base">
-                  {winnerName}
-                </p>
+        {/* Fixed-Height Result / Standby Header Strip */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2.5 border-b border-silver/15 px-4 ${
+            compact ? 'min-h-[48px] py-2' : 'min-h-[56px] py-3 sm:px-5'
+          }`}
+        >
+          {status === 'finished' ? (
+            <>
+              <div className="animate-telemetry-in flex items-center gap-2.5">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
+                    outcome.winner === 'a'
+                      ? 'border-racing/40 bg-racing/20 text-racing'
+                      : outcome.winner === 'b'
+                        ? 'border-sky-400/40 bg-sky-400/20 text-sky-300'
+                        : 'border-silver/25 bg-anthracite text-silver'
+                  }`}
+                >
+                  {outcome.winner === 'tie' ? (
+                    <Flag className="h-3.5 w-3.5" />
+                  ) : (
+                    <Trophy className="h-3.5 w-3.5" />
+                  )}
+                </span>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-silver">
+                    {distance}m {dragDict.winner}:
+                  </span>
+                  <span className="text-xs font-semibold text-white sm:text-sm">
+                    {winnerName}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {outcome.winner !== 'tie' && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="telemetry-num rounded-md border border-silver/20 bg-carbon/90 px-2.5 py-1 font-mono text-xs font-semibold text-white">
-                  <span className="mr-1.5 text-[10px] font-normal uppercase text-silver">
-                    {dragDict.timeGap}:
+              {outcome.winner !== 'tie' && (
+                <div className="animate-telemetry-in flex flex-wrap items-center gap-2">
+                  <span className="telemetry-num rounded-md border border-silver/20 bg-carbon/90 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
+                    <span className="mr-1.5 text-[10px] font-normal uppercase text-silver">
+                      {dragDict.timeGap}:
+                    </span>
+                    −{formatNum(outcome.timeGapSec, numLocale, 2)} {dict.units.sec}
                   </span>
-                  −{formatNum(outcome.timeGapSec, numLocale, 2)} {dict.units.sec}
+                  <span className="telemetry-num rounded-md border border-silver/20 bg-carbon/90 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
+                    <span className="mr-1.5 text-[10px] font-normal uppercase text-silver">
+                      {dragDict.distanceGap}:
+                    </span>
+                    {formatNum(outcome.distanceGapM, numLocale, 1)} {dragDict.unitM}
+                  </span>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-silver/15 bg-anthracite ${
+                    status === 'racing' ? 'text-racing' : 'text-silver/60'
+                  }`}
+                >
+                  <Flag className="h-3.5 w-3.5" />
                 </span>
-                <span className="telemetry-num rounded-md border border-silver/20 bg-carbon/90 px-2.5 py-1 font-mono text-xs font-semibold text-white">
-                  <span className="mr-1.5 text-[10px] font-normal uppercase text-silver">
-                    {dragDict.distanceGap}:
-                  </span>
-                  {formatNum(outcome.distanceGapM, numLocale, 1)} {dragDict.unitM}
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-silver">
+                  {distance}m · {statusLabel}
                 </span>
               </div>
-            )}
-          </div>
-        )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="telemetry-num rounded-md border border-silver/15 bg-carbon/70 px-2.5 py-1 font-mono text-[11px] text-silver/70">
+                  {dragDict.timeGap}: —
+                </span>
+                <span className="telemetry-num rounded-md border border-silver/15 bg-carbon/70 px-2.5 py-1 font-mono text-[11px] text-silver/70">
+                  {dragDict.distanceGap}: —
+                </span>
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Side-by-Side Live Run Telemetry Table (reveals as milestones are crossed) */}
         <div className="grid grid-cols-2 divide-x divide-y divide-silver/15 sm:grid-cols-4 sm:divide-y-0">
@@ -584,6 +639,7 @@ interface DragLaneProps {
   finishTimeSec: number | null;
   secUnit: string;
   numLocale: string;
+  compact?: boolean;
 }
 
 function DragLane({
@@ -601,6 +657,7 @@ function DragLane({
   finishTimeSec,
   secUnit,
   numLocale,
+  compact = false,
 }: DragLaneProps) {
   const isRed = accent === 'a';
   const pct = Math.min(100, Math.max(0, progress * 100));
@@ -608,7 +665,9 @@ function DragLane({
 
   return (
     <div
-      className={`relative z-10 px-5 py-3.5 transition-colors duration-300 motion-reduce:transition-none sm:px-9 sm:py-4 ${
+      className={`relative z-10 flex flex-col justify-center px-5 transition-colors duration-300 motion-reduce:transition-none sm:px-9 ${
+        compact ? 'py-2.5 sm:py-3' : 'py-3.5 sm:py-4'
+      } ${
         isWinner
           ? isRed
             ? 'bg-racing/[0.08]'
@@ -617,7 +676,11 @@ function DragLane({
       }`}
     >
       {/* Lane Identity Header — right padding keeps winner badge & finish time clear of the checkered line */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 pr-4 sm:pr-6">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 pr-4 sm:pr-6 ${
+          compact ? 'mb-2' : 'mb-3'
+        }`}
+      >
         <div className="inline-flex min-w-0 items-center gap-2 rounded-md border border-silver/15 bg-carbon/90 px-2.5 py-1">
           <span
             className={`h-2.5 w-1 shrink-0 rounded-full ${

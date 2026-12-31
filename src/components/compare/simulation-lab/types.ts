@@ -21,6 +21,8 @@ export interface SimulationModuleProps {
   curveB: EngineCurve;
   locale: Locale;
   dict: Dictionary['compare'];
+  /** Compact single-viewport cockpit layout (used in `/simulator/drag`) */
+  compact?: boolean;
 }
 
 export interface SimulationModuleDefinition {
