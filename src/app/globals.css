@@ -80,4 +80,25 @@
   .gallery-scrollbar::-webkit-scrollbar-thumb:hover {
     background-color: rgba(161, 161, 170, 0.5);
   }
+
+  .animate-telemetry-in {
+    animation: telemetry-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes telemetry-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-telemetry-in {
+    animation: none;
+  }
 }

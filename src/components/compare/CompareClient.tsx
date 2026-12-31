@@ -21,6 +21,7 @@ import {
 } from '@/lib/compare-metrics';
 import { Badge } from '@/components/ui/Badge';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
+import { SimulationLab } from './simulation-lab/SimulationLab';
 
 interface CompareClientProps {
   vehicles: VehicleWithBrand[];
@@ -250,6 +251,7 @@ export function CompareClient({
         className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-5"
       >
         <VehicleSelectorCard
+          accent="a"
           slotLabel={dict.vehicleA}
           vehicle={vehicleA}
           vehicles={vehicles}
@@ -268,7 +270,7 @@ export function CompareClient({
             onClick={handleSwap}
             aria-label={dict.swap}
             title={dict.swap}
-            className="inline-flex items-center gap-2 rounded-md border border-racing bg-racing px-3.5 py-2 font-mono text-xs font-medium text-white shadow-[0_0_20px_rgba(220,38,38,0.22)] transition-colors hover:bg-racing-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-racing focus-visible:ring-offset-2 focus-visible:ring-offset-carbon md:h-11 md:w-11 md:justify-center md:rounded-full md:p-0"
+            className="inline-flex items-center gap-2 rounded-md border border-racing bg-racing px-3.5 py-2 font-mono text-xs font-medium text-white shadow-[0_0_20px_rgba(220,38,38,0.22)] transition-transform duration-200 hover:bg-racing-hover active:scale-95 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-racing focus-visible:ring-offset-2 focus-visible:ring-offset-carbon md:h-11 md:w-11 md:justify-center md:rounded-full md:p-0"
           >
             <ArrowLeftRight className="h-4 w-4 shrink-0" />
             <span className="md:hidden">{dict.swap}</span>
@@ -276,6 +278,7 @@ export function CompareClient({
         </div>
 
         <VehicleSelectorCard
+          accent="b"
           slotLabel={dict.vehicleB}
           vehicle={vehicleB}
           vehicles={vehicles}
@@ -284,6 +287,14 @@ export function CompareClient({
           onChange={handleChangeB}
         />
       </section>
+
+      {/* Modular Simulation Lab (Drag Strip + Acceleration & Dyno Telemetry) */}
+      <SimulationLab
+        vehicleA={vehicleA}
+        vehicleB={vehicleB}
+        locale={locale}
+        dict={dict}
+      />
 
       {/* Section 1: Performance & Weight (Numeric Bars) */}
       <section aria-label={dict.sections.performance} className="space-y-4">
@@ -363,6 +374,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 interface VehicleSelectorCardProps {
+  accent: 'a' | 'b';
   slotLabel: string;
   vehicle: VehicleWithBrand;
   vehicles: VehicleWithBrand[];
@@ -372,6 +384,7 @@ interface VehicleSelectorCardProps {
 }
 
 function VehicleSelectorCard({
+  accent,
   slotLabel,
   vehicle,
   vehicles,
@@ -379,12 +392,18 @@ function VehicleSelectorCard({
   inspectLabel,
   onChange,
 }: VehicleSelectorCardProps) {
+  const isRed = accent === 'a';
+
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-silver/15 bg-anthracite">
       {/* Dropdown Selector Bar */}
       <div className="border-b border-silver/15 bg-carbon/60 p-3.5 sm:p-4">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-silver">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-silver">
+            <span
+              className={`h-2 w-2 rounded-full ${isRed ? 'bg-racing' : 'bg-sky-400'}`}
+              aria-hidden="true"
+            />
             {slotLabel}
           </span>
           <Link
@@ -401,7 +420,9 @@ function VehicleSelectorCard({
             aria-label={slotLabel}
             value={vehicle.slug}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full appearance-none rounded-md border border-silver/20 bg-carbon py-2.5 pl-3 pr-9 text-sm font-medium text-white transition-colors focus:border-racing focus:outline-none"
+            className={`w-full appearance-none rounded-md border border-silver/20 bg-carbon py-2.5 pl-3 pr-9 text-sm font-medium text-white transition-colors focus:outline-none ${
+              isRed ? 'focus:border-racing' : 'focus:border-sky-400'
+            }`}
           >
             {vehicles.map((item) => (
               <option key={item.id} value={item.slug} className="bg-carbon text-white">
@@ -418,8 +439,9 @@ function VehicleSelectorCard({
 
       {/* Cover Image */}
       <Link
+        key={vehicle.slug}
         href={`/${locale}/catalog/${vehicle.slug}`}
-        className="group relative aspect-[16/10] w-full overflow-hidden bg-carbon"
+        className="animate-telemetry-in group relative aspect-[16/10] w-full overflow-hidden bg-carbon"
       >
         {getPrimaryVehicleImage(vehicle) ? (
           <>
@@ -540,9 +562,9 @@ function NumericComparisonRow({
           {/* Progress Bar A (fills right-to-left on desktop for symmetric VS feel) */}
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-carbon md:justify-end">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
+              className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none ${
                 aWins
-                  ? 'bg-racing'
+                  ? 'bg-racing shadow-[0_0_10px_rgba(220,38,38,0.45)]'
                   : isTie
                     ? 'bg-silver/50'
                     : 'bg-silver/30'
@@ -581,7 +603,7 @@ function NumericComparisonRow({
               )}
             </p>
             {bWins && (
-              <span className="inline-flex items-center gap-1 rounded bg-racing/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-racing">
+              <span className="inline-flex items-center gap-1 rounded bg-sky-400/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-300">
                 <Trophy className="h-3 w-3" />
                 {deltaText && <span className="hidden md:inline">{deltaText}</span>}
               </span>
@@ -591,9 +613,9 @@ function NumericComparisonRow({
           {/* Progress Bar B */}
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-carbon">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
+              className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none ${
                 bWins
-                  ? 'bg-racing'
+                  ? 'bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.45)]'
                   : isTie
                     ? 'bg-silver/50'
                     : 'bg-silver/30'

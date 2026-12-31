@@ -171,7 +171,55 @@
     "tie": "Tie",
     "higherBetter": "Higher is better",
     "lowerBetter": "Lower is better",
-    "notEnoughVehicles": "At least 2 vehicles are required in the catalog to compare."
+    "notEnoughVehicles": "At least 2 vehicles are required in the catalog to compare.",
+    "simulationLab": {
+      "eyebrow": "SIMULATION LAB",
+      "title": "Modular Telemetry & Drag Simulation",
+      "subtitle": "Real-time head-to-head drag race, acceleration curves, and dyno overlay powered by the shared physics engine.",
+      "physicsBadge": "Shared Physics Engine",
+      "tabs": {
+        "drag": "Drag Strip (Live Race)",
+        "telemetry": "Acceleration & Dyno Telemetry"
+      },
+      "drag": {
+        "start": "Launch",
+        "restart": "Race Again",
+        "reset": "Reset",
+        "distance": "Distance",
+        "speed": "Playback",
+        "ready": "Staged",
+        "racing": "Live Run",
+        "finished": "Finished",
+        "gearPrefix": "G",
+        "winner": "Winner",
+        "tieResult": "Dead Heat",
+        "timeGap": "Time Gap",
+        "distanceGap": "Distance Gap",
+        "finishLine": "FINISH",
+        "elapsed": "Elapsed",
+        "summaryTitle": "Run Telemetry Summary",
+        "zeroTo100": "0–100 km/h",
+        "zeroTo200": "0–200 km/h",
+        "finishTime": "ET",
+        "trapSpeed": "Trap Speed",
+        "unitM": "m"
+      },
+      "telemetry": {
+        "accelTab": "Speed / Time (0–25 s)",
+        "dynoTab": "Dyno Curve (Power & Torque)",
+        "timeLabel": "Time",
+        "rpmLabel": "RPM",
+        "speedLabel": "Speed",
+        "distanceLabel": "Distance",
+        "gearLabel": "Gear",
+        "powerLabel": "Power",
+        "torqueLabel": "Torque",
+        "deltaLabel": "Delta",
+        "scrubHint": "Hover or drag across the chart for live head-to-head telemetry",
+        "solidPower": "Solid: Power (PS)",
+        "dashedTorque": "Dashed: Torque (Nm)"
+      }
+    }
   },
   "simulator": {
     "eyebrow": "LONGITUDINAL VEHICLE DYNAMICS",

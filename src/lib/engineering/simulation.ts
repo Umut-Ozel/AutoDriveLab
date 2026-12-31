@@ -37,6 +37,8 @@ export interface SimulationOverrides {
   shiftRpm?: number;
   /** Aerodynamic drag coefficient Cd */
   cd?: number;
+  /** Maximum simulation duration in seconds (default: 25) */
+  maxTimeSec?: number;
 }
 
 export interface TimeSeriesPoint {
@@ -321,7 +323,7 @@ export function runAccelerationSimulation(
 
   // Time-stepped 1D longitudinal integration
   const dt = 0.02;
-  const maxTimeSec = 25;
+  const maxTimeSec = Math.max(10, overrides?.maxTimeSec ?? 25);
   const effectiveInertialMass = effectiveMassKg * ROTATIONAL_INERTIA_FACTOR;
   const maxTractionForce = effectiveMassKg * profile.maxTractionG * GRAVITY;
   const rollingForce = profile.crr * effectiveMassKg * GRAVITY;
@@ -479,4 +481,108 @@ export function runAccelerationSimulation(
     gearTable,
     sawtoothSegments,
   };
+}
+
+export interface DistanceMilestone {
+  distanceM: number;
+  timeSec: number;
+  trapSpeedKmh: number;
+}
+
+/**
+ * Linearly interpolates a `TimeSeriesPoint` at any arbitrary `timeSec`
+ * for smooth frame-accurate playback (e.g. requestAnimationFrame drag strip).
+ */
+export function sampleSimulationAtTime(
+  timeSeries: TimeSeriesPoint[],
+  timeSec: number
+): TimeSeriesPoint {
+  if (timeSeries.length === 0) {
+    return {
+      timeSec: 0,
+      speedKmh: 0,
+      rpm: 0,
+      gear: 1,
+      distanceM: 0,
+      accelerationG: 0,
+      isShifting: false,
+    };
+  }
+
+  if (timeSec <= timeSeries[0].timeSec) {
+    return timeSeries[0];
+  }
+
+  const last = timeSeries[timeSeries.length - 1];
+  if (timeSec >= last.timeSec) {
+    return last;
+  }
+
+  // Binary search for bracketing samples
+  let lo = 0;
+  let hi = timeSeries.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (timeSeries[mid].timeSec <= timeSec) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+
+  const a = timeSeries[lo];
+  const b = timeSeries[hi];
+  const span = b.timeSec - a.timeSec;
+  const frac = span > 1e-6 ? Math.max(0, Math.min(1, (timeSec - a.timeSec) / span)) : 0;
+
+  return {
+    timeSec,
+    speedKmh: a.speedKmh + (b.speedKmh - a.speedKmh) * frac,
+    rpm: Math.round(a.rpm + (b.rpm - a.rpm) * frac),
+    gear: frac < 0.5 ? a.gear : b.gear,
+    distanceM: a.distanceM + (b.distanceM - a.distanceM) * frac,
+    accelerationG: a.accelerationG + (b.accelerationG - a.accelerationG) * frac,
+    isShifting: a.isShifting || b.isShifting,
+  };
+}
+
+/**
+ * Finds the exact interpolated time and trap speed when a simulation reaches `targetDistanceM`.
+ * Uses the exact 0.02s-integrated `quarterMileSec` / `quarterMileTrapKmh` when target is 400m.
+ */
+export function getDistanceMilestone(
+  result: SimulationResult,
+  targetDistanceM: number
+): DistanceMilestone | null {
+  if (
+    targetDistanceM === QUARTER_MILE_METERS &&
+    result.quarterMileSec !== null &&
+    result.quarterMileTrapKmh !== null
+  ) {
+    return {
+      distanceM: QUARTER_MILE_METERS,
+      timeSec: result.quarterMileSec,
+      trapSpeedKmh: result.quarterMileTrapKmh,
+    };
+  }
+
+  const series = result.timeSeries;
+  for (let i = 1; i < series.length; i++) {
+    const prev = series[i - 1];
+    const curr = series[i];
+    if (curr.distanceM >= targetDistanceM && curr.distanceM > prev.distanceM) {
+      const frac =
+        (targetDistanceM - prev.distanceM) / (curr.distanceM - prev.distanceM);
+      const timeSec = Math.round((prev.timeSec + frac * (curr.timeSec - prev.timeSec)) * 100) / 100;
+      const trapSpeedKmh =
+        Math.round((prev.speedKmh + frac * (curr.speedKmh - prev.speedKmh)) * 10) / 10;
+      return {
+        distanceM: targetDistanceM,
+        timeSec,
+        trapSpeedKmh,
+      };
+    }
+  }
+
+  return null;
 }

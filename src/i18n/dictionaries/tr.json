@@ -171,7 +171,55 @@
     "tie": "Eşit",
     "higherBetter": "Yüksek avantajlı",
     "lowerBetter": "Düşük avantajlı",
-    "notEnoughVehicles": "Karşılaştırma yapabilmek için katalogda en az 2 araç bulunmalıdır."
+    "notEnoughVehicles": "Karşılaştırma yapabilmek için katalogda en az 2 araç bulunmalıdır.",
+    "simulationLab": {
+      "eyebrow": "SİMÜLASYON LABORATUVARI",
+      "title": "Modüler Telemetri & Drag Simülasyonu",
+      "subtitle": "Ortak fizik motoruyla gerçek zamanlı kalkış yarışı, hızlanma eğrileri ve dyno kıyaslaması.",
+      "physicsBadge": "Ortak Fizik Motoru",
+      "tabs": {
+        "drag": "Drag Pisti (Canlı Yarış)",
+        "telemetry": "Hızlanma & Dyno Telemetrisi"
+      },
+      "drag": {
+        "start": "Başlat",
+        "restart": "Tekrar Yarış",
+        "reset": "Sıfırla",
+        "distance": "Mesafe",
+        "speed": "Oynatma",
+        "ready": "Hazır",
+        "racing": "Yarış Sürüyor",
+        "finished": "Tamamlandı",
+        "gearPrefix": "V",
+        "winner": "Kazanan",
+        "tieResult": "Berabere",
+        "timeGap": "Süre Farkı",
+        "distanceGap": "Mesafe Farkı",
+        "finishLine": "BİTİŞ",
+        "elapsed": "Geçen Süre",
+        "summaryTitle": "Yarış Sonuç Telemetrisi",
+        "zeroTo100": "0–100 km/s",
+        "zeroTo200": "0–200 km/s",
+        "finishTime": "Süre",
+        "trapSpeed": "Çıkış Hızı",
+        "unitM": "m"
+      },
+      "telemetry": {
+        "accelTab": "Hız / Zaman (0–25 sn)",
+        "dynoTab": "Dyno Eğrisi (Güç & Tork)",
+        "timeLabel": "Zaman",
+        "rpmLabel": "Devir",
+        "speedLabel": "Hız",
+        "distanceLabel": "Mesafe",
+        "gearLabel": "Vites",
+        "powerLabel": "Güç",
+        "torqueLabel": "Tork",
+        "deltaLabel": "Fark",
+        "scrubHint": "Anlık karşılaştırma için grafik üzerinde gezinin",
+        "solidPower": "Düz çizgi: Güç (BG)",
+        "dashedTorque": "Kesikli çizgi: Tork (Nm)"
+      }
+    }
   },
   "simulator": {
     "eyebrow": "BOYLAMSAL ARAÇ DİNAMİĞİ",
