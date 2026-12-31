@@ -13,6 +13,8 @@ import { TelemetryStrip } from '@/components/vehicle/TelemetryStrip';
 import { DynoChart } from '@/components/vehicle/DynoChart';
 import { TechnicalSpecsGrid } from '@/components/vehicle/TechnicalSpecsGrid';
 
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const vehicles = await vehicleRepository.getVehicles();
   return i18n.locales.flatMap((lang) =>

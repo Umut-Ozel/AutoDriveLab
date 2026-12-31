@@ -10,6 +10,8 @@ import { getLocalizedText } from '@/types/vehicle';
 import { Badge } from '@/components/ui/Badge';
 import { VehicleCard } from '@/components/catalog/VehicleCard';
 
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const brands = await vehicleRepository.getBrands();
   return i18n.locales.flatMap((lang) =>

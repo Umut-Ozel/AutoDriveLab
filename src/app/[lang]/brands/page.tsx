@@ -9,6 +9,8 @@ import { getBrandHeritage } from '@/data/brand-heritage';
 import { getLocalizedText } from '@/types/vehicle';
 import { Badge } from '@/components/ui/Badge';
 
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {

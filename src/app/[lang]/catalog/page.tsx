@@ -5,6 +5,8 @@ import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
 import { CatalogClient } from '@/components/catalog/CatalogClient';
 
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {

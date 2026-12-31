@@ -5,6 +5,8 @@ import { vehicleRepository } from '@/lib/repositories';
 import { HeroSection } from '@/components/home/HeroSection';
 import { FeaturedVehicles } from '@/components/home/FeaturedVehicles';
 
+export const revalidate = 60;
+
 export default async function HomePage({
   params,
 }: {
