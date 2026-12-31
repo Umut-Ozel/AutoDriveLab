@@ -17,6 +17,7 @@ import {
 } from '@/lib/engineering/simulation';
 import { getEngineCurve } from '@/lib/engineering/dyno';
 import { Badge } from '@/components/ui/Badge';
+import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { SimulatorCharts } from './SimulatorCharts';
 
 interface SimulatorClientProps {
@@ -269,13 +270,17 @@ export function SimulatorClient({
             </div>
 
             <div className="relative mt-4 aspect-[16/9] w-full overflow-hidden rounded-lg border border-silver/15 bg-carbon">
-              <Image
-                src={getPrimaryVehicleImage(vehicle)}
-                alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
-              />
+              {getPrimaryVehicleImage(vehicle) ? (
+                <Image
+                  src={getPrimaryVehicleImage(vehicle)!}
+                  alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              ) : (
+                <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
+              )}
               <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
                 <Badge>{vehicle.horsepower} PS</Badge>
                 <Badge>{vehicle.torque_nm} Nm</Badge>

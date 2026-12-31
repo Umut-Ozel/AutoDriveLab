@@ -101,6 +101,7 @@ export function getLocalizedText(text: LocalizedText, locale: Locale): string {
   return text[locale] ?? text.tr;
 }
 
-export function getPrimaryVehicleImage(vehicle: Vehicle): string {
-  return vehicle.gallery[0]?.url ?? '/images/vehicles/porsche-911-gt3.jpg';
+export function getPrimaryVehicleImage(vehicle: Vehicle): string | null {
+  const url = vehicle.gallery?.[0]?.url?.trim();
+  return url ? url : null;
 }

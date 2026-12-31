@@ -1,0 +1,785 @@
+{
+  "brands": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "slug": "porsche",
+      "name": "Porsche",
+      "country": { "tr": "Almanya", "en": "Germany" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "slug": "ferrari",
+      "name": "Ferrari",
+      "country": { "tr": "İtalya", "en": "Italy" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "slug": "bmw-m",
+      "name": "BMW M",
+      "country": { "tr": "Almanya", "en": "Germany" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "slug": "mercedes-amg",
+      "name": "Mercedes-AMG",
+      "country": { "tr": "Almanya", "en": "Germany" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "slug": "audi-sport",
+      "name": "Audi Sport",
+      "country": { "tr": "Almanya", "en": "Germany" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "slug": "nissan-nismo",
+      "name": "Nissan NISMO",
+      "country": { "tr": "Japonya", "en": "Japan" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000007",
+      "slug": "volkswagen",
+      "name": "Volkswagen",
+      "country": { "tr": "Almanya", "en": "Germany" }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000008",
+      "slug": "aston-martin",
+      "name": "Aston Martin",
+      "country": { "tr": "Birleşik Krallık", "en": "United Kingdom" }
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "slug": "porsche-911-gt3-992",
+      "brand_id": "10000000-0000-4000-8000-000000000001",
+      "brand_slug": "porsche",
+      "model": "911",
+      "trim": "GT3 (992)",
+      "year": 2024,
+      "body_type": "coupe",
+      "is_featured": true,
+      "horsepower": 510,
+      "torque_nm": 470,
+      "zero_to_hundred_sec": 3.4,
+      "tagline": {
+        "tr": "9.000 devirde saf atmosferik pist hassasiyeti.",
+        "en": "Pure naturally aspirated track precision at 9,000 RPM."
+      },
+      "description": {
+        "tr": "Motorsporlarından doğrudan aktarılan çift salıncaklı ön süspansiyon, kuğu boynu arka kanat ve 4.0 litrelik yüksek devirli boxer-6 motoruyla 911 GT3, analog sürüş hissini modern aerodinamikle buluşturuyor.",
+        "en": "Featuring motorsport-derived double-wishbone front suspension, a swan-neck rear wing, and a 4.0-liter high-revving flat-six, the 911 GT3 pairs raw mechanical engagement with surgical aerodynamic balance."
+      },
+      "gallery": [
+        {
+          "url": "/images/vehicles/porsche-911-gt3.jpg",
+          "label": "Studio Front 3/4",
+          "resolution": "1920x1080"
+        }
+      ],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "4.0L Atmosferik Boxer-6",
+          "en": "4.0L Naturally Aspirated Flat-6"
+        },
+        "displacement_cc": 3996,
+        "transmission": {
+          "tr": "7 İleri PDK Çift Kavrama",
+          "en": "7-Speed PDK Dual-Clutch"
+        },
+        "drivetrain": "RWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 318,
+        "weight_kg": 1435,
+        "redline_rpm": 9000,
+        "dimensions_mm": {
+          "length": 4573,
+          "width": 1852,
+          "height": 1279,
+          "wheelbase": 2457
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [3.75, 2.38, 1.72, 1.34, 1.11, 0.96, 0.84],
+        "finalDrive": 4.19,
+        "tireRadiusM": 0.361,
+        "cd": 0.34,
+        "frontalAreaM2": 2.07,
+        "efficiency": 0.9,
+        "crr": 0.013,
+        "shiftTimeSec": 0.06,
+        "maxTractionG": 1.02
+      },
+      "created_at": "2026-01-10T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "slug": "ferrari-296-gtb",
+      "brand_id": "10000000-0000-4000-8000-000000000002",
+      "brand_slug": "ferrari",
+      "model": "296",
+      "trim": "GTB",
+      "year": 2024,
+      "body_type": "supercar",
+      "is_featured": true,
+      "horsepower": 830,
+      "torque_nm": 740,
+      "zero_to_hundred_sec": 2.9,
+      "tagline": {
+        "tr": "120 derece V6 ve elektrik desteğiyle yeniden tanımlanan berlinetta.",
+        "en": "A 120-degree V6 hybrid redefining the mid-rear berlinetta."
+      },
+      "description": {
+        "tr": "Kompakt aks mesafesi, aktif arka spoyleri ve 830 beygirlik hibrit güç ünitesiyle Ferrari 296 GTB, anlık gaz tepkisini Maranello’nun ikonik sürüş dinamikleriyle birleştiriyor.",
+        "en": "Combining a short wheelbase, active rear aero, and an 830 HP plug-in hybrid V6 powertrain, the Ferrari 296 GTB delivers instantaneous throttle response with unmistakable Maranello agility."
+      },
+      "gallery": [
+        {
+          "url": "/images/vehicles/ferrari-296-gtb.jpg",
+          "label": "Studio Front 3/4",
+          "resolution": "1920x1080"
+        }
+      ],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "3.0L 120° Çift Turbo V6 + Elektrik Motoru",
+          "en": "3.0L 120° Twin-Turbo V6 + Electric Motor"
+        },
+        "displacement_cc": 2992,
+        "transmission": {
+          "tr": "8 İleri F1 DCT Çift Kavrama",
+          "en": "8-Speed F1 DCT Dual-Clutch"
+        },
+        "drivetrain": "RWD",
+        "fuel_type": "hybrid",
+        "top_speed_kmh": 330,
+        "weight_kg": 1470,
+        "redline_rpm": 8500,
+        "dimensions_mm": {
+          "length": 4565,
+          "width": 1958,
+          "height": 1187,
+          "wheelbase": 2600
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [3.85, 2.75, 2.13, 1.69, 1.36, 1.12, 0.93, 0.77],
+        "finalDrive": 3.42,
+        "tireRadiusM": 0.361,
+        "cd": 0.33,
+        "frontalAreaM2": 2.03,
+        "efficiency": 0.9,
+        "crr": 0.013,
+        "shiftTimeSec": 0.05,
+        "maxTractionG": 1.05
+      },
+      "created_at": "2026-01-12T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "slug": "bmw-m4-csl",
+      "brand_id": "10000000-0000-4000-8000-000000000003",
+      "brand_slug": "bmw-m",
+      "model": "M4",
+      "trim": "CSL (G82)",
+      "year": 2023,
+      "body_type": "coupe",
+      "is_featured": true,
+      "horsepower": 550,
+      "torque_nm": 650,
+      "zero_to_hundred_sec": 3.7,
+      "tagline": {
+        "tr": "100 kg hafifletilmiş şasi, karbon detaylar ve saf M odaklanması.",
+        "en": "100 kg lighter, carbon-clad, and relentlessly track-focused."
+      },
+      "description": {
+        "tr": "Sadece 1.000 adet üretilen BMW M4 CSL; karbon fiber kaput, tavan ve bucket koltuklarla ağırlığı minimize ederken, güçlendirilmiş sıralı 6 silindirli S58 motoruyla Nürburgring’de rekor süreler için geliştirildi.",
+        "en": "Limited to 1,000 units worldwide, the BMW M4 CSL strips out 100 kg via extensive CFRP panels and carbon bucket seats while unleashing a sharpened 550 HP S58 inline-six tuned for Nürburgring lap times."
+      },
+      "gallery": [
+        {
+          "url": "/images/vehicles/bmw-m4-csl.jpg",
+          "label": "Studio Front 3/4",
+          "resolution": "1920x1080"
+        }
+      ],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "3.0L Çift Turbo Sıralı 6 Silindir (S58)",
+          "en": "3.0L Twin-Turbo Inline-6 (S58)"
+        },
+        "displacement_cc": 2993,
+        "transmission": {
+          "tr": "8 İleri M Steptronic",
+          "en": "8-Speed M Steptronic"
+        },
+        "drivetrain": "RWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 307,
+        "weight_kg": 1625,
+        "redline_rpm": 7200,
+        "dimensions_mm": {
+          "length": 4794,
+          "width": 1887,
+          "height": 1386,
+          "wheelbase": 2857
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
+        "finalDrive": 3.15,
+        "tireRadiusM": 0.339,
+        "cd": 0.34,
+        "frontalAreaM2": 2.24,
+        "efficiency": 0.88,
+        "crr": 0.013,
+        "shiftTimeSec": 0.1,
+        "maxTractionG": 0.94
+      },
+      "created_at": "2026-01-14T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000004",
+      "slug": "mercedes-amg-gt-63-coupe",
+      "brand_id": "10000000-0000-4000-8000-000000000004",
+      "brand_slug": "mercedes-amg",
+      "model": "AMG GT",
+      "trim": "63 4MATIC+ Coupe",
+      "year": 2024,
+      "body_type": "coupe",
+      "is_featured": true,
+      "horsepower": 585,
+      "torque_nm": 800,
+      "zero_to_hundred_sec": 3.2,
+      "tagline": {
+        "tr": "El yapımı Biturbo V8 ve aktif viraj kontrolüyle grand tourer gücü.",
+        "en": "Handcrafted Biturbo V8 muscle meets active cornering precision."
+      },
+      "description": {
+        "tr": "Affalterbach’ta tek bir mühendis tarafından elde monte edilen 4.0L V8 Biturbo motor, tamamen değişken 4MATIC+ dört çeker sistemi ve arka aks yönlendirmesiyle AMG GT 63 hem uzun yolda hem pistte üstün denge sunar.",
+        "en": "Powered by a handcrafted 4.0L Biturbo V8 paired with fully variable 4MATIC+ all-wheel drive and rear-axle steering, the AMG GT 63 balances brute torque with refined grand touring composure."
+      },
+      "gallery": [
+        {
+          "url": "/images/vehicles/mercedes-amg-gt-63.jpg",
+          "label": "Studio Front 3/4",
+          "resolution": "1920x1080"
+        }
+      ],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "4.0L Biturbo V8 (El Yapımı)",
+          "en": "4.0L Handcrafted Biturbo V8"
+        },
+        "displacement_cc": 3982,
+        "transmission": {
+          "tr": "9 İleri AMG SPEEDSHIFT MCT",
+          "en": "9-Speed AMG SPEEDSHIFT MCT"
+        },
+        "drivetrain": "AWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 315,
+        "weight_kg": 1970,
+        "redline_rpm": 7000,
+        "dimensions_mm": {
+          "length": 4728,
+          "width": 1984,
+          "height": 1354,
+          "wheelbase": 2700
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [5.35, 3.24, 2.25, 1.64, 1.21, 1.0, 0.86, 0.72, 0.6],
+        "finalDrive": 3.06,
+        "tireRadiusM": 0.358,
+        "cd": 0.32,
+        "frontalAreaM2": 2.28,
+        "efficiency": 0.86,
+        "crr": 0.013,
+        "shiftTimeSec": 0.09,
+        "maxTractionG": 1.16
+      },
+      "created_at": "2026-01-16T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000005",
+      "slug": "audi-rs-etron-gt",
+      "brand_id": "10000000-0000-4000-8000-000000000005",
+      "brand_slug": "audi-sport",
+      "model": "RS e-tron GT",
+      "trim": "Quattro",
+      "year": 2024,
+      "body_type": "sedan",
+      "is_featured": false,
+      "horsepower": 646,
+      "torque_nm": 830,
+      "zero_to_hundred_sec": 3.3,
+      "tagline": {
+        "tr": "800V mimari, çift elektrik motoru ve sessiz yıldırım ivmelenmesi.",
+        "en": "800V architecture, dual electric motors, and silent launch velocity."
+      },
+      "description": {
+        "tr": "İki vitesli arka şanzıman, elektrikli quattro tork yönlendirme ve alçak ağırlık merkeziyle Audi RS e-tron GT, sürdürülebilir yüksek performansı keskin bir gran turismo gövdesinde sunuyor.",
+        "en": "With a two-speed rear transmission, electric quattro torque vectoring, and a razor-low center of gravity, the Audi RS e-tron GT fuses zero-emission engineering with effortless grand touring pace."
+      },
+      "gallery": [
+        {
+          "url": "/images/vehicles/audi-rs-etron-gt.jpg",
+          "label": "Studio Front 3/4",
+          "resolution": "1920x1080"
+        }
+      ],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "Çift Senkron Elektrik Motoru (800V)",
+          "en": "Dual Synchronous Electric Motors (800V)"
+        },
+        "displacement_cc": null,
+        "transmission": {
+          "tr": "2 İleri Otomatik (Arka Aks)",
+          "en": "2-Speed Automatic (Rear Axle)"
+        },
+        "drivetrain": "AWD",
+        "fuel_type": "electric",
+        "top_speed_kmh": 250,
+        "weight_kg": 2347,
+        "dimensions_mm": {
+          "length": 4989,
+          "width": 1964,
+          "height": 1396,
+          "wheelbase": 2900
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [1.92, 1.0],
+        "finalDrive": 8.05,
+        "tireRadiusM": 0.358,
+        "cd": 0.24,
+        "frontalAreaM2": 2.35,
+        "efficiency": 0.93,
+        "crr": 0.011,
+        "shiftTimeSec": 0.12,
+        "maxTractionG": 1.15
+      },
+      "created_at": "2026-01-18T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000006",
+      "slug": "nissan-gtr-nismo",
+      "brand_id": "10000000-0000-4000-8000-000000000006",
+      "brand_slug": "nissan-nismo",
+      "model": "GT-R",
+      "trim": "NISMO (R35)",
+      "year": 2024,
+      "body_type": "coupe",
+      "is_featured": false,
+      "horsepower": 600,
+      "torque_nm": 652,
+      "zero_to_hundred_sec": 2.7,
+      "tagline": {
+        "tr": "Takumi ustalarının elinden çıkan VR38DETT ve amansız ATTESA E-TS tutuşu.",
+        "en": "Takumi-built VR38DETT power paired with relentless ATTESA E-TS grip."
+      },
+      "description": {
+        "tr": "GT3 yarış turboları, karbon seramik frenler ve ön sınırlı kaydırmalı diferansiyel ile donatılan Nissan GT-R NISMO, mekanik dayanıklılık ve kalkış performansının yaşayan efsanesidir.",
+        "en": "Equipped with GT3-spec turbochargers, carbon-ceramic brakes, and a front limited-slip differential, the Nissan GT-R NISMO stands as an icon of mechanical traction and launch performance."
+      },
+      "gallery": [
+        {
+          "url": "/images/vehicles/nissan-gtr-nismo.jpg",
+          "label": "Studio Front 3/4",
+          "resolution": "1920x1080"
+        }
+      ],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "3.8L Çift Turbo V6 (VR38DETT Takumi)",
+          "en": "3.8L Twin-Turbo V6 (VR38DETT Takumi)"
+        },
+        "displacement_cc": 3799,
+        "transmission": {
+          "tr": "6 İleri GR6 Çift Kavrama",
+          "en": "6-Speed GR6 Dual-Clutch"
+        },
+        "drivetrain": "AWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 315,
+        "weight_kg": 1725,
+        "redline_rpm": 7100,
+        "dimensions_mm": {
+          "length": 4690,
+          "width": 1895,
+          "height": 1370,
+          "wheelbase": 2780
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [4.06, 2.3, 1.6, 1.25, 1.0, 0.79],
+        "finalDrive": 3.7,
+        "tireRadiusM": 0.354,
+        "cd": 0.26,
+        "frontalAreaM2": 2.25,
+        "efficiency": 0.87,
+        "crr": 0.013,
+        "shiftTimeSec": 0.08,
+        "maxTractionG": 1.22
+      },
+      "created_at": "2026-01-20T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000007",
+      "slug": "porsche-911-turbo-930",
+      "brand_id": "10000000-0000-4000-8000-000000000001",
+      "brand_slug": "porsche",
+      "model": "911",
+      "trim": "Turbo (930)",
+      "year": 1989,
+      "body_type": "coupe",
+      "is_featured": false,
+      "horsepower": 300,
+      "torque_nm": 430,
+      "zero_to_hundred_sec": 5.2,
+      "tagline": {
+        "tr": "Hava soğutmalı 3.3L turbo efsanesi ve filtresiz analog güç patlaması.",
+        "en": "Air-cooled 3.3L turbo legend with unfiltered analog boost delivery."
+      },
+      "description": {
+        "tr": "Genişletilmiş arka çamurlukları, ikonik 'whale tail' arka kanadı ve 1989’da gelen 5 ileri Getrag G50 şanzımanıyla 930 Turbo, seri üretim süper spor otomobillerde turbo çağını başlatan saf mekanik ikonudur.",
+        "en": "Defined by its wide rear fenders, signature whale-tail wing, and the final-year 5-speed Getrag G50 gearbox, the 930 Turbo is the raw air-cooled icon that brought motorsport turbocharging to the road."
+      },
+      "gallery": [],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "3.3L Hava Soğutmalı Turbo Boxer-6",
+          "en": "3.3L Air-Cooled Turbocharged Flat-6"
+        },
+        "displacement_cc": 3299,
+        "transmission": {
+          "tr": "5 İleri Getrag G50 Manuel",
+          "en": "5-Speed Getrag G50 Manual"
+        },
+        "drivetrain": "RWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 260,
+        "weight_kg": 1335,
+        "redline_rpm": 6700,
+        "dimensions_mm": {
+          "length": 4291,
+          "width": 1775,
+          "height": 1310,
+          "wheelbase": 2272
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [3.15, 1.79, 1.27, 0.97, 0.76],
+        "finalDrive": 3.44,
+        "tireRadiusM": 0.318,
+        "cd": 0.39,
+        "frontalAreaM2": 1.88,
+        "efficiency": 0.89,
+        "crr": 0.014,
+        "shiftTimeSec": 0.28,
+        "maxTractionG": 0.92
+      },
+      "created_at": "2026-01-22T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000008",
+      "slug": "audi-rs6-avant-performance-c8",
+      "brand_id": "10000000-0000-4000-8000-000000000005",
+      "brand_slug": "audi-sport",
+      "model": "RS6 Avant",
+      "trim": "Performance (C8)",
+      "year": 2024,
+      "body_type": "sedan",
+      "is_featured": false,
+      "horsepower": 630,
+      "torque_nm": 850,
+      "zero_to_hundred_sec": 3.4,
+      "tagline": {
+        "tr": "630 BG Biturbo V8 gücü, quattro tutuşu ve otoban hakimiyeti.",
+        "en": "630 HP Biturbo V8 thunder, quattro traction, and autobahn supremacy."
+      },
+      "description": {
+        "tr": "Daha büyük turboşarjlar, 2.6 bar aşırı besleme basıncı ve mekanik kendinden kilitli orta diferansiyeliyle Audi RS6 Avant Performance, süper spor ivmelenmesini beş kişilik station wagon mimarisinde sunar.",
+        "en": "Upgraded with larger turbochargers running 2.6 bar of boost and a lighter self-locking center differential, the Audi RS6 Avant Performance packs supercar velocity into an unmistakable wide-body wagon."
+      },
+      "gallery": [],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "4.0L V8 Biturbo TFSI",
+          "en": "4.0L V8 Biturbo TFSI"
+        },
+        "displacement_cc": 3996,
+        "transmission": {
+          "tr": "8 İleri Tiptronic Otomatik",
+          "en": "8-Speed Tiptronic Automatic"
+        },
+        "drivetrain": "AWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 305,
+        "weight_kg": 2090,
+        "redline_rpm": 6800,
+        "dimensions_mm": {
+          "length": 4995,
+          "width": 1951,
+          "height": 1460,
+          "wheelbase": 2930
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [4.71, 3.14, 2.11, 1.67, 1.29, 1.0, 0.84, 0.67],
+        "finalDrive": 3.08,
+        "tireRadiusM": 0.368,
+        "cd": 0.35,
+        "frontalAreaM2": 2.38,
+        "efficiency": 0.86,
+        "crr": 0.013,
+        "shiftTimeSec": 0.1,
+        "maxTractionG": 1.15
+      },
+      "created_at": "2026-01-24T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000009",
+      "slug": "volkswagen-golf-r-mk85",
+      "brand_id": "10000000-0000-4000-8000-000000000007",
+      "brand_slug": "volkswagen",
+      "model": "Golf",
+      "trim": "R (Mk8.5)",
+      "year": 2025,
+      "body_type": "sedan",
+      "is_featured": false,
+      "horsepower": 333,
+      "torque_nm": 420,
+      "zero_to_hundred_sec": 4.6,
+      "tagline": {
+        "tr": "333 BG EA888 evo4 ve tork yönlendirmeli 4MOTION ile en keskin hot-hatch.",
+        "en": "333 HP EA888 evo4 power with R-Performance torque-vectoring 4MOTION."
+      },
+      "description": {
+        "tr": "Arka aksta tekerlekler arası tork dağıtan R-Performance Torque Vectoring sistemi, 7 ileri DSG şanzımanı ve 333 beygirlik 2.0 TSI motoruyla Golf R Mk8.5, dört mevsim kompakt performansın referans noktasıdır.",
+        "en": "Equipped with rear-axle R-Performance Torque Vectoring, a rapid 7-speed DSG dual-clutch gearbox, and a 333 HP EA888 evo4 turbo four, the Golf R Mk8.5 sets the all-weather hot-hatch benchmark."
+      },
+      "gallery": [],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "2.0L TSI Turbo Sıralı 4 Silindir (EA888 evo4)",
+          "en": "2.0L TSI Turbo Inline-4 (EA888 evo4)"
+        },
+        "displacement_cc": 1984,
+        "transmission": {
+          "tr": "7 İleri DSG Çift Kavrama",
+          "en": "7-Speed DSG Dual-Clutch"
+        },
+        "drivetrain": "AWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 270,
+        "weight_kg": 1548,
+        "redline_rpm": 6800,
+        "dimensions_mm": {
+          "length": 4290,
+          "width": 1789,
+          "height": 1458,
+          "wheelbase": 2628
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [3.92, 2.58, 1.73, 1.25, 0.95, 0.76, 0.63],
+        "finalDrive": 4.17,
+        "tireRadiusM": 0.325,
+        "cd": 0.32,
+        "frontalAreaM2": 2.22,
+        "efficiency": 0.87,
+        "crr": 0.012,
+        "shiftTimeSec": 0.07,
+        "maxTractionG": 1.08
+      },
+      "created_at": "2026-01-26T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000010",
+      "slug": "aston-martin-db12",
+      "brand_id": "10000000-0000-4000-8000-000000000008",
+      "brand_slug": "aston-martin",
+      "model": "DB12",
+      "trim": "Coupe",
+      "year": 2024,
+      "body_type": "coupe",
+      "is_featured": false,
+      "horsepower": 680,
+      "torque_nm": 800,
+      "zero_to_hundred_sec": 3.6,
+      "tagline": {
+        "tr": "680 BG el yapımı V8 ve elektronik arka diferansiyelle yeni nesil Super Tourer.",
+        "en": "680 HP handcrafted V8 and E-Diff precision in a true Super Tourer."
+      },
+      "description": {
+        "tr": "Yeniden geliştirilmiş 4.0L çift turbo V8 motoru, karbon fiber tahrik mili, ilk kez kullanılan elektronik arka diferansiyel (E-Diff) ve karbon tavan opsiyonuyla Aston Martin DB12, kıtalararası grand touring konforunu süper spor çevikliğiyle birleştirir.",
+        "en": "Driven by a heavily reworked 680 HP 4.0L twin-turbo V8, carbon-fiber propshaft, and Aston Martin’s first electronic rear differential on a DB model, the DB12 blends transcontinental poise with razor-sharp agility."
+      },
+      "gallery": [],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "4.0L Çift Turbo V8 (El Yapımı)",
+          "en": "4.0L Hand-Built Twin-Turbo V8"
+        },
+        "displacement_cc": 3982,
+        "transmission": {
+          "tr": "8 İleri ZF Otomatik (Arka Transaks)",
+          "en": "8-Speed ZF Automatic (Rear Transaxle)"
+        },
+        "drivetrain": "RWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 325,
+        "weight_kg": 1788,
+        "redline_rpm": 7000,
+        "dimensions_mm": {
+          "length": 4725,
+          "width": 1980,
+          "height": 1295,
+          "wheelbase": 2805
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [4.71, 3.14, 2.11, 1.67, 1.29, 1.0, 0.84, 0.67],
+        "finalDrive": 3.08,
+        "tireRadiusM": 0.362,
+        "cd": 0.34,
+        "frontalAreaM2": 2.22,
+        "efficiency": 0.88,
+        "crr": 0.013,
+        "shiftTimeSec": 0.09,
+        "maxTractionG": 0.98
+      },
+      "created_at": "2026-01-28T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000011",
+      "slug": "ferrari-f40",
+      "brand_id": "10000000-0000-4000-8000-000000000002",
+      "brand_slug": "ferrari",
+      "model": "F40",
+      "trim": "Berlinetta",
+      "year": 1987,
+      "body_type": "supercar",
+      "is_featured": false,
+      "horsepower": 478,
+      "torque_nm": 577,
+      "zero_to_hundred_sec": 4.1,
+      "tagline": {
+        "tr": "Kevlar gövde, elektronik desteksiz şasi ve 324 km/s ile saf analog zirve.",
+        "en": "Kevlar bodywork, zero driver aids, and 324 km/h of pure analog fury."
+      },
+      "description": {
+        "tr": "Enzo Ferrari’nin bizzat onayladığı son model olan F40; Kevlar, karbon fiber ve alüminyum gövde panelleri, 2.9 litrelik IHI çift turbo V8 motoru ve 5 ileri açık geçitli manuel şanzımanıyla tüm zamanların en saf süper spor otomobili kabul edilir.",
+        "en": "The final Ferrari personally approved by Enzo Ferrari, the F40 pairs Kevlar-and-carbon composite bodywork with a ferocious 2.9L twin-turbo V8 and a gated 5-speed manual to define the pinnacle of analog supercars."
+      },
+      "gallery": [],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "2.9L Çift Turbo V8 (Tipo F120A)",
+          "en": "2.9L Twin-Turbo V8 (Tipo F120A)"
+        },
+        "displacement_cc": 2936,
+        "transmission": {
+          "tr": "5 İleri Açık Geçitli Manuel",
+          "en": "5-Speed Gated Manual"
+        },
+        "drivetrain": "RWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 324,
+        "weight_kg": 1254,
+        "redline_rpm": 7750,
+        "dimensions_mm": {
+          "length": 4358,
+          "width": 1970,
+          "height": 1124,
+          "wheelbase": 2450
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [2.77, 1.71, 1.23, 0.96, 0.77],
+        "finalDrive": 3.55,
+        "tireRadiusM": 0.335,
+        "cd": 0.34,
+        "frontalAreaM2": 1.89,
+        "efficiency": 0.9,
+        "crr": 0.013,
+        "shiftTimeSec": 0.25,
+        "maxTractionG": 0.95
+      },
+      "created_at": "2026-01-30T10:00:00Z"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000012",
+      "slug": "bmw-m3-touring-g81",
+      "brand_id": "10000000-0000-4000-8000-000000000003",
+      "brand_slug": "bmw-m",
+      "model": "M3 Touring",
+      "trim": "Competition M xDrive (G81)",
+      "year": 2024,
+      "body_type": "sedan",
+      "is_featured": false,
+      "horsepower": 510,
+      "torque_nm": 650,
+      "zero_to_hundred_sec": 3.6,
+      "tagline": {
+        "tr": "Tarihteki ilk seri üretim M3 Touring: 510 BG S58 motor ve M xDrive dengesi.",
+        "en": "The first series-production M3 Touring: 510 HP S58 power with M xDrive."
+      },
+      "description": {
+        "tr": "Nürburgring’de 7:35.060 ile station wagon rekoru kıran BMW M3 Touring Competition (G81), çift turbo S58 sıralı 6 silindirli motorunu, 8 ileri M Steptronic şanzımanı ve arkadan itiş moduna geçebilen M xDrive sistemini günlük kullanımla birleştirir.",
+        "en": "Holder of a 7:35.060 Nürburgring wagon lap, the BMW M3 Touring Competition (G81) unites the twin-turbo S58 inline-six, 8-speed M Steptronic gearbox, and rear-biased M xDrive with five-door practicality."
+      },
+      "gallery": [],
+      "model3dUrl": null,
+      "specs": {
+        "engine": {
+          "tr": "3.0L Çift Turbo Sıralı 6 Silindir (S58)",
+          "en": "3.0L Twin-Turbo Inline-6 (S58)"
+        },
+        "displacement_cc": 2993,
+        "transmission": {
+          "tr": "8 İleri M Steptronic",
+          "en": "8-Speed M Steptronic"
+        },
+        "drivetrain": "AWD",
+        "fuel_type": "petrol",
+        "top_speed_kmh": 280,
+        "weight_kg": 1865,
+        "redline_rpm": 7200,
+        "dimensions_mm": {
+          "length": 4794,
+          "width": 1903,
+          "height": 1436,
+          "wheelbase": 2857
+        }
+      },
+      "drivetrainProfile": {
+        "gearRatios": [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
+        "finalDrive": 3.15,
+        "tireRadiusM": 0.343,
+        "cd": 0.36,
+        "frontalAreaM2": 2.31,
+        "efficiency": 0.86,
+        "crr": 0.013,
+        "shiftTimeSec": 0.09,
+        "maxTractionG": 1.16
+      },
+      "created_at": "2026-02-01T10:00:00Z"
+    }
+  ]
+}

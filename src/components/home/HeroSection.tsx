@@ -64,14 +64,14 @@ export function HeroSection({
           <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-silver/15 border-t border-silver/15 pt-6 sm:mt-12">
             <div className="pr-3 sm:pr-4">
               <p className="telemetry-num font-mono text-xl font-semibold text-white sm:text-2xl">
-                0{stats.vehicleCount}
+                {String(stats.vehicleCount).padStart(2, '0')}
               </p>
               <p className="mt-1 text-[11px] text-silver sm:text-xs">{dict.stats.vehicles}</p>
             </div>
 
             <div className="px-3 sm:px-4">
               <p className="telemetry-num font-mono text-xl font-semibold text-white sm:text-2xl">
-                0{stats.brandCount}
+                {String(stats.brandCount).padStart(2, '0')}
               </p>
               <p className="mt-1 text-[11px] text-silver sm:text-xs">{dict.stats.brands}</p>
             </div>

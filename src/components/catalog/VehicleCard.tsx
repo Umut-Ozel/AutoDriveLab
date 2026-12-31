@@ -9,6 +9,7 @@ import {
   type VehicleWithBrand,
 } from '@/types/vehicle';
 import { Badge } from '@/components/ui/Badge';
+import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 
 interface VehicleCardProps {
   vehicle: VehicleWithBrand;
@@ -19,6 +20,7 @@ interface VehicleCardProps {
 export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
   const detailHref = `/${locale}/catalog/${vehicle.slug}`;
   const brandHref = `/${locale}/brands/${vehicle.brand.slug}`;
+  const primaryImage = getPrimaryVehicleImage(vehicle);
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-lg border border-silver/15 bg-anthracite transition-all duration-300 hover:-translate-y-0.5 hover:border-silver/35">
@@ -27,14 +29,20 @@ export function VehicleCard({ vehicle, locale, dict }: VehicleCardProps) {
         href={detailHref}
         className="relative aspect-[16/10] w-full overflow-hidden bg-carbon"
       >
-        <Image
-          src={getPrimaryVehicleImage(vehicle)}
-          alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-anthracite via-transparent to-transparent opacity-80" />
+        {primaryImage ? (
+          <>
+            <Image
+              src={primaryImage}
+              alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-anthracite via-transparent to-transparent opacity-80" />
+          </>
+        ) : (
+          <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
+        )}
         <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
           <Badge>{vehicle.year}</Badge>
           <Badge>{vehicle.specs.drivetrain}</Badge>

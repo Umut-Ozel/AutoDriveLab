@@ -20,6 +20,7 @@ import {
   type MetricDirection,
 } from '@/lib/compare-metrics';
 import { Badge } from '@/components/ui/Badge';
+import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 
 interface CompareClientProps {
   vehicles: VehicleWithBrand[];
@@ -420,14 +421,20 @@ function VehicleSelectorCard({
         href={`/${locale}/catalog/${vehicle.slug}`}
         className="group relative aspect-[16/10] w-full overflow-hidden bg-carbon"
       >
-        <Image
-          src={getPrimaryVehicleImage(vehicle)}
-          alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
-          fill
-          sizes="(max-width: 768px) 100vw, 45vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-anthracite via-transparent to-transparent opacity-80" />
+        {getPrimaryVehicleImage(vehicle) ? (
+          <>
+            <Image
+              src={getPrimaryVehicleImage(vehicle)!}
+              alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
+              fill
+              sizes="(max-width: 768px) 100vw, 45vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-anthracite via-transparent to-transparent opacity-80" />
+          </>
+        ) : (
+          <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
+        )}
         <div className="absolute left-3 top-3 flex items-center gap-1.5">
           <Badge>{vehicle.year}</Badge>
           {vehicle.specs?.drivetrain && <Badge>{vehicle.specs.drivetrain}</Badge>}

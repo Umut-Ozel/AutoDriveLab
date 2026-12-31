@@ -1,3 +1,4 @@
+import catalog from '../../../data/catalog.json';
 import type { Vehicle } from '@/types/vehicle';
 import { getEngineCurve, getTorqueAtRpm } from './dyno';
 
@@ -92,77 +93,13 @@ export interface SimulationResult {
 }
 
 /**
- * Vehicle-specific realistic drivetrain & aero profiles for the 6 catalog cars.
+ * Vehicle-specific realistic drivetrain & aero profiles loaded from single-source `data/catalog.json`.
  */
-const VEHICLE_PROFILES: Record<string, DrivetrainProfile> = {
-  'porsche-911-gt3-992': {
-    gearRatios: [3.75, 2.38, 1.72, 1.34, 1.11, 0.96, 0.84],
-    finalDrive: 4.19,
-    tireRadiusM: 0.361,
-    cd: 0.34,
-    frontalAreaM2: 2.07,
-    efficiency: 0.9,
-    crr: 0.013,
-    shiftTimeSec: 0.06,
-    maxTractionG: 1.02,
-  },
-  'ferrari-296-gtb': {
-    gearRatios: [3.85, 2.75, 2.13, 1.69, 1.36, 1.12, 0.93, 0.77],
-    finalDrive: 3.42,
-    tireRadiusM: 0.361,
-    cd: 0.33,
-    frontalAreaM2: 2.03,
-    efficiency: 0.9,
-    crr: 0.013,
-    shiftTimeSec: 0.05,
-    maxTractionG: 1.05,
-  },
-  'bmw-m4-csl': {
-    gearRatios: [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
-    finalDrive: 3.15,
-    tireRadiusM: 0.339,
-    cd: 0.34,
-    frontalAreaM2: 2.24,
-    efficiency: 0.88,
-    crr: 0.013,
-    shiftTimeSec: 0.1,
-    maxTractionG: 0.94,
-  },
-  'mercedes-amg-gt-63-coupe': {
-    gearRatios: [5.35, 3.24, 2.25, 1.64, 1.21, 1.0, 0.86, 0.72, 0.6],
-    finalDrive: 3.06,
-    tireRadiusM: 0.358,
-    cd: 0.32,
-    frontalAreaM2: 2.28,
-    efficiency: 0.86,
-    crr: 0.013,
-    shiftTimeSec: 0.09,
-    maxTractionG: 1.16,
-  },
-  'audi-rs-etron-gt': {
-    // Authentic 2-speed planetary rear-axle transmission (1st: ~15.46:1, 2nd: ~8.05:1)
-    gearRatios: [1.92, 1.0],
-    finalDrive: 8.05,
-    tireRadiusM: 0.358,
-    cd: 0.24,
-    frontalAreaM2: 2.35,
-    efficiency: 0.93,
-    crr: 0.011,
-    shiftTimeSec: 0.12,
-    maxTractionG: 1.15,
-  },
-  'nissan-gtr-nismo': {
-    gearRatios: [4.06, 2.3, 1.6, 1.25, 1.0, 0.79],
-    finalDrive: 3.7,
-    tireRadiusM: 0.354,
-    cd: 0.26,
-    frontalAreaM2: 2.25,
-    efficiency: 0.87,
-    crr: 0.013,
-    shiftTimeSec: 0.08,
-    maxTractionG: 1.22,
-  },
-};
+const VEHICLE_PROFILES: Record<string, DrivetrainProfile> = Object.fromEntries(
+  catalog.vehicles
+    .filter((entry) => Boolean(entry.drivetrainProfile))
+    .map((entry) => [entry.slug, entry.drivetrainProfile as DrivetrainProfile])
+);
 
 /**
  * Returns the factory drivetrain & aero profile for a vehicle, or generates

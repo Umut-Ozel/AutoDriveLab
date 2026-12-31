@@ -12,6 +12,7 @@ const BUCKET_NAME = 'vehicle-images';
 const MEDIA_INBOX_DIR = path.resolve(process.cwd(), 'media-inbox');
 const MAX_WIDTH = 2560;
 const JPEG_QUALITY = 90;
+const REMOTE_FETCH_TIMEOUT_MS = 20_000;
 const SUPPORTED_EXTENSIONS = new Set([
   '.jpg',
   '.jpeg',
@@ -21,6 +22,12 @@ const SUPPORTED_EXTENSIONS = new Set([
   '.tif',
   '.tiff',
 ]);
+
+interface RemoteMediaEntry {
+  url: string;
+  label?: string;
+  filename?: string;
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -67,6 +74,147 @@ function toStorageFilename(filename: string): string {
   return `${baseName || 'image'}.jpg`;
 }
 
+/**
+ * Reads optional `urls.txt` and/or `urls.json` inside `media-inbox/<slug>/`.
+ *
+ * `urls.txt` supports:
+ *   https://example.com/photo.jpg
+ *   https://example.com/cockpit.webp | Cockpit View
+ *   # comments and blank lines are ignored
+ *
+ * `urls.json` supports:
+ *   ["https://example.com/photo.jpg"]
+ *   [{ "url": "https://example.com/photo.jpg", "label": "Studio Front", "filename": "01-studio-front" }]
+ */
+async function loadRemoteUrlEntries(dirPath: string): Promise<RemoteMediaEntry[]> {
+  const entries: RemoteMediaEntry[] = [];
+
+  // 1. Optional urls.txt
+  const txtPath = path.join(dirPath, 'urls.txt');
+  try {
+    const rawTxt = await fs.readFile(txtPath, 'utf-8');
+    for (const rawLine of rawTxt.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+
+      const [urlPart, labelPart] = line.split('|').map((s) => s.trim());
+      if (!urlPart) continue;
+      entries.push({
+        url: urlPart,
+        label: labelPart || undefined,
+      });
+    }
+  } catch {
+    // urls.txt is optional
+  }
+
+  // 2. Optional urls.json
+  const jsonPath = path.join(dirPath, 'urls.json');
+  try {
+    const rawJson = await fs.readFile(jsonPath, 'utf-8');
+    const parsed = JSON.parse(rawJson) as unknown;
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (typeof item === 'string' && item.trim()) {
+          entries.push({ url: item.trim() });
+        } else if (
+          item &&
+          typeof item === 'object' &&
+          'url' in item &&
+          typeof (item as RemoteMediaEntry).url === 'string'
+        ) {
+          const entry = item as RemoteMediaEntry;
+          if (entry.url.trim()) {
+            entries.push({
+              url: entry.url.trim(),
+              label: entry.label?.trim() || undefined,
+              filename: entry.filename?.trim() || undefined,
+            });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+      console.warn(
+        `   ⚠️  urls.json okunamadı (${jsonPath}): ${(err as Error).message}`
+      );
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * Downloads a remote image URL into a Buffer with timeout and clear error reporting.
+ */
+async function downloadRemoteImage(url: string): Promise<Buffer> {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    throw new Error('Geçersiz URL formatı');
+  }
+
+  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+    throw new Error(`Desteklenmeyen protokol: ${parsedUrl.protocol}`);
+  }
+
+  const response = await fetch(parsedUrl.toString(), {
+    headers: {
+      'User-Agent': 'AutoDriveLab-MediaSync/1.0',
+      Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.8',
+    },
+    redirect: 'follow',
+    signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} ${response.statusText}`);
+  }
+
+  const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+  if (
+    contentType &&
+    !contentType.startsWith('image/') &&
+    !contentType.includes('octet-stream')
+  ) {
+    throw new Error(`Beklenmeyen içerik türü (${contentType})`);
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  if (arrayBuffer.byteLength === 0) {
+    throw new Error('Boş dosya yanıtı');
+  }
+
+  return Buffer.from(arrayBuffer);
+}
+
+function buildRemoteStorageFilename(
+  entry: RemoteMediaEntry,
+  index: number
+): string {
+  const prefix = String(index + 1).padStart(2, '0');
+  if (entry.filename) {
+    return toStorageFilename(entry.filename);
+  }
+  if (entry.label) {
+    return toStorageFilename(`${prefix}-${entry.label}`);
+  }
+
+  try {
+    const pathname = new URL(entry.url).pathname;
+    const base = path.parse(pathname).name;
+    if (base && base.length >= 2 && base.length <= 60) {
+      return toStorageFilename(`${prefix}-${base}`);
+    }
+  } catch {
+    // Fallback below
+  }
+
+  return `${prefix}-remote-photo.jpg`;
+}
+
 async function main() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -106,15 +254,18 @@ async function main() {
     return;
   }
 
-  console.log(`\n🚀 Medya senkronizasyonu başlıyor (${slugDirs.length} araç klasörü)...\n`);
+  console.log(
+    `\n🚀 Medya senkronizasyonu başlıyor (${slugDirs.length} araç klasörü)...\n`
+  );
 
   let syncedVehicles = 0;
   let uploadedImages = 0;
+  let failedRemoteUrls = 0;
   let skippedFolders = 0;
 
   for (const slug of slugDirs) {
     const dirPath = path.join(MEDIA_INBOX_DIR, slug);
-    const files = (await fs.readdir(dirPath))
+    const localFiles = (await fs.readdir(dirPath))
       .filter((file) => {
         if (file.startsWith('.')) return false;
         const ext = path.extname(file).toLowerCase();
@@ -122,8 +273,12 @@ async function main() {
       })
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-    if (files.length === 0) {
-      console.warn(`⚠️  [${slug}] Desteklenen görsel bulunamadı, atlanıyor.`);
+    const remoteEntries = await loadRemoteUrlEntries(dirPath);
+
+    if (localFiles.length === 0 && remoteEntries.length === 0) {
+      console.warn(
+        `⚠️  [${slug}] Desteklenen görsel veya urls.txt/urls.json bulunamadı, atlanıyor.`
+      );
       skippedFolders++;
       continue;
     }
@@ -143,63 +298,135 @@ async function main() {
 
     if (!vehicle) {
       console.warn(
-        `⚠️  [${slug}] 'vehicles' tablosunda bu slug bulunamadı. Önce aracı tabloya ekleyin; atlanıyor.`
+        `⚠️  [${slug}] 'vehicles' tablosunda bu slug bulunamadı. Önce 'npm run sync:vehicles' çalıştırın; atlanıyor.`
       );
       skippedFolders++;
       continue;
     }
 
-    console.log(`📁 [${slug}] ${files.length} görsel işleniyor...`);
+    console.log(
+      `📁 [${slug}] ${localFiles.length} yerel görsel` +
+        (remoteEntries.length > 0 ? `, ${remoteEntries.length} URL` : '') +
+        ' işleniyor...'
+    );
 
     const galleryItems: VehicleGalleryItem[] = [];
 
-    for (const file of files) {
+    // 1. Process local image files (existing behavior preserved)
+    for (const file of localFiles) {
       const filePath = path.join(dirPath, file);
       const originalStat = await fs.stat(filePath);
 
-      // Resize (max width 2560px, no upscaling) & compress to high-quality mozjpeg
-      const { data: optimizedBuffer, info } = await sharp(filePath)
-        .rotate()
-        .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-        .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
-        .toBuffer({ resolveWithObject: true });
+      try {
+        const { data: optimizedBuffer, info } = await sharp(filePath)
+          .rotate()
+          .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+          .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+          .toBuffer({ resolveWithObject: true });
 
-      const resolution = `${info.width}x${info.height}`;
-      const storageFileName = toStorageFilename(file);
-      const storagePath = `${slug}/${storageFileName}`;
-      const label = buildLabelFromFilename(file);
+        const resolution = `${info.width}x${info.height}`;
+        const storageFileName = toStorageFilename(file);
+        const storagePath = `${slug}/${storageFileName}`;
+        const label = buildLabelFromFilename(file);
 
-      const { error: uploadError } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(storagePath, optimizedBuffer, {
-          contentType: 'image/jpeg',
-          cacheControl: '31536000',
-          upsert: true,
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET_NAME)
+          .upload(storagePath, optimizedBuffer, {
+            contentType: 'image/jpeg',
+            cacheControl: '31536000',
+            upsert: true,
+          });
+
+        if (uploadError) {
+          console.error(
+            `   ❌ Yükleme hatası (${storagePath}): ${uploadError.message}`
+          );
+          continue;
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from(BUCKET_NAME)
+          .getPublicUrl(storagePath);
+
+        galleryItems.push({
+          url: publicUrlData.publicUrl,
+          label,
+          resolution,
         });
 
-      if (uploadError) {
-        console.error(`   ❌ Yükleme hatası (${storagePath}): ${uploadError.message}`);
-        continue;
+        uploadedImages++;
+        console.log(
+          `   ✅ ${storagePath} (${resolution}, ${formatBytes(originalStat.size)} -> ${formatBytes(optimizedBuffer.length)}) [${label}]`
+        );
+      } catch (err) {
+        console.error(
+          `   ❌ Yerel görsel işlenemedi (${file}): ${(err as Error).message}`
+        );
       }
+    }
 
-      const { data: publicUrlData } = supabase.storage
-        .from(BUCKET_NAME)
-        .getPublicUrl(storagePath);
+    // 2. Process optional remote URLs from urls.txt / urls.json
+    for (let i = 0; i < remoteEntries.length; i++) {
+      const entry = remoteEntries[i];
+      const itemIndex = localFiles.length + i;
 
-      galleryItems.push({
-        url: publicUrlData.publicUrl,
-        label,
-        resolution,
-      });
+      try {
+        const rawBuffer = await downloadRemoteImage(entry.url);
 
-      uploadedImages++;
-      console.log(
-        `   ✅ ${storagePath} (${resolution}, ${formatBytes(originalStat.size)} -> ${formatBytes(optimizedBuffer.length)}) [${label}]`
-      );
+        const { data: optimizedBuffer, info } = await sharp(rawBuffer)
+          .rotate()
+          .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+          .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+          .toBuffer({ resolveWithObject: true });
+
+        const resolution = `${info.width}x${info.height}`;
+        const storageFileName = buildRemoteStorageFilename(entry, itemIndex);
+        const storagePath = `${slug}/${storageFileName}`;
+        const label =
+          entry.label || buildLabelFromFilename(storageFileName);
+
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET_NAME)
+          .upload(storagePath, optimizedBuffer, {
+            contentType: 'image/jpeg',
+            cacheControl: '31536000',
+            upsert: true,
+          });
+
+        if (uploadError) {
+          failedRemoteUrls++;
+          console.error(
+            `   ❌ URL yükleme hatası (${storagePath}): ${uploadError.message}`
+          );
+          continue;
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from(BUCKET_NAME)
+          .getPublicUrl(storagePath);
+
+        galleryItems.push({
+          url: publicUrlData.publicUrl,
+          label,
+          resolution,
+        });
+
+        uploadedImages++;
+        console.log(
+          `   🌐 ${storagePath} (${resolution}, ${formatBytes(rawBuffer.length)} -> ${formatBytes(optimizedBuffer.length)}) [${label}]`
+        );
+      } catch (err) {
+        failedRemoteUrls++;
+        console.error(
+          `   ❌ URL indirilemedi/işlenemedi (${entry.url}): ${(err as Error).message} — devam ediliyor.`
+        );
+      }
     }
 
     if (galleryItems.length === 0) {
-      console.warn(`⚠️  [${slug}] Hiçbir görsel yüklenemedi, veritabanı güncellenmedi.`);
+      console.warn(
+        `⚠️  [${slug}] Hiçbir görsel yüklenemedi, veritabanı güncellenmedi.`
+      );
       skippedFolders++;
       continue;
     }
@@ -223,7 +450,8 @@ async function main() {
 
   console.log('────────────────────────────────────────────────────────');
   console.log(
-    `✨ Tamamlandı: ${syncedVehicles} araç güncellendi, ${uploadedImages} görsel yüklendi, ${skippedFolders} klasör atlandı.`
+    `✨ Tamamlandı: ${syncedVehicles} araç güncellendi, ${uploadedImages} görsel yüklendi, ${skippedFolders} klasör atlandı` +
+      (failedRemoteUrls > 0 ? `, ${failedRemoteUrls} hatalı URL atlandı.` : '.')
   );
   console.log('────────────────────────────────────────────────────────\n');
 }

@@ -388,6 +388,130 @@ const BRAND_HERITAGE_MAP: Record<string, BrandHeritage> = {
       },
     ],
   },
+  volkswagen: {
+    foundedYear: 1937,
+    headquarters: { tr: 'Wolfsburg, Almanya', en: 'Wolfsburg, Germany' },
+    motto: {
+      tr: 'Hot-hatch sınıfının mucidi, DSG hızı ve 4MOTION tork yönlendirme.',
+      en: 'Inventor of the hot hatch, DSG precision, and 4MOTION torque vectoring.',
+    },
+    summary: {
+      tr: '1976 Golf GTI ile erişilebilir performans sınıfını yaratan ve bugün Golf R ile dört mevsim kompakt mühendisliğe yön veren Wolfsburg markası.',
+      en: 'The Wolfsburg marque that invented the hot-hatch genre with the 1976 Golf GTI and leads all-weather compact performance with the Golf R.',
+    },
+    history: {
+      tr: '1937 yılında kurulan Volkswagen, 1976’da ilk nesil Golf GTI’ı tanıtarak günlük kullanılabilir kompakt spor otomobil (hot-hatch) kültürünü başlattı. 2002’de Volkswagen R departmanının temellerini atan Golf R32 ve 2003’te seri üretimde devrim yaratan DSG çift kavramalı şanzıman, markanın performans mühendisliğini şekillendirdi. Bugün Golf R Mk8.5, EA888 evo4 motoru ve arka aks tork yönlendirmesiyle sınıfının referans noktasıdır.',
+      en: 'Founded in 1937, Volkswagen sparked the hot-hatch movement in 1976 with the original Golf GTI. The 2002 Golf R32 launched the R performance lineage and pioneered the dual-clutch DSG gearbox in series production in 2003. Today, the Golf R Mk8.5 carries that engineering legacy forward with the EA888 evo4 turbo four and rear-axle torque vectoring.',
+    },
+    milestones: [
+      {
+        year: 1976,
+        title: {
+          tr: 'Golf Mk1 GTI — Hot-Hatch Sınıfının Doğuşu',
+          en: 'Golf Mk1 GTI — Birth of the Hot Hatch',
+        },
+        description: {
+          tr: 'Hafif gövde, yakıt enjeksiyonlu motor ve keskin şasi ayarıyla spor otomobil performansını kompakt sınıfa taşıdı.',
+          en: 'Brought genuine sports-car pace to a practical hatchback with fuel injection and taut chassis tuning.',
+        },
+      },
+      {
+        year: 2002,
+        title: {
+          tr: 'Golf Mk4 R32 & Volkswagen R Departmanı',
+          en: 'Golf Mk4 R32 & Volkswagen R Division',
+        },
+        description: {
+          tr: '3.2 litrelik VR6 motor, 4MOTION dört çeker ve ilk seri üretim DSG şanzımanla R serisinin temelini attı.',
+          en: 'Combined a 3.2L VR6, 4MOTION AWD, and the world’s first production dual-clutch DSG gearbox.',
+        },
+      },
+      {
+        year: 2013,
+        title: {
+          tr: 'WRC Polo R — 4 Yıl Üst Üste Dünya Ralli Şampiyonluğu',
+          en: 'Polo R WRC — Four Consecutive WRC Titles',
+        },
+        description: {
+          tr: '2013–2016 arasında WRC’yi domine ederek dört çeker ve turbo şasi mühendisliğini zirveye taşıdı.',
+          en: 'Dominated the World Rally Championship from 2013 to 2016, advancing Volkswagen’s AWD and turbo calibration.',
+        },
+      },
+      {
+        year: 2024,
+        title: {
+          tr: 'Golf R Mk8.5 — 333 BG & R-Performance Tork Yönlendirme',
+          en: 'Golf R Mk8.5 — 333 PS & R-Performance Torque Vectoring',
+        },
+        description: {
+          tr: 'Arka tekerlekler arasında %100’e kadar değişken tork dağıtan diferansiyel ve 333 BG çıkışla en güçlü seri üretim Golf.',
+          en: 'The most powerful production Golf ever, pairing 333 PS with active rear-axle torque vectoring.',
+        },
+      },
+    ],
+  },
+  'aston-martin': {
+    foundedYear: 1913,
+    headquarters: { tr: 'Gaydon, Birleşik Krallık', en: 'Gaydon, United Kingdom' },
+    motto: {
+      tr: 'İngiliz grand touring zarafeti ve el yapımı V8/V12 gücü.',
+      en: 'British grand touring craftsmanship paired with handcrafted V8/V12 power.',
+    },
+    summary: {
+      tr: '1913’ten bu yana Le Mans zaferlerini, alüminyum şasi mühendisliğini ve ikonik DB grand tourer çizgisini bir araya getiren İngiliz performans markası.',
+      en: 'Since 1913, uniting Le Mans endurance pedigree, bonded aluminum chassis engineering, and the iconic DB grand tourer lineage.',
+    },
+    history: {
+      tr: 'Lionel Martin ve Robert Bamford tarafından 1913 yılında Londra’da kurulan Aston Martin, adını Aston Hill tırmanma yarışlarındaki başarısından aldı. 1959’da DBR1 ile Le Mans 24 Saat zaferi kazanan ve 1963 DB5 ile küresel bir ikona dönüşen marka, yapıştırılmış alüminyum şasi teknolojisi ve el işçiliği kokpitleriyle öne çıktı. Yeni nesil DB12 ile Aston Martin, klasik grand tourer kavramını 680 beygirlik "Super Tourer" seviyesine taşıdı.',
+      en: 'Founded in London in 1913 by Lionel Martin and Robert Bamford, Aston Martin earned its name at the Aston Hill Climb and cemented motorsport immortality by winning the 1959 24 Hours of Le Mans with the DBR1. Renowned for bonded aluminum architectures and hand-trimmed cabins, the marque evolved its legendary DB lineage into the 680 HP DB12 Super Tourer.',
+    },
+    milestones: [
+      {
+        year: 1959,
+        title: {
+          tr: 'DBR1 — Le Mans 24 Saat Genel Klasman Zaferi',
+          en: 'DBR1 — 24 Hours of Le Mans Overall Victory',
+        },
+        description: {
+          tr: 'Carroll Shelby ve Roy Salvadori ile Le Mans’ta 1-2 zaferi kazanarak Dünya Spor Otomobil Şampiyonu oldu.',
+          en: 'Claimed a 1-2 victory at Le Mans with Carroll Shelby and Roy Salvadori to clinch the World Sportscar Championship.',
+        },
+      },
+      {
+        year: 1963,
+        title: {
+          tr: 'DB5 — Grand Tourer Tasarım İkonu',
+          en: 'DB5 — The Definitive Grand Tourer Icon',
+        },
+        description: {
+          tr: '4.0 litrelik tamamen alüminyum sıralı 6 motoru ve Superleggera gövdesiyle İngiliz GT mimarisini ölümsüzleştirdi.',
+          en: 'Immortalized British grand touring with its 4.0L all-aluminum inline-six and Superleggera coachwork.',
+        },
+      },
+      {
+        year: 2003,
+        title: {
+          tr: 'VH Alüminyum Şasi & DB9',
+          en: 'VH Bonded Aluminum Architecture & DB9',
+        },
+        description: {
+          tr: 'Havacılık sınıfı yapıştırılmış alüminyum şasi ve arka transaks düzeniyle %50:50 ağırlık dengesi sağladı.',
+          en: 'Introduced aerospace-grade bonded aluminum construction and a rear transaxle for near-50:50 balance.',
+        },
+      },
+      {
+        year: 2023,
+        title: {
+          tr: 'DB12 — 680 BG Super Tourer & Elektronik Diferansiyel',
+          en: 'DB12 — 680 PS Super Tourer & E-Diff',
+        },
+        description: {
+          tr: 'DB serisinde ilk kez elektronik arka diferansiyel (E-Diff), karbon tahrik mili ve 680 BG çift turbo V8’i birleştirdi.',
+          en: 'Introduced the first E-Diff on a DB model alongside a carbon propshaft and a 680 PS hand-built twin-turbo V8.',
+        },
+      },
+    ],
+  },
 };
 
 /**
