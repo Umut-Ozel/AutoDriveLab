@@ -130,7 +130,7 @@ export function VehicleGallery({
             <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-silver/15 bg-anthracite">
               <Image
                 src={currentItem.url}
-                alt={`${vehicleTitle}${currentItem.label ? ` — ${currentItem.label}` : ''}`}
+                alt={`${vehicleTitle} - ${activeIndex + 1}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 58vw"
@@ -169,25 +169,12 @@ export function VehicleGallery({
                 <ChevronRight className="h-5 w-5" />
               </button>
 
-              {/* Bottom-left metadata label & resolution */}
-              {(currentItem.label || currentItem.resolution) && (
-                <div className="absolute bottom-3 left-3 flex max-w-[56%] items-center gap-2 rounded-md border border-silver/20 bg-carbon/85 px-2.5 py-1.5 backdrop-blur-sm sm:bottom-3.5 sm:left-3.5 sm:max-w-none sm:px-3">
-                  {currentItem.label && (
-                    <span className="truncate font-mono text-[10px] font-medium text-white sm:text-[11px]">
-                      {currentItem.label}
-                    </span>
-                  )}
-                  {currentItem.label && currentItem.resolution && (
-                    <span
-                      className="hidden h-3 w-px bg-silver/30 sm:inline-block"
-                      aria-hidden="true"
-                    />
-                  )}
-                  {currentItem.resolution && (
-                    <span className="telemetry-num hidden font-mono text-[11px] text-silver sm:inline">
-                      {currentItem.resolution}
-                    </span>
-                  )}
+              {/* Bottom-left resolution badge */}
+              {currentItem.resolution && (
+                <div className="absolute bottom-3 left-3 flex items-center rounded-md border border-silver/20 bg-carbon/85 px-2.5 py-1.5 backdrop-blur-sm sm:bottom-3.5 sm:left-3.5 sm:px-3">
+                  <span className="telemetry-num font-mono text-[11px] text-silver">
+                    {currentItem.resolution}
+                  </span>
                 </div>
               )}
 
@@ -205,7 +192,7 @@ export function VehicleGallery({
             </div>
 
             {/* Thumbnail Strip */}
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+            <div className="gallery-scrollbar flex items-center gap-2.5 overflow-x-auto pb-2">
               {safeGallery.map((item, idx) => {
                 const isSelected = idx === activeIndex;
                 return (
@@ -213,7 +200,7 @@ export function VehicleGallery({
                     key={`${item.url}-${idx}`}
                     type="button"
                     onClick={() => setActiveIndex(idx)}
-                    aria-label={`${vehicleTitle} ${idx + 1}`}
+                    aria-label={`${vehicleTitle} - ${idx + 1}`}
                     aria-current={isSelected ? 'true' : undefined}
                     className={`relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-md border-2 bg-anthracite transition-all ${
                       isSelected
@@ -223,7 +210,7 @@ export function VehicleGallery({
                   >
                     <Image
                       src={item.url}
-                      alt={item.label ?? `${vehicleTitle} ${idx + 1}`}
+                      alt={`${vehicleTitle} - ${idx + 1}`}
                       fill
                       sizes="96px"
                       className="object-cover"
