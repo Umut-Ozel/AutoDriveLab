@@ -1,8 +1,24 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { isValidLocale } from '@/i18n/config';
+import { i18n, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
 import { CatalogClient } from '@/components/catalog/CatalogClient';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const locale = isValidLocale(lang) ? lang : i18n.defaultLocale;
+  const dict = await getDictionary(locale);
+
+  return {
+    title: dict.catalog.title,
+    description: dict.catalog.subtitle,
+  };
+}
 
 export default async function CatalogPage({
   params,

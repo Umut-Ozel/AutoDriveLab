@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "oto-proje — Performans Otomotiv Platformu",
-    "description": "Minimalist kokpit estetiğinde spor ve performans araç kataloğu ve teknik veri arşivi."
+    "title": "AutoDriveLab — Performans Telemetri ve Otomotiv Mühendisliği Arşivi",
+    "description": "Minimalist kokpit estetiğinde spor ve performans araç kataloğu, dyno eğrileri, hızlanma simülatörü ve teknik telemetri arşivi."
   },
   "nav": {
     "home": "Ana Sayfa",

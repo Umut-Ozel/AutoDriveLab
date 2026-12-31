@@ -33,11 +33,11 @@ export async function generateMetadata({
   const vehicle = await vehicleRepository.getVehicleBySlug(slug);
 
   if (!vehicle) {
-    return { title: 'oto-proje' };
+    return { title: { absolute: 'AutoDriveLab' } };
   }
 
   return {
-    title: `${vehicle.brand.name} ${vehicle.model} ${vehicle.trim} (${vehicle.year}) — oto-proje`,
+    title: `${vehicle.brand.name} ${vehicle.model} ${vehicle.trim} (${vehicle.year})`,
     description: getLocalizedText(vehicle.tagline, locale),
   };
 }

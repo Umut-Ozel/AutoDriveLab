@@ -24,6 +24,9 @@ export async function generateStaticParams() {
   return i18n.locales.map((lang) => ({ lang }));
 }
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://autodrivelab.vercel.app';
+
 export async function generateMetadata({
   params,
 }: {
@@ -34,8 +37,27 @@ export async function generateMetadata({
   const dict = await getDictionary(locale);
 
   return {
-    title: dict.meta.title,
+    metadataBase: new URL(SITE_URL),
+    applicationName: 'AutoDriveLab',
+    title: {
+      default: dict.meta.title,
+      template: '%s — AutoDriveLab',
+    },
     description: dict.meta.description,
+    openGraph: {
+      type: 'website',
+      siteName: 'AutoDriveLab',
+      title: dict.meta.title,
+      description: dict.meta.description,
+      url: `/${locale}`,
+      locale: locale === 'tr' ? 'tr_TR' : 'en_US',
+      alternateLocale: locale === 'tr' ? ['en_US'] : ['tr_TR'],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: dict.meta.title,
+      description: dict.meta.description,
+    },
   };
 }
 

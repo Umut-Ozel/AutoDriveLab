@@ -5,11 +5,15 @@ import { i18n } from './i18n/config';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip static assets, API routes, and Next.js internals
+  // Skip static assets, metadata routes, API routes, and Next.js internals
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
     pathname.startsWith('/images') ||
+    pathname.startsWith('/opengraph-image') ||
+    pathname.startsWith('/twitter-image') ||
+    pathname.startsWith('/icon') ||
+    pathname.startsWith('/apple-icon') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
@@ -29,5 +33,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next|api|images|favicon.ico).*)'],
+  matcher: [
+    '/((?!_next|api|images|opengraph-image|twitter-image|icon|apple-icon|favicon\\.ico).*)',
+  ],
 };

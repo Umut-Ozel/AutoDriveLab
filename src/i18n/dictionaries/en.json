@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "oto-proje — Performance Automotive Platform",
-    "description": "Minimalist cockpit-inspired sports and performance vehicle catalog and technical telemetry archive."
+    "title": "AutoDriveLab — Performance Telemetry & Automotive Engineering Archive",
+    "description": "Minimalist cockpit-inspired sports and performance vehicle catalog, dyno curves, acceleration simulator, and technical telemetry archive."
   },
   "nav": {
     "home": "Home",

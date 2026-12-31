@@ -19,7 +19,7 @@ export async function generateMetadata({
   const dict = await getDictionary(locale);
 
   return {
-    title: `${dict.brands.title} — oto-proje`,
+    title: dict.brands.title,
     description: dict.brands.subtitle,
   };
 }

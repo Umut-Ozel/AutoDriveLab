@@ -39,13 +39,20 @@ export function Navbar({ locale, dict }: NavbarProps) {
         {/* Brand Logo */}
         <Link
           href={`/${locale}`}
-          className="group flex shrink-0 items-center gap-2.5 text-white"
+          className="group flex min-w-0 shrink-0 items-center gap-2 text-white sm:gap-2.5"
+          aria-label="AutoDriveLab"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded border border-silver/20 bg-anthracite transition-colors group-hover:border-silver/40">
-            <Gauge className="h-4 w-4 text-white" strokeWidth={1.75} />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-silver/20 bg-anthracite transition-colors group-hover:border-racing/50 sm:h-8 sm:w-8">
+            <Gauge
+              className="h-3.5 w-3.5 text-white transition-colors group-hover:text-racing sm:h-4 sm:w-4"
+              strokeWidth={1.5}
+            />
           </span>
-          <span className="font-mono text-sm font-semibold uppercase tracking-[0.18em]">
-            oto-proje
+          <span className="flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] sm:gap-1.5 sm:text-sm sm:tracking-[0.18em]">
+            <span className="text-white">AUTODRIVE</span>
+            <span className="rounded-[3px] border border-racing/50 bg-racing/10 px-1.5 py-[1px] text-[10px] font-bold leading-tight tracking-[0.16em] text-racing sm:text-[11px]">
+              LAB
+            </span>
           </span>
         </Link>
 

@@ -31,12 +31,12 @@ export async function generateMetadata({
   const brand = brands.find((b) => b.slug === slug);
 
   if (!brand) {
-    return { title: 'oto-proje' };
+    return { title: { absolute: 'AutoDriveLab' } };
   }
 
   const heritage = getBrandHeritage(brand);
   return {
-    title: `${brand.name} (${heritage.foundedYear}) — oto-proje`,
+    title: `${brand.name} (${heritage.foundedYear})`,
     description: getLocalizedText(heritage.summary, locale),
   };
 }
