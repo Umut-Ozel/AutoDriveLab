@@ -264,6 +264,7 @@
       "redlineLimited": "Redline Limited"
     },
     "charts": {
+      "chartTab": "Telemetry Chart",
       "timeTab": "Speed & RPM / Time (0–25 s)",
       "sawtoothTab": "Gear / Speed (Sawtooth)",
       "timeLabel": "Time",

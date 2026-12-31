@@ -13,6 +13,7 @@ interface SimulatorChartsProps {
   result: SimulationResult;
   locale: Locale;
   dict: Dictionary['simulator'];
+  compact?: boolean;
 }
 
 type ChartTab = 'time' | 'sawtooth';
@@ -38,6 +39,7 @@ export function SimulatorCharts({
   result,
   locale,
   dict,
+  compact = false,
 }: SimulatorChartsProps) {
   const [activeTab, setActiveTab] = useState<ChartTab>('time');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -168,9 +170,17 @@ export function SimulatorCharts({
   const shiftY = yForRpm(effectiveShiftRpm);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-silver/15 bg-anthracite">
+    <section
+      className={`overflow-hidden rounded-xl border border-silver/15 bg-anthracite ${
+        compact ? 'flex h-full min-h-0 flex-col' : ''
+      }`}
+    >
       {/* Header: Tabs + Physics Badge */}
-      <div className="flex flex-col gap-3 border-b border-silver/15 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div
+        className={`flex flex-col gap-2.5 border-b border-silver/15 sm:flex-row sm:items-center sm:justify-between ${
+          compact ? 'px-3.5 py-2.5' : 'p-4 sm:p-5'
+        }`}
+      >
         <div
           className="inline-flex flex-wrap items-center gap-1 rounded-md border border-silver/20 bg-carbon p-1"
           role="tablist"
@@ -279,7 +289,13 @@ export function SimulatorCharts({
       )}
 
       {/* SVG Plot Area */}
-      <div className="p-3 sm:p-5">
+      <div
+        className={
+          compact
+            ? 'flex min-h-0 flex-1 items-center justify-center p-2.5 sm:p-3.5'
+            : 'p-3 sm:p-5'
+        }
+      >
         {activeTab === 'time' ? (
           <svg
             ref={svgRef}
@@ -289,7 +305,9 @@ export function SimulatorCharts({
             onPointerMove={handlePointerMove}
             onPointerDown={handlePointerDown}
             onPointerLeave={handlePointerLeave}
-            className="h-auto w-full cursor-crosshair touch-none select-none overflow-hidden"
+            className={`w-full cursor-crosshair touch-none select-none overflow-hidden ${
+              compact ? 'max-h-full h-auto' : 'h-auto'
+            }`}
           >
             {/* Horizontal Grid + Dual Y-Axis */}
             {yTickRatios.map((ratio) => {
@@ -442,7 +460,9 @@ export function SimulatorCharts({
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
             role="img"
             aria-label={dict.charts.sawtoothTab}
-            className="h-auto w-full select-none overflow-hidden"
+            className={`w-full select-none overflow-hidden ${
+              compact ? 'max-h-full h-auto' : 'h-auto'
+            }`}
           >
             {/* Redline Band */}
             <rect

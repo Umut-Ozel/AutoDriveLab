@@ -264,6 +264,7 @@
       "redlineLimited": "Kesici Limitli"
     },
     "charts": {
+      "chartTab": "Telemetri Grafiği",
       "timeTab": "Hız & Devir / Zaman (0–25 sn)",
       "sawtoothTab": "Vites / Hız (Testere Dişi)",
       "timeLabel": "Zaman",
