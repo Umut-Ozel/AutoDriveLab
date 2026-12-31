@@ -76,7 +76,7 @@ export const SIMULATION_REGISTRY: readonly SimulationRegistryItem[] = [
       en: 'Chassis & Brakes',
     },
     icon: 'disc',
-    status: 'coming_soon',
+    status: 'active',
   },
   {
     id: 'aero',

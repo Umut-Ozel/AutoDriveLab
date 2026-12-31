@@ -240,6 +240,62 @@
       "title": "Drag Pisti",
       "subtitle": "İki performans otomobilini seçin; ortak fizik motoruyla 400m veya 1000m pistte canlı yarıştırın."
     },
+    "braking": {
+      "title": "Frenleme & Durma Mesafesi",
+      "subtitle": "Lastik tutuşu, aerodinamik direnç, ağırlık transferi ve tekrarlı frenlerde disk ısısı/fade simülasyonu.",
+      "steel": "Çelik",
+      "ccb": "Karbon-Seramik",
+      "controls": {
+        "initialSpeed": "Başlangıç Hızı",
+        "surfaceGrip": "Zemin & Tutunma (μ)",
+        "dry": "Kuru",
+        "wet": "Islak",
+        "snow": "Karlı",
+        "brakeSystem": "Fren Sistemi",
+        "consecutiveStops": "Ardışık Fren",
+        "reactionTime": "Tepki Süresi",
+        "testMode": "Test Modu"
+      },
+      "kpi": {
+        "stoppingDistance": "Durma Mesafesi",
+        "stoppingTime": "Durma Süresi",
+        "deceleration": "Ort. / Pik Yavaşlama",
+        "energyTemp": "Fren Enerjisi & Disk Isısı",
+        "reaction": "Tepki",
+        "braking": "Fren",
+        "fadeModerate": "Fren Şişmesi (Fade)",
+        "fadeSevere": "Yüksek Fade"
+      },
+      "charts": {
+        "distanceTab": "Hız & Yavaşlama (G) / Mesafe",
+        "thermalTab": "Disk Sıcaklığı & Fade (1–5x)",
+        "dynamicsTab": "Frenleme Dinamiği",
+        "reactionZone": "Tepki Bölgesi",
+        "distanceLabel": "Mesafe",
+        "speedLabel": "Hız",
+        "decelLabel": "Yavaşlama",
+        "tempLabel": "Disk Isısı",
+        "stopLabel": "Fren",
+        "fadeThreshold": "Fade Eşiği",
+        "scrubHint": "Anlık değerler için grafik üzerinde gezinin"
+      },
+      "dynamics": {
+        "title": "Frenleme Dinamiği",
+        "weightTransfer": "Boyuna Ağırlık Transferi",
+        "staticLabel": "Statik",
+        "brakingLabel": "Fren Anı",
+        "front": "Ön",
+        "rear": "Arka",
+        "energySplit": "Enerji Dağılımı",
+        "rotors": "Fren Diskleri",
+        "aeroDrag": "Aero Direnç",
+        "refTableTitle": "Hızlı Referans (Mevcut Ayar)",
+        "speedCol": "Hız",
+        "brakeDistCol": "Fren",
+        "totalDistCol": "Toplam",
+        "timeCol": "Süre"
+      }
+    },
     "physicsBadge": "Fizik Tabanlı Simülasyon",
     "selectVehicle": "Araç Seçin",
     "inspectDetail": "Araç Detayı",

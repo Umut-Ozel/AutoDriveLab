@@ -12,7 +12,8 @@ export function Footer({ dict }: FooterProps) {
   const year = new Date().getFullYear();
   const hideOnDesktopCockpit = Boolean(
     pathname?.includes('/simulator/acceleration') ||
-      pathname?.includes('/simulator/drag')
+      pathname?.includes('/simulator/drag') ||
+      pathname?.includes('/simulator/braking')
   );
 
   return (

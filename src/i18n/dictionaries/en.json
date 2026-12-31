@@ -240,6 +240,62 @@
       "title": "Drag Strip",
       "subtitle": "Pick two performance machines and race them head-to-head over 400m or 1000m using the shared physics engine."
     },
+    "braking": {
+      "title": "Braking & Stopping Distance",
+      "subtitle": "Time-stepped deceleration modeling with tire grip, aero drag, weight transfer, and thermal rotor fade.",
+      "steel": "Steel",
+      "ccb": "Carbon-Ceramic",
+      "controls": {
+        "initialSpeed": "Initial Speed",
+        "surfaceGrip": "Surface & Grip (μ)",
+        "dry": "Dry",
+        "wet": "Wet",
+        "snow": "Snow",
+        "brakeSystem": "Brake System",
+        "consecutiveStops": "Consecutive Stops",
+        "reactionTime": "Reaction Time",
+        "testMode": "Test Mode"
+      },
+      "kpi": {
+        "stoppingDistance": "Stopping Distance",
+        "stoppingTime": "Stopping Time",
+        "deceleration": "Avg / Peak Decel",
+        "energyTemp": "Brake Energy & Rotor Temp",
+        "reaction": "React",
+        "braking": "Brake",
+        "fadeModerate": "Thermal Fade",
+        "fadeSevere": "Severe Fade"
+      },
+      "charts": {
+        "distanceTab": "Speed & Decel (G) / Distance",
+        "thermalTab": "Rotor Temp & Fade (1–5x)",
+        "dynamicsTab": "Braking Dynamics",
+        "reactionZone": "Reaction Zone",
+        "distanceLabel": "Distance",
+        "speedLabel": "Speed",
+        "decelLabel": "Decel",
+        "tempLabel": "Rotor Temp",
+        "stopLabel": "Stop",
+        "fadeThreshold": "Fade Onset",
+        "scrubHint": "Hover or drag across the chart for live telemetry"
+      },
+      "dynamics": {
+        "title": "Braking Dynamics",
+        "weightTransfer": "Longitudinal Weight Transfer",
+        "staticLabel": "Static",
+        "brakingLabel": "Under Braking",
+        "front": "Front",
+        "rear": "Rear",
+        "energySplit": "Energy Dissipation Split",
+        "rotors": "Brake Rotors",
+        "aeroDrag": "Aero Drag",
+        "refTableTitle": "Quick Reference (Active Setup)",
+        "speedCol": "Speed",
+        "brakeDistCol": "Brake",
+        "totalDistCol": "Total",
+        "timeCol": "Time"
+      }
+    },
     "physicsBadge": "Physics-Based Model",
     "selectVehicle": "Select Vehicle",
     "inspectDetail": "Vehicle Specs",
