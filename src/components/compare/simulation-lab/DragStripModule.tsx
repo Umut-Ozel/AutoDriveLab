@@ -14,7 +14,7 @@ type PlaybackSpeed = 1 | 0.5;
 type RaceStatus = 'ready' | 'racing' | 'finished';
 
 const MARKERS_BY_DISTANCE: Record<RaceDistance, number[]> = {
-  400: [0, 100, 200, 400],
+  400: [0, 100, 200, 300, 400],
   1000: [0, 250, 500, 750, 1000],
 };
 
@@ -242,8 +242,38 @@ export function DragStripModule({
   }, [milestoneA, milestoneB, simA, simB, distance]);
 
   const markers = MARKERS_BY_DISTANCE[distance];
-  const aWon = status === 'finished' && outcome.winner === 'a';
-  const bWon = status === 'finished' && outcome.winner === 'b';
+  const hasStarted = status !== 'ready';
+
+  const aCrossed =
+    hasStarted && milestoneA !== null && elapsedSec >= milestoneA.timeSec - 1e-4;
+  const bCrossed =
+    hasStarted && milestoneB !== null && elapsedSec >= milestoneB.timeSec - 1e-4;
+
+  const aZeroTo100 =
+    hasStarted && simA.zeroTo100Sec !== null && elapsedSec >= simA.zeroTo100Sec
+      ? simA.zeroTo100Sec
+      : null;
+  const bZeroTo100 =
+    hasStarted && simB.zeroTo100Sec !== null && elapsedSec >= simB.zeroTo100Sec
+      ? simB.zeroTo100Sec
+      : null;
+
+  const aZeroTo200 =
+    hasStarted && simA.zeroTo200Sec !== null && elapsedSec >= simA.zeroTo200Sec
+      ? simA.zeroTo200Sec
+      : null;
+  const bZeroTo200 =
+    hasStarted && simB.zeroTo200Sec !== null && elapsedSec >= simB.zeroTo200Sec
+      ? simB.zeroTo200Sec
+      : null;
+
+  const aFinishTime = aCrossed && milestoneA ? milestoneA.timeSec : null;
+  const bFinishTime = bCrossed && milestoneB ? milestoneB.timeSec : null;
+  const aTrapSpeed = aCrossed && milestoneA ? milestoneA.trapSpeedKmh : null;
+  const bTrapSpeed = bCrossed && milestoneB ? milestoneB.trapSpeedKmh : null;
+
+  const aWon = aCrossed && outcome.winner === 'a';
+  const bWon = bCrossed && outcome.winner === 'b';
 
   const nameA = `${vehicleA.brand.name} ${vehicleA.model}`;
   const nameB = `${vehicleB.brand.name} ${vehicleB.model}`;
@@ -350,9 +380,9 @@ export function DragStripModule({
 
       {/* Horizontal 2-Lane Asphalt Drag Track */}
       <div className="relative overflow-hidden rounded-xl border border-silver/20 bg-[#0D0D10] bg-cockpit-grid">
-        {/* Top Distance Scale Ruler */}
-        <div className="relative border-b border-silver/15 bg-carbon/85 px-3 py-2 sm:px-5">
-          <div className="relative mx-2 h-4 sm:mx-4">
+        {/* Top Distance Scale Ruler — exact same horizontal inset (px-5 sm:px-9) as track & gridlines */}
+        <div className="relative border-b border-silver/15 bg-carbon/85 px-5 py-2 sm:px-9">
+          <div className="relative h-4">
             {markers.map((m) => {
               const pct = (m / distance) * 100;
               const isStart = m === 0;
@@ -379,7 +409,7 @@ export function DragStripModule({
         {/* Lanes Container */}
         <div className="relative divide-y divide-dashed divide-silver/20">
           {/* Background Vertical Distance Gridlines */}
-          <div className="pointer-events-none absolute inset-y-0 left-5 right-5 sm:left-9 sm:right-9">
+          <div className="pointer-events-none absolute inset-y-0 left-5 right-5 z-0 sm:left-9 sm:right-9">
             {markers.map((m) => {
               const pct = (m / distance) * 100;
               const isFinish = m === distance;
@@ -410,7 +440,7 @@ export function DragStripModule({
             speedUnit={dict.units.kmh}
             isWinner={aWon}
             winnerLabel={dragDict.winner}
-            finishTimeSec={status === 'finished' ? milestoneA?.timeSec ?? null : null}
+            finishTimeSec={aFinishTime}
             secUnit={dict.units.sec}
             numLocale={numLocale}
           />
@@ -428,7 +458,7 @@ export function DragStripModule({
             speedUnit={dict.units.kmh}
             isWinner={bWon}
             winnerLabel={dragDict.winner}
-            finishTimeSec={status === 'finished' ? milestoneB?.timeSec ?? null : null}
+            finishTimeSec={bFinishTime}
             secUnit={dict.units.sec}
             numLocale={numLocale}
           />
@@ -495,12 +525,12 @@ export function DragStripModule({
           </div>
         )}
 
-        {/* Side-by-Side Run Telemetry Table */}
+        {/* Side-by-Side Live Run Telemetry Table (reveals as milestones are crossed) */}
         <div className="grid grid-cols-2 divide-x divide-y divide-silver/15 sm:grid-cols-4 sm:divide-y-0">
           <TelemetrySplitCell
             label={dragDict.zeroTo100}
-            valA={simA.zeroTo100Sec}
-            valB={simB.zeroTo100Sec}
+            valA={aZeroTo100}
+            valB={bZeroTo100}
             unit={dict.units.sec}
             decimals={2}
             lowerBetter
@@ -508,8 +538,8 @@ export function DragStripModule({
           />
           <TelemetrySplitCell
             label={dragDict.zeroTo200}
-            valA={simA.zeroTo200Sec}
-            valB={simB.zeroTo200Sec}
+            valA={aZeroTo200}
+            valB={bZeroTo200}
             unit={dict.units.sec}
             decimals={2}
             lowerBetter
@@ -517,8 +547,8 @@ export function DragStripModule({
           />
           <TelemetrySplitCell
             label={`${distance}m ${dragDict.finishTime}`}
-            valA={milestoneA?.timeSec ?? null}
-            valB={milestoneB?.timeSec ?? null}
+            valA={aFinishTime}
+            valB={bFinishTime}
             unit={dict.units.sec}
             decimals={2}
             lowerBetter
@@ -526,8 +556,8 @@ export function DragStripModule({
           />
           <TelemetrySplitCell
             label={dragDict.trapSpeed}
-            valA={milestoneA?.trapSpeedKmh ?? null}
-            valB={milestoneB?.trapSpeedKmh ?? null}
+            valA={aTrapSpeed}
+            valB={bTrapSpeed}
             unit={dict.units.kmh}
             decimals={1}
             lowerBetter={false}
@@ -578,7 +608,7 @@ function DragLane({
 
   return (
     <div
-      className={`relative px-3 py-3.5 transition-colors duration-300 motion-reduce:transition-none sm:px-5 sm:py-4 ${
+      className={`relative z-10 px-5 py-3.5 transition-colors duration-300 motion-reduce:transition-none sm:px-9 sm:py-4 ${
         isWinner
           ? isRed
             ? 'bg-racing/[0.08]'
@@ -586,8 +616,8 @@ function DragLane({
           : ''
       }`}
     >
-      {/* Lane Identity Header */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      {/* Lane Identity Header — right padding keeps winner badge & finish time clear of the checkered line */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 pr-4 sm:pr-6">
         <div className="inline-flex min-w-0 items-center gap-2 rounded-md border border-silver/15 bg-carbon/90 px-2.5 py-1">
           <span
             className={`h-2.5 w-1 shrink-0 rounded-full ${
@@ -608,29 +638,31 @@ function DragLane({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {isWinner && (
-            <span
-              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                isRed
-                  ? 'border border-racing/40 bg-racing/20 text-racing'
-                  : 'border border-sky-400/40 bg-sky-400/20 text-sky-200'
-              }`}
-            >
-              <Trophy className="h-3 w-3" />
-              {winnerLabel}
-            </span>
-          )}
-          {finishTimeSec !== null && (
-            <span className="telemetry-num font-mono text-xs font-semibold text-white">
-              {formatNum(finishTimeSec, numLocale, 2)} {secUnit}
-            </span>
-          )}
-        </div>
+        {(isWinner || finishTimeSec !== null) && (
+          <div className="animate-telemetry-in flex items-center gap-2 rounded-md border border-silver/15 bg-carbon/95 px-2 py-0.5 backdrop-blur-sm">
+            {isWinner && (
+              <span
+                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                  isRed
+                    ? 'border border-racing/40 bg-racing/20 text-racing'
+                    : 'border border-sky-400/40 bg-sky-400/20 text-sky-200'
+                }`}
+              >
+                <Trophy className="h-3 w-3" />
+                {winnerLabel}
+              </span>
+            )}
+            {finishTimeSec !== null && (
+              <span className="telemetry-num font-mono text-xs font-semibold text-white">
+                {formatNum(finishTimeSec, numLocale, 2)} {secUnit}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Track Strip */}
-      <div className="relative mx-2 h-11 sm:mx-4 sm:h-12">
+      {/* Track Strip — exact 0%..100% alignment with distance ruler & vertical gridlines */}
+      <div className="relative h-11 sm:h-12">
         {/* Progress Glow Trail */}
         <div
           className={`pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full ${

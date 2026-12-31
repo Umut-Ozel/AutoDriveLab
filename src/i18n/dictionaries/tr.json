@@ -63,7 +63,7 @@
     "labels": {
       "horsepower": "Maksimum Güç",
       "torque": "Maksimum Tork",
-      "zeroToHundred": "0–100 km/s",
+      "zeroToHundred": "0–100 km/h",
       "topSpeed": "Maksimum Hız",
       "engine": "Motor",
       "displacement": "Motor Hacmi",
@@ -151,7 +151,7 @@
       "fuelType": "Yakıt Tipi",
       "horsepower": "Maksimum Güç",
       "torque": "Maksimum Tork",
-      "zeroToHundred": "0–100 km/s",
+      "zeroToHundred": "0–100 km/h",
       "topSpeed": "Azami Hız",
       "weight": "Boş Ağırlık",
       "powerToWeight": "Güç / Ağırlık Oranı",
@@ -162,7 +162,7 @@
       "hp": "BG",
       "nm": "Nm",
       "sec": "sn",
-      "kmh": "km/s",
+      "kmh": "km/h",
       "kg": "kg",
       "hpPerTon": "BG/ton",
       "kgPerHp": "kg/BG",
@@ -198,8 +198,8 @@
         "finishLine": "BİTİŞ",
         "elapsed": "Geçen Süre",
         "summaryTitle": "Yarış Sonuç Telemetrisi",
-        "zeroTo100": "0–100 km/s",
-        "zeroTo200": "0–200 km/s",
+        "zeroTo100": "0–100 km/h",
+        "zeroTo200": "0–200 km/h",
         "finishTime": "Süre",
         "trapSpeed": "Çıkış Hızı",
         "unitM": "m"
@@ -239,9 +239,9 @@
       "cd": "Hava Direnci (Cd)"
     },
     "metrics": {
-      "zeroTo100": "0–100 km/s",
-      "zeroTo200": "0–200 km/s",
-      "hundredTo200": "100–200 km/s",
+      "zeroTo100": "0–100 km/h",
+      "zeroTo200": "0–200 km/h",
+      "hundredTo200": "100–200 km/h",
       "quarterMile": "0–400m (Çeyrek Mil)",
       "trapSpeed": "Çıkış Hızı",
       "topSpeed": "Teorik Azami Hız",
@@ -266,12 +266,12 @@
       "ratio": "Oran",
       "overall": "Toplam Oran",
       "shiftSpeed": "Vites Atma Hızı",
-      "redlineSpeed": "Kesici Hızı",
+      "redlineSpeed": "Teorik Kesici Hızı",
       "rpmDrop": "Sonraki Vites Devri"
     },
     "units": {
       "sec": "sn",
-      "kmh": "km/s",
+      "kmh": "km/h",
       "kg": "kg",
       "m": "m"
     }

@@ -55,7 +55,8 @@ export interface GearSummaryRow {
   gear: number;
   ratio: number;
   overallRatio: number;
-  shiftSpeedKmh: number;
+  shiftRpm: number | null;
+  shiftSpeedKmh: number | null;
   redlineSpeedKmh: number;
   dropRpm: number | null;
 }
@@ -238,7 +239,39 @@ function computeTheoreticalTopSpeed(
 }
 
 /**
- * Runs a 1D time-stepped (dt = 0.02s, 0..25s) longitudinal acceleration simulation
+ * Finds the optimal upshift RPM for gear `ratio` -> `nextRatio` by comparing
+ * wheel torque in the current gear vs the next gear at the same wheel speed:
+ *   T_wheel(i)   = T_engine(rpm) * ratio
+ *   T_wheel(i+1) = T_engine(rpm * nextRatio / ratio) * nextRatio
+ * Returns the first RPM where the next gear produces higher wheel torque,
+ * or `maxShiftRpm` if holding to the rev ceiling remains optimal.
+ */
+function computeOptimalGearShiftRpm(
+  vehicle: Vehicle,
+  ratio: number,
+  nextRatio: number,
+  minScanRpm: number,
+  maxShiftRpm: number
+): number {
+  const step = 25;
+  const ratioDrop = nextRatio / ratio;
+  const startRpm = Math.max(minScanRpm, Math.round(maxShiftRpm * 0.55));
+
+  for (let rpm = startRpm; rpm <= maxShiftRpm; rpm += step) {
+    const nextGearRpm = rpm * ratioDrop;
+    const currentWheelTorque = getTorqueAtRpm(vehicle, rpm) * ratio;
+    const nextWheelTorque = getTorqueAtRpm(vehicle, nextGearRpm) * nextRatio;
+
+    if (nextWheelTorque > currentWheelTorque * 1.005) {
+      return Math.round(rpm);
+    }
+  }
+
+  return maxShiftRpm;
+}
+
+/**
+ * Runs a 1D time-stepped (dt = 0.02s, 0..maxTimeSec) longitudinal acceleration simulation
  * powered directly by `getTorqueAtRpm(vehicle, rpm)`.
  */
 export function runAccelerationSimulation(
@@ -259,13 +292,26 @@ export function runAccelerationSimulation(
   const effectiveCd = Math.max(0.18, overrides?.cd ?? profile.cd);
 
   const minShiftRpm = Math.round((curve.redlineRpm * 0.65) / 100) * 100;
-  const defaultShiftRpm = isElectric
-    ? Math.round((curve.redlineRpm * 0.78) / 100) * 100
-    : curve.redlineRpm;
+  const defaultShiftRpm = curve.redlineRpm;
   const effectiveShiftRpm = Math.min(
     curve.redlineRpm,
     Math.max(minShiftRpm, overrides?.shiftRpm ?? defaultShiftRpm)
   );
+
+  // Per-gear wheel-torque-optimized shift RPMs (clamped to user's shift ceiling)
+  const gearShiftRpms: number[] = profile.gearRatios.map((ratio, i) => {
+    const nextRatio = profile.gearRatios[i + 1];
+    if (!nextRatio) {
+      return curve.redlineRpm;
+    }
+    return computeOptimalGearShiftRpm(
+      vehicle,
+      ratio,
+      nextRatio,
+      curve.peakTorque.rpm,
+      effectiveShiftRpm
+    );
+  });
 
   // Build gear ratio table & sawtooth segments
   const gearTable: GearSummaryRow[] = [];
@@ -276,9 +322,10 @@ export function runAccelerationSimulation(
     const nextRatio = profile.gearRatios[i + 1];
     const overallRatio = Math.round(ratio * effectiveFinalDrive * 100) / 100;
     const isTopGear = i === profile.gearRatios.length - 1;
+    const gearShiftRpm = gearShiftRpms[i];
 
     const shiftSpeedMs = speedMsFromRpm(
-      isTopGear ? curve.redlineRpm : effectiveShiftRpm,
+      isTopGear ? curve.redlineRpm : gearShiftRpm,
       ratio,
       effectiveFinalDrive,
       profile.tireRadiusM
@@ -291,14 +338,15 @@ export function runAccelerationSimulation(
     );
 
     const dropRpm = nextRatio
-      ? Math.round(effectiveShiftRpm * (nextRatio / ratio))
+      ? Math.round(gearShiftRpm * (nextRatio / ratio))
       : null;
 
     gearTable.push({
       gear: i + 1,
       ratio,
       overallRatio,
-      shiftSpeedKmh: Math.round(shiftSpeedMs * 3.6),
+      shiftRpm: isTopGear ? null : gearShiftRpm,
+      shiftSpeedKmh: isTopGear ? null : Math.round(shiftSpeedMs * 3.6),
       redlineSpeedKmh: Math.round(redlineSpeedMs * 3.6),
       dropRpm,
     });
@@ -316,7 +364,7 @@ export function runAccelerationSimulation(
       startSpeedKmh,
       startRpm,
       endSpeedKmh: Math.round(shiftSpeedMs * 3.6 * 10) / 10,
-      endRpm: isTopGear ? curve.redlineRpm : effectiveShiftRpm,
+      endRpm: isTopGear ? curve.redlineRpm : gearShiftRpm,
       dropToRpm: dropRpm,
     });
   }
@@ -371,8 +419,9 @@ export function runAccelerationSimulation(
         gearIdx === 0 && rawRpm < launchRpm ? launchRpm : rawRpm;
       displayRpm = evalRpm;
 
-      // Trigger upshift if not in top gear and shift RPM reached
-      if (gearIdx < profile.gearRatios.length - 1 && rawRpm >= effectiveShiftRpm) {
+      // Trigger upshift if not in top gear and wheel-torque optimal shift RPM reached
+      const currentGearShiftRpm = gearShiftRpms[gearIdx] ?? effectiveShiftRpm;
+      if (gearIdx < profile.gearRatios.length - 1 && rawRpm >= currentGearShiftRpm) {
         // Record exact shift peak before stepping into next gear
         timeSeries.push({
           timeSec: Math.round(t * 100) / 100,

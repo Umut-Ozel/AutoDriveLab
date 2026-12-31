@@ -266,7 +266,7 @@
       "ratio": "Ratio",
       "overall": "Overall",
       "shiftSpeed": "Shift Speed",
-      "redlineSpeed": "Redline Speed",
+      "redlineSpeed": "Theoretical Redline Speed",
       "rpmDrop": "Next-Gear RPM"
     },
     "units": {

@@ -52,10 +52,7 @@ export function SimulatorClient({
   const factoryDefaults = useMemo(() => {
     const profile = getFactoryDrivetrainProfile(vehicle);
     const curve = getEngineCurve(vehicle);
-    const isElectric = vehicle.specs?.fuel_type === 'electric';
-    const shiftRpm = isElectric
-      ? Math.round((curve.redlineRpm * 0.78) / 100) * 100
-      : curve.redlineRpm;
+    const shiftRpm = curve.redlineRpm;
     const minShiftRpm = Math.round((curve.redlineRpm * 0.65) / 100) * 100;
 
     return {
@@ -68,19 +65,48 @@ export function SimulatorClient({
     };
   }, [vehicle]);
 
-  // Interactive Sandbox Slider States
-  const [finalDrivePct, setFinalDrivePct] = useState<number>(100);
-  const [ballastKg, setBallastKg] = useState<number>(0);
-  const [shiftRpm, setShiftRpm] = useState<number>(factoryDefaults.shiftRpm);
-  const [cd, setCd] = useState<number>(factoryDefaults.cd);
+  // Vehicle-keyed sandbox overrides so switching vehicles synchronously resets
+  // sliders with zero stale-state frames from the previous vehicle.
+  const [sliderOverrides, setSliderOverrides] = useState<{
+    slug: string;
+    finalDrivePct: number;
+    ballastKg: number;
+    shiftRpm: number;
+    cd: number;
+  } | null>(null);
 
-  // Reset sliders whenever the selected vehicle changes
-  useEffect(() => {
-    setFinalDrivePct(100);
-    setBallastKg(0);
-    setShiftRpm(factoryDefaults.shiftRpm);
-    setCd(factoryDefaults.cd);
-  }, [vehicle.slug, factoryDefaults.shiftRpm, factoryDefaults.cd]);
+  const activeOverrides =
+    sliderOverrides && sliderOverrides.slug === vehicle.slug
+      ? sliderOverrides
+      : null;
+
+  const finalDrivePct = activeOverrides?.finalDrivePct ?? 100;
+  const ballastKg = activeOverrides?.ballastKg ?? 0;
+  const shiftRpm = activeOverrides?.shiftRpm ?? factoryDefaults.shiftRpm;
+  const cd = activeOverrides?.cd ?? factoryDefaults.cd;
+
+  const updateSlider = (
+    patch: Partial<{
+      finalDrivePct: number;
+      ballastKg: number;
+      shiftRpm: number;
+      cd: number;
+    }>
+  ) => {
+    setSliderOverrides((prev) => {
+      const base =
+        prev && prev.slug === vehicle.slug
+          ? prev
+          : {
+              slug: vehicle.slug,
+              finalDrivePct: 100,
+              ballastKg: 0,
+              shiftRpm: factoryDefaults.shiftRpm,
+              cd: factoryDefaults.cd,
+            };
+      return { ...base, ...patch };
+    });
+  };
 
   const isModified =
     finalDrivePct !== 100 ||
@@ -90,16 +116,14 @@ export function SimulatorClient({
 
   const handleVehicleChange = (nextSlug: string) => {
     setSelectedSlug(nextSlug);
+    setSliderOverrides(null);
     const params = new URLSearchParams();
     params.set('vehicle', nextSlug);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const handleReset = () => {
-    setFinalDrivePct(100);
-    setBallastKg(0);
-    setShiftRpm(factoryDefaults.shiftRpm);
-    setCd(factoryDefaults.cd);
+    setSliderOverrides(null);
   };
 
   // Factory Baseline Simulation
@@ -111,13 +135,24 @@ export function SimulatorClient({
   // Active (Live) Simulation
   const liveResult = useMemo(
     () =>
-      runAccelerationSimulation(vehicle, {
-        finalDriveMultiplier: finalDrivePct / 100,
-        massKg: factoryDefaults.massKg + ballastKg,
-        shiftRpm,
-        cd,
-      }),
-    [vehicle, finalDrivePct, factoryDefaults.massKg, ballastKg, shiftRpm, cd]
+      isModified
+        ? runAccelerationSimulation(vehicle, {
+            finalDriveMultiplier: finalDrivePct / 100,
+            massKg: factoryDefaults.massKg + ballastKg,
+            shiftRpm,
+            cd,
+          })
+        : factoryResult,
+    [
+      isModified,
+      factoryResult,
+      vehicle,
+      finalDrivePct,
+      factoryDefaults.massKg,
+      ballastKg,
+      shiftRpm,
+      cd,
+    ]
   );
 
   const formatTime = (val: number | null) =>
@@ -339,7 +374,9 @@ export function SimulatorClient({
                 max={125}
                 step={1}
                 value={finalDrivePct}
-                onChange={(e) => setFinalDrivePct(Number(e.target.value))}
+                onChange={(e) =>
+                  updateSlider({ finalDrivePct: Number(e.target.value) })
+                }
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
               />
               <div className="flex justify-between font-mono text-[10px] text-silver/70">
@@ -376,7 +413,9 @@ export function SimulatorClient({
                 max={300}
                 step={10}
                 value={ballastKg}
-                onChange={(e) => setBallastKg(Number(e.target.value))}
+                onChange={(e) =>
+                  updateSlider({ ballastKg: Number(e.target.value) })
+                }
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
               />
               <div className="flex justify-between font-mono text-[10px] text-silver/70">
@@ -408,7 +447,9 @@ export function SimulatorClient({
                 max={factoryDefaults.redlineRpm}
                 step={100}
                 value={shiftRpm}
-                onChange={(e) => setShiftRpm(Number(e.target.value))}
+                onChange={(e) =>
+                  updateSlider({ shiftRpm: Number(e.target.value) })
+                }
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
               />
               <div className="flex justify-between font-mono text-[10px] text-silver/70">
@@ -440,7 +481,7 @@ export function SimulatorClient({
                 max={0.48}
                 step={0.01}
                 value={cd}
-                onChange={(e) => setCd(Number(e.target.value))}
+                onChange={(e) => updateSlider({ cd: Number(e.target.value) })}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
               />
               <div className="flex justify-between font-mono text-[10px] text-silver/70">
@@ -546,7 +587,9 @@ export function SimulatorClient({
                     {row.overallRatio.toFixed(2)}:1
                   </td>
                   <td className="telemetry-num px-4 py-3 text-white">
-                    {row.shiftSpeedKmh} {dict.units.kmh}
+                    {row.shiftSpeedKmh !== null
+                      ? `${row.shiftSpeedKmh} ${dict.units.kmh}`
+                      : '—'}
                   </td>
                   <td className="telemetry-num px-4 py-3 text-silver">
                     {row.redlineSpeedKmh} {dict.units.kmh}
