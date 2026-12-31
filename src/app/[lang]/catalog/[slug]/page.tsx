@@ -81,7 +81,7 @@ export default async function VehicleDetailPage({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href={`/${lang}/simulator?vehicle=${vehicle.slug}`}
+            href={`/${lang}/simulator/acceleration?vehicle=${vehicle.slug}`}
             className="inline-flex items-center gap-2 rounded-md border border-silver/20 bg-anthracite px-4 py-2 font-mono text-xs font-medium tracking-wide text-white transition-colors hover:border-silver/40 hover:bg-anthracite/80"
           >
             <Gauge className="h-3.5 w-3.5 text-silver" />

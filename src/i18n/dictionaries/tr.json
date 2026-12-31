@@ -8,7 +8,7 @@
     "catalog": "Araç Kataloğu",
     "brands": "Markalar",
     "compare": "Karşılaştır",
-    "simulator": "Simülatör",
+    "simulator": "Simülasyonlar",
     "explore": "Kataloğu Keşfet",
     "openMenu": "Menüyü aç",
     "closeMenu": "Menüyü kapat"
@@ -225,6 +225,21 @@
     "eyebrow": "BOYLAMSAL ARAÇ DİNAMİĞİ",
     "title": "Vites Oranı & Hızlanma Simülatörü",
     "subtitle": "Gerçek tork eğrisi, şanzıman dişli oranları, lastik tutunma limiti ve aerodinamik dirençle 0–25 sn hızlanma telemetrisini canlı simüle edin.",
+    "backToHub": "Tüm Simülasyonlar",
+    "hub": {
+      "eyebrow": "MÜHENDİSLİK LABORATUVARI",
+      "title": "Simülasyonlar",
+      "subtitle": "Ortak fizik motoruyla çalışan interaktif hızlanma, drag yarışı ve araç dinamiği modülleri.",
+      "activeBadge": "Aktif",
+      "comingSoonBadge": "Yakında",
+      "openModule": "Simülasyonu Aç",
+      "viewAll": "Tüm Simülasyonlar"
+    },
+    "dragPage": {
+      "eyebrow": "CANLI KALKIŞ SİMÜLASYONU",
+      "title": "Drag Pisti",
+      "subtitle": "İki performans otomobilini seçin; ortak fizik motoruyla 400m veya 1000m pistte canlı yarıştırın."
+    },
     "physicsBadge": "Fizik Tabanlı Simülasyon",
     "selectVehicle": "Araç Seçin",
     "inspectDetail": "Araç Detayı",

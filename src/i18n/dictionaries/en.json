@@ -8,7 +8,7 @@
     "catalog": "Catalog",
     "brands": "Brands",
     "compare": "Compare",
-    "simulator": "Simulator",
+    "simulator": "Simulations",
     "explore": "Explore Catalog",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
@@ -225,6 +225,21 @@
     "eyebrow": "LONGITUDINAL VEHICLE DYNAMICS",
     "title": "Gear Ratio & Acceleration Simulator",
     "subtitle": "Simulate 0–25 s longitudinal acceleration in real time using the torque curve, gearbox ratios, traction limits, and aerodynamic drag.",
+    "backToHub": "All Simulations",
+    "hub": {
+      "eyebrow": "ENGINEERING LABORATORY",
+      "title": "Simulations",
+      "subtitle": "Interactive acceleration, drag strip, and vehicle dynamics modules powered by our shared physics engine.",
+      "activeBadge": "Active",
+      "comingSoonBadge": "Coming Soon",
+      "openModule": "Launch Module",
+      "viewAll": "All Simulations"
+    },
+    "dragPage": {
+      "eyebrow": "LIVE LAUNCH SIMULATION",
+      "title": "Drag Strip",
+      "subtitle": "Pick two performance machines and race them head-to-head over 400m or 1000m using the shared physics engine."
+    },
     "physicsBadge": "Physics-Based Model",
     "selectVehicle": "Select Vehicle",
     "inspectDetail": "Vehicle Specs",
