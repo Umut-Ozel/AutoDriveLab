@@ -6,6 +6,7 @@ import { i18n, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
 import { BrakingClient } from '@/components/simulator/BrakingClient';
+import { BrakingAssumptionsButton } from '@/components/simulator/BrakingAssumptionsButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,10 +82,13 @@ export default async function BrakingSimulatorPage({
           </h1>
         </div>
 
-        <span className="hidden items-center gap-1.5 rounded border border-silver/20 bg-anthracite px-2.5 py-1 font-mono text-[10px] font-medium text-silver sm:inline-flex">
-          <Activity className="h-3 w-3 text-racing" />
-          {dict.simulator.physicsBadge}
-        </span>
+        <div className="flex items-center gap-2">
+          <BrakingAssumptionsButton dict={dict.simulator.braking.assumptions} />
+          <span className="hidden items-center gap-1.5 rounded border border-silver/20 bg-anthracite px-2.5 py-1 font-mono text-[10px] font-medium text-silver sm:inline-flex">
+            <Activity className="h-3 w-3 text-racing" />
+            {dict.simulator.physicsBadge}
+          </span>
+        </div>
       </div>
 
       {/* Single-Screen Cockpit Workspace on lg+, Natural Vertical Flow on < lg */}

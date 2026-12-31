@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "sync:vehicles": "tsx scripts/sync-vehicles.ts",
-    "sync:media": "tsx scripts/sync-media.ts"
+    "sync:media": "tsx scripts/sync-media.ts",
+    "verify:braking": "tsx scripts/verify-braking.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

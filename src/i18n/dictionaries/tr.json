@@ -294,6 +294,19 @@
         "brakeDistCol": "Fren",
         "totalDistCol": "Toplam",
         "timeCol": "Süre"
+      },
+      "assumptions": {
+        "button": "Model & Varsayımlar",
+        "title": "Frenleme Fizik Modeli & Varsayımlar",
+        "close": "Kapat",
+        "airDensityLabel": "Hava Yoğunluğu",
+        "timeStepLabel": "Entegrasyon Adımı",
+        "surfaceMuLabel": "Zemin μ (Kuru / Islak / Karlı)",
+        "frontBiasLabel": "Ön / Arka Fren Dağılımı",
+        "thermalTitle": "Termal & Fade Modeli",
+        "thermalDesc": "Disklerin yuttuğu enerji (E_toplam − E_aero) %72 ön aks dağılımı ve özgül ısı (Çelik 460 J/kg·K, Karbon-Seramik 800 J/kg·K) ile sıcaklık artışına çevrilir. Çelik diskler ~550°C sonrası kademeli fade yaşarken, Karbon-Seramik ~900°C'ye kadar kararlı kalır. Dinamik ön aks yükü fiziksel olarak %92 ile sınırlandırılır.",
+        "fallbackTitle": "Eksik Veri Sigortası (Sanity Check)",
+        "fallbackDesc": "Veritabanına yeni eklenen araçlarda ağırlık, Cd, ön kesit alanı, aks mesafesi veya ağırlık merkezi yüksekliği eksik ya da sınır dışı gelse dahi sınıf varsayılanlarına düşer ve değerler fiziksel aralıklara sabitlenir."
       }
     },
     "physicsBadge": "Fizik Tabanlı Simülasyon",

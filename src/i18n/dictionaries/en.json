@@ -294,6 +294,19 @@
         "brakeDistCol": "Brake",
         "totalDistCol": "Total",
         "timeCol": "Time"
+      },
+      "assumptions": {
+        "button": "Model & Assumptions",
+        "title": "Braking Physics Model & Assumptions",
+        "close": "Close",
+        "airDensityLabel": "Air Density",
+        "timeStepLabel": "Integration Step",
+        "surfaceMuLabel": "Surface μ (Dry / Wet / Snow)",
+        "frontBiasLabel": "Front / Rear Brake Bias",
+        "thermalTitle": "Thermal & Fade Model",
+        "thermalDesc": "Energy absorbed by rotors (E_total − E_aero) is mapped to front-rotor temperature using 72% front bias and specific heat capacity (Steel 460 J/kg·K, Carbon-Ceramic 800 J/kg·K). Steel rotors experience progressive fade above ~550°C, while Carbon-Ceramic remains stable up to ~900°C. Dynamic front axle load is capped at 92%.",
+        "fallbackTitle": "Missing-Data Safeguard (Sanity Check)",
+        "fallbackDesc": "If any newly added vehicle has missing, null, or out-of-range weight, Cd, frontal area, wheelbase, or CG height, the sanitizer falls back to class-appropriate defaults and clamps values to physical bounds."
       }
     },
     "physicsBadge": "Physics-Based Model",

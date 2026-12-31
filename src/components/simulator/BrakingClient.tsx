@@ -28,7 +28,7 @@ import {
   type BrakeSystemType,
   type BrakingInputs,
   type SurfacePreset,
-} from '@/lib/engineering/braking';
+} from '@/lib/physics/braking';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { BrakingCharts } from './BrakingCharts';
 

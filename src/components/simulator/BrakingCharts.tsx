@@ -6,7 +6,8 @@ import type { Dictionary } from '@/i18n/get-dictionary';
 import type {
   BrakingDistancePoint,
   BrakingResult,
-} from '@/lib/engineering/braking';
+} from '@/lib/physics/braking';
+import { BRAKING_CONSTANTS } from '@/lib/physics/braking';
 
 interface BrakingChartsProps {
   result: BrakingResult;
@@ -168,7 +169,10 @@ export function BrakingCharts({
     return niceCeil(peak * 1.18, 10);
   }, [repeatStops]);
 
-  const fadeThresholdC = inputs.brakeType === 'ccb' ? 760 : 440;
+  const fadeThresholdC =
+    inputs.brakeType === 'ccb'
+      ? BRAKING_CONSTANTS.CCB_FADE_START_C
+      : BRAKING_CONSTANTS.STEEL_FADE_START_C;
 
   const maxTempAxis = useMemo(() => {
     const peak = repeatStops.reduce((m, s) => Math.max(m, s.peakRotorTempC), fadeThresholdC + 100);
