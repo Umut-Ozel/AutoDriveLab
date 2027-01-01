@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "AutoDriveLab — Performans Telemetri ve Otomotiv Mühendisliği Arşivi",
-    "description": "Minimalist kokpit estetiğinde spor ve performans araç kataloğu, dyno eğrileri, hızlanma simülatörü ve teknik telemetri arşivi."
+    "title": "AutoDriveLab — Fizik Tabanlı Araç Dinamiği & Telemetri Platformu",
+    "description": "Hızlanma, Drag, Termal Frenleme ve Aero 3D Rüzgar Tüneli simülatörleriyle gerçek araç fiziğini test edin, özel aracınızı kurup PNG kart paylaşın."
   },
   "nav": {
     "home": "Ana Sayfa",

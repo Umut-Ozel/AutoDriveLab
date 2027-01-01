@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const alt =
-  'AutoDriveLab — Performance Telemetry & Automotive Engineering Archive';
+  'AutoDriveLab — Physics-Based Vehicle Dynamics & Telemetry Platform';
 export const size = {
   width: 1200,
   height: 630,
@@ -69,7 +69,7 @@ export default function OpenGraphImage() {
                 backgroundColor: '#DC2626',
               }}
             />
-            <span>TELEMETRY // ENGINEERING ARCHIVE</span>
+            <span>PHYSICS-BASED VEHICLE DYNAMICS</span>
           </div>
 
           <div
@@ -208,7 +208,7 @@ export default function OpenGraphImage() {
               maxWidth: '920px',
             }}
           >
-            Performance Telemetry &amp; Automotive Engineering Archive
+            Real-Time Vehicle Dynamics, 3D Wind Tunnel &amp; Custom Sandbox
           </div>
         </div>
 
@@ -226,13 +226,13 @@ export default function OpenGraphImage() {
             color: '#A1A1AA',
           }}
         >
-          <span>DYNO CURVES</span>
+          <span>ACCELERATION &amp; GEARING</span>
           <span style={{ color: '#DC2626' }}>•</span>
-          <span>GEAR RATIO SIMULATOR</span>
+          <span>DRAG STRIP</span>
           <span style={{ color: '#DC2626' }}>•</span>
-          <span>VS BENCHMARK</span>
+          <span>THERMAL BRAKING</span>
           <span style={{ color: '#DC2626' }}>•</span>
-          <span>BRAND HERITAGE</span>
+          <span>3D WIND TUNNEL</span>
         </div>
       </div>
     ),

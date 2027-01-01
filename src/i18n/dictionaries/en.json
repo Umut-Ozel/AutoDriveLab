@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "AutoDriveLab — Performance Telemetry & Automotive Engineering Archive",
-    "description": "Minimalist cockpit-inspired sports and performance vehicle catalog, dyno curves, acceleration simulator, and technical telemetry archive."
+    "title": "AutoDriveLab — Physics-Based Vehicle Dynamics & Telemetry Platform",
+    "description": "Simulate real vehicle dynamics across Acceleration, Drag, Thermal Braking & 3D Wind Tunnel engines, build custom cars, and export PNG telemetry cards."
   },
   "nav": {
     "home": "Home",
