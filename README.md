@@ -80,6 +80,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to launch th
 
 <div align="center">
 
+© 2027 Umut Özel — All Rights Reserved
+
 Built by **[Umut Özel](https://github.com/Umut-Ozel)** — Automotive Engineering Student  
 [Website](https://autodrivelab.vercel.app) · [YouTube](https://www.youtube.com/@AutoDriveLab) · [LinkedIn](https://www.linkedin.com/in/umut-%C3%B6zel-01b9a43b2)
 
