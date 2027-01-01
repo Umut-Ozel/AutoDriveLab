@@ -51,6 +51,7 @@ interface SimulatorClientProps {
   vehicles: VehicleWithBrand[];
   initialSlug: string;
   initialShareParams?: AccelShareParams;
+  openCustomOnMount?: boolean;
   locale: Locale;
   dict: Dictionary['simulator'];
 }
@@ -67,6 +68,7 @@ export function SimulatorClient({
   vehicles: catalogVehicles,
   initialSlug,
   initialShareParams,
+  openCustomOnMount = false,
   locale,
   dict,
 }: SimulatorClientProps) {
@@ -96,7 +98,9 @@ export function SimulatorClient({
     urlSharedDraft ? `custom-${urlSharedDraft.id}` : initialSlug
   );
   const [narrowPanel, setNarrowPanel] = useState<NarrowDesktopPanel>('chart');
-  const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(
+    Boolean(openCustomOnMount)
+  );
   const [editingDraft, setEditingDraft] = useState<CustomVehicleDraft | null>(null);
 
   useEffect(() => {

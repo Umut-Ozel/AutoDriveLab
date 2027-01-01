@@ -10,6 +10,7 @@ interface AeroTunnel3DProps {
   result: AeroResult;
   dict: Dictionary['simulator']['aero']['views'];
   speedUnit: string;
+  preview?: boolean;
 }
 
 type CameraPreset = '34' | 'side' | 'top';
@@ -128,6 +129,7 @@ export function AeroTunnel3D({
   result,
   dict,
   speedUnit,
+  preview = false,
 }: AeroTunnel3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('34');
@@ -185,7 +187,9 @@ export function AeroTunnel3D({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, preview ? 1.5 : 2)
+    );
     renderer.setSize(width, height);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -659,7 +663,11 @@ export function AeroTunnel3D({
   }, [chassisKey]);
 
   return (
-    <div className="relative h-full min-h-[290px] w-full overflow-hidden bg-[#0B0B0D]">
+    <div
+      className={`relative h-full w-full overflow-hidden bg-[#0B0B0D] ${
+        preview ? 'min-h-[240px]' : 'min-h-[290px]'
+      }`}
+    >
       <div ref={mountRef} className="h-full w-full" />
 
       {/* Top-Left Live Flow Overlay Pill */}
@@ -685,28 +693,30 @@ export function AeroTunnel3D({
 
       {/* Bottom-Right Compact Camera & Play/Pause Controls */}
       <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
-        <div className="inline-flex items-center rounded-md border border-silver/20 bg-carbon/90 p-0.5 backdrop-blur-sm">
-          {(
-            [
-              { id: '34', label: dict.cam34 },
-              { id: 'side', label: dict.camSide },
-              { id: 'top', label: dict.camTop },
-            ] as const
-          ).map((cam) => (
-            <button
-              key={cam.id}
-              type="button"
-              onClick={() => setCameraPreset(cam.id)}
-              className={`rounded px-2 py-1 font-mono text-[10px] font-medium transition-colors ${
-                cameraPreset === cam.id
-                  ? 'bg-racing text-white'
-                  : 'text-silver hover:text-white'
-              }`}
-            >
-              {cam.label}
-            </button>
-          ))}
-        </div>
+        {!preview && (
+          <div className="inline-flex items-center rounded-md border border-silver/20 bg-carbon/90 p-0.5 backdrop-blur-sm">
+            {(
+              [
+                { id: '34', label: dict.cam34 },
+                { id: 'side', label: dict.camSide },
+                { id: 'top', label: dict.camTop },
+              ] as const
+            ).map((cam) => (
+              <button
+                key={cam.id}
+                type="button"
+                onClick={() => setCameraPreset(cam.id)}
+                className={`rounded px-2 py-1 font-mono text-[10px] font-medium transition-colors ${
+                  cameraPreset === cam.id
+                    ? 'bg-racing text-white'
+                    : 'text-silver hover:text-white'
+                }`}
+              >
+                {cam.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <button
           type="button"
@@ -718,12 +728,12 @@ export function AeroTunnel3D({
           {playing ? (
             <>
               <Pause className="h-3 w-3 text-silver" />
-              <span className="hidden sm:inline">{dict.pause}</span>
+              {!preview && <span className="hidden sm:inline">{dict.pause}</span>}
             </>
           ) : (
             <>
               <Play className="h-3 w-3 fill-current text-racing" />
-              <span className="hidden sm:inline">{dict.play}</span>
+              {!preview && <span className="hidden sm:inline">{dict.play}</span>}
             </>
           )}
         </button>

@@ -14,23 +14,108 @@
     "closeMenu": "Close menu"
   },
   "hero": {
-    "eyebrow": "PERFORMANCE TELEMETRY ARCHIVE",
-    "titleLine1": "Pure Engineering.",
-    "titleLine2": "Cockpit Precision.",
-    "subtitle": "Explore the world's most iconic sports and performance cars with stripped-back telemetry, verified technical specifications, and studio clarity.",
-    "primaryCta": "Explore Catalog",
-    "secondaryCta": "Featured",
+    "eyebrow": "PHYSICS-BASED VEHICLE DYNAMICS PLATFORM",
+    "titleLine1": "Real Physics.",
+    "titleLine2": "Live Telemetry.",
+    "subtitle": "Analyze real vehicle dynamics with time-stepped acceleration, thermal braking, and a 3D wind tunnel — or build and test your own custom car in seconds.",
+    "primaryCta": "Launch Simulator",
+    "secondaryCta": "+ Test Your Custom Car",
     "stats": {
       "vehicles": "Curated Models",
       "brands": "Manufacturers",
       "fastest": "Fastest 0-100"
+    },
+    "showcase": {
+      "liveBadge": "LIVE 3D",
+      "zeroTo100": "0–100 km/h",
+      "hundredToZero": "100–0 m",
+      "trueVmax": "True Vmax",
+      "simulateCta": "Simulate This Car",
+      "loading3d": "Initializing 3D Wind Tunnel..."
+    }
+  },
+  "home": {
+    "simulators": {
+      "eyebrow": "SIMULATION ENGINES",
+      "title": "4 Active Physics Modules",
+      "subtitle": "Zero-scroll cockpit simulators powered by a single unified vehicle dynamics core.",
+      "launchCta": "Open Module",
+      "items": {
+        "acceleration": {
+          "title": "Acceleration & Gearing",
+          "description": "Tune gear ratios, final drive, weight, and shift RPM live while watching telemetry curves respond.",
+          "tags": ["dt = 0.01s", "Wheel Torque", "Sawtooth"]
+        },
+        "drag": {
+          "title": "Drag Strip",
+          "description": "Race two vehicles side-by-side over 400m or 1000m using physics output and export a PNG card.",
+          "tags": ["400m / 1000m", "Live Telemetry", "Custom Build"]
+        },
+        "braking": {
+          "title": "Braking & Thermal Fade",
+          "description": "Measure grip limits, reaction time, and steel vs. carbon-ceramic fade across repeated stops.",
+          "tags": ["Thermal Rotor", "Weight Transfer", "Energy Split"]
+        },
+        "aero": {
+          "title": "Aero & 3D Wind Tunnel",
+          "description": "Inspect wind, altitude, and aero package effects on true top speed with live 3D CFD streamlines.",
+          "tags": ["3D CFD Flow", "ISA Atmosphere", "Downforce"]
+        }
+      }
+    },
+    "scenarios": {
+      "eyebrow": "QUICK LAUNCH",
+      "title": "One-Click Test Scenarios",
+      "subtitle": "Jump straight into pre-configured engineering benchmarks with live URL parameters.",
+      "launchCta": "Run Scenario",
+      "items": {
+        "dragDuel": {
+          "badge": "400M DRAG",
+          "title": "400m Drag Duel",
+          "description": "Line up two flagship supercars on the 400m strip with live speed, gear, and trap speed telemetry."
+        },
+        "thermalBrake": {
+          "badge": "THERMAL STRESS",
+          "title": "300 km/h 5x Thermal Brake Test",
+          "description": "Observe rotor temperature climb and fade distance growth across 5 consecutive steel-disc stops."
+        },
+        "headwindVmax": {
+          "badge": "AERO LIMIT",
+          "title": "Vmax in +40 km/h Headwind",
+          "description": "See how +40 km/h relative air speed increases drag power demand and drops aerodynamic top speed."
+        }
+      }
+    },
+    "engineering": {
+      "eyebrow": "ENGINEERING STACK",
+      "title": "Verified Physics Architecture",
+      "items": [
+        {
+          "title": "Time-Stepped Physics (dt = 0.01s)",
+          "description": "All modules share one core integrating wheel torque, aero drag, and speed-dependent Crr(v)."
+        },
+        {
+          "title": "ISA Atmosphere & Thermal Fade",
+          "description": "Altitude air density, relative wind speed, and rotor specific-heat fade are modeled continuously."
+        },
+        {
+          "title": "Custom Vehicle Sandbox & PNG Card",
+          "description": "Persist custom builds locally, share via URL params, and export 1200×630 PNG telemetry cards."
+        },
+        {
+          "title": "Automated Benchmark Verification",
+          "description": "Every catalog vehicle runs through verify:physics invariants for monotonicity and consistency."
+        }
+      ]
     }
   },
   "featured": {
-    "eyebrow": "SHOWCASE",
+    "eyebrow": "CATALOG PREVIEW",
     "title": "Featured Vehicles",
-    "subtitle": "Handpicked performance machines defined by track pedigree and mechanical focus.",
-    "viewAll": "View Full Catalog"
+    "subtitle": "A quick look at calibrated catalog models ready to simulate or race.",
+    "viewAll": "View Full Catalog",
+    "vmax": "Vmax",
+    "weight": "Weight"
   },
   "catalog": {
     "eyebrow": "VEHICLE CATALOG",

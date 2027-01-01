@@ -14,23 +14,108 @@
     "closeMenu": "Menüyü kapat"
   },
   "hero": {
-    "eyebrow": "PERFORMANS TELEMETRİ ARŞİVİ",
-    "titleLine1": "Saf Mühendislik.",
-    "titleLine2": "Kokpit Hassasiyeti.",
-    "subtitle": "Dünyanın en ikonik spor ve performans otomobillerini sadeleştirilmiş teknik veriler, gerçek performans metrikleri ve stüdyo netliğiyle inceleyin.",
-    "primaryCta": "Kataloğu Keşfet",
-    "secondaryCta": "Öne Çıkanlar",
+    "eyebrow": "FİZİK TABANLI ARAÇ DİNAMİĞİ PLATFORMU",
+    "titleLine1": "Gerçek Fizik.",
+    "titleLine2": "Canlı Telemetri.",
+    "subtitle": "Zaman adımlı hızlanma, termal frenleme ve 3D rüzgar tüneli simülatörleriyle gerçek araç dinamiklerini analiz edin — ya da kendi özel aracınızı kurup saniyeler içinde test edin.",
+    "primaryCta": "Simülatöre Gir",
+    "secondaryCta": "+ Özel Aracını Test Et",
     "stats": {
       "vehicles": "Seçkin Model",
       "brands": "Üretici Marka",
       "fastest": "En Hızlı 0-100"
+    },
+    "showcase": {
+      "liveBadge": "CANLI 3D",
+      "zeroTo100": "0–100 km/h",
+      "hundredToZero": "100–0 m",
+      "trueVmax": "Gerçek Vmax",
+      "simulateCta": "Bu Aracı Simüle Et",
+      "loading3d": "3D Rüzgar Tüneli hazırlanıyor..."
+    }
+  },
+  "home": {
+    "simulators": {
+      "eyebrow": "SİMÜLASYON MOTORLARI",
+      "title": "4 Aktif Fizik Modülü",
+      "subtitle": "Tek bir ortak fizik çekirdeği üzerinde çalışan, sıfır kaydırmalı kokpit deneyimi.",
+      "launchCta": "Modülü Aç",
+      "items": {
+        "acceleration": {
+          "title": "Hızlanma & Vites",
+          "description": "Vites oranları, son dişli, ağırlık ve kesici devrini anlık değiştirerek hızlanma eğrilerini inceleyin.",
+          "tags": ["dt = 0.01s", "Tekerlek Torku", "Testere Dişi"]
+        },
+        "drag": {
+          "title": "Drag Pisti",
+          "description": "İki aracı 400m veya 1000m pistinde gerçek fizik verileriyle canlı yarıştırın, PNG sonuç kartı paylaşın.",
+          "tags": ["400m / 1000m", "Canlı Telemetri", "Özel Araç"]
+        },
+        "braking": {
+          "title": "Frenleme & Termal Fade",
+          "description": "Zemin tutunması, tepki süresi ve ardışık frenlerde çelik vs. karbon-seramik disk ısınmasını ölçün.",
+          "tags": ["Termal Disk", "Ağırlık Transferi", "Enerji Dengesi"]
+        },
+        "aero": {
+          "title": "Aero & 3D Rüzgar Tüneli",
+          "description": "İnteraktif 3D CFD akışında rüzgar, rakım ve aero paketlerinin gerçek son hıza etkisini görün.",
+          "tags": ["3D CFD Akış", "ISA Atmosfer", "Downforce"]
+        }
+      }
+    },
+    "scenarios": {
+      "eyebrow": "HIZLI BAŞLANGIÇ",
+      "title": "Tek Tıkla Test Senaryoları",
+      "subtitle": "Önceden yapılandırılmış mühendislik testleriyle doğrudan simülatörün içine dalın.",
+      "launchCta": "Testi Başlat",
+      "items": {
+        "dragDuel": {
+          "badge": "400M DRAG",
+          "title": "400m Drag Düellosu",
+          "description": "İki amiral gemisi süper otomobili 400m pistinde canlı telemetriyle karşı karşıya getirin."
+        },
+        "thermalBrake": {
+          "badge": "TERMAL STRES",
+          "title": "300 km/h 5x Termal Fren Testi",
+          "description": "Çelik disklerle ardışık 5 sert frenlemede oluşan ısı artışını ve fade mesafe uzamasını görün."
+        },
+        "headwindVmax": {
+          "badge": "AERO LİMİT",
+          "title": "+40 km/h Karşı Rüzgarda Vmax",
+          "description": "Bağıl hava hızındaki +40 km/h artışın sürüklenme gücünü ve gerçek son hızı nasıl düşürdüğünü test edin."
+        }
+      }
+    },
+    "engineering": {
+      "eyebrow": "MÜHENDİSLİK ALTYAPISI",
+      "title": "Doğrulanmış Fizik Mimarisi",
+      "items": [
+        {
+          "title": "Zaman Adımlı Fizik (dt = 0.01s)",
+          "description": "Tüm modüller tek bir çekirdek üzerinden tork, aero sürüklenme ve Crr(v) entegrasyonu çalıştırır."
+        },
+        {
+          "title": "ISA Atmosfer & Termal Fade",
+          "description": "Rakıma bağlı hava yoğunluğu, bağıl rüzgar hızı ve özgül ısı bazlı fren disk sıcaklığı hesaplanır."
+        },
+        {
+          "title": "Özel Araç Sandbox & PNG Kart",
+          "description": "Kendi araç verilerinizi tarayıcıda saklayın, URL ile paylaşın ve 1200×630 PNG telemetri kartı indirin."
+        },
+        {
+          "title": "Otomatik Benchmark Doğrulama",
+          "description": "Tüm katalog araçları her değişiklikte verify:physics hattından geçerek monotonluk ve doğruluk kontrolünden geçer."
+        }
+      ]
     }
   },
   "featured": {
-    "eyebrow": "VİTRİN",
+    "eyebrow": "KATALOG ÖNİZLEME",
     "title": "Öne Çıkan Araçlar",
-    "subtitle": "Pist mirası ve modern mühendislik odağıyla seçilmiş performans modelleri.",
-    "viewAll": "Tüm Kataloğu Gör"
+    "subtitle": "Gerçek teknik verilerle kalibre edilmiş katalog modellerine hızlı göz atın.",
+    "viewAll": "Tüm Kataloğu Gör",
+    "vmax": "Vmax",
+    "weight": "Ağırlık"
   },
   "catalog": {
     "eyebrow": "ARAÇ KATALOĞU",

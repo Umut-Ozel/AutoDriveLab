@@ -68,6 +68,7 @@ export default async function AccelerationSimulatorPage({
     srpm: getQueryParam(resolvedSearchParams.srpm),
     cd: getQueryParam(resolvedSearchParams.cd),
   };
+  const openCustomOnMount = getQueryParam(resolvedSearchParams.custom) === '1';
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:flex lg:h-[calc(100dvh-65px)] lg:flex-col lg:overflow-hidden lg:py-3">
@@ -75,6 +76,7 @@ export default async function AccelerationSimulatorPage({
         vehicles={vehicles}
         initialSlug={initialSlug}
         initialShareParams={initialShareParams}
+        openCustomOnMount={openCustomOnMount}
         locale={lang}
         dict={dict.simulator}
       />
