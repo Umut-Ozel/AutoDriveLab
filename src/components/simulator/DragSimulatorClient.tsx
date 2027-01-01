@@ -17,6 +17,7 @@ import {
   useCustomVehicles,
   type CustomVehicleDraft,
 } from '@/lib/custom-vehicles';
+import { slugifyFilenamePart } from '@/lib/telemetry-card';
 import type { VehicleWithBrand } from '@/types/vehicle';
 import { DragStripModule } from '@/components/compare/simulation-lab/DragStripModule';
 import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
@@ -52,6 +53,7 @@ export function DragSimulatorClient({
   const router = useRouter();
   const pathname = usePathname();
   const numLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
+  const hpUnit = locale === 'tr' ? 'BG' : 'HP';
   const secUnit = simulatorDict.units.sec;
   const kmhUnit = simulatorDict.units.kmh;
 
@@ -232,11 +234,18 @@ export function DragSimulatorClient({
       gapSubtext = `−${formatNum(timeGap, 2)} ${secUnit} · ${formatNum(distGap, 1)} m`;
     }
 
+    const fileSlugA = vehicleA.isCustom
+      ? slugifyFilenamePart(vehicleA.model)
+      : vehicleA.slug;
+    const fileSlugB = vehicleB.isCustom
+      ? slugifyFilenamePart(vehicleB.model)
+      : vehicleB.slug;
+
     return {
-      filename: `autodrivelab-drag-${vehicleA.slug}-vs-${vehicleB.slug}.png`,
+      filename: `autodrivelab-drag-${fileSlugA}-vs-${fileSlugB}.png`,
       moduleTitle: simulatorDict.dragPage.title,
       vehicleTitle: `${titleA}  vs  ${titleB}`,
-      vehicleSubtitle: `${vehicleA.horsepower} HP / ${vehicleA.specs.weight_kg} kg  vs  ${vehicleB.horsepower} HP / ${vehicleB.specs.weight_kg} kg`,
+      vehicleSubtitle: `${vehicleA.horsepower} ${hpUnit} / ${vehicleA.specs.weight_kg} ${simulatorDict.units.kg}  vs  ${vehicleB.horsepower} ${hpUnit} / ${vehicleB.specs.weight_kg} ${simulatorDict.units.kg}`,
       kpis: [
         {
           label: compareDict.simulationLab.drag.winner,
@@ -268,6 +277,7 @@ export function DragSimulatorClient({
         `A: ${vehicleA.specs.drivetrain}`,
         `B: ${vehicleB.specs.drivetrain}`,
       ],
+      footerNote: simulatorDict.share.cardFooter,
     };
   };
 
@@ -315,6 +325,7 @@ export function DragSimulatorClient({
                     catalogGroupLabel={
                       simulatorDict.customVehicle.catalogGroup
                     }
+                    powerUnit={hpUnit}
                   />
                 </select>
                 <ChevronDown
@@ -376,6 +387,7 @@ export function DragSimulatorClient({
                     catalogGroupLabel={
                       simulatorDict.customVehicle.catalogGroup
                     }
+                    powerUnit={hpUnit}
                   />
                 </select>
                 <ChevronDown
@@ -439,6 +451,7 @@ export function DragSimulatorClient({
         savedDrafts={savedDrafts}
         initialEditDraft={editingDraft}
         dict={simulatorDict.customVehicle}
+        powerUnit={hpUnit}
         onSave={handleSaveCustom}
         onDelete={handleDeleteCustom}
       />

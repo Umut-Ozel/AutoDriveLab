@@ -30,11 +30,13 @@ import {
   useCustomVehicles,
   type CustomVehicleDraft,
 } from '@/lib/custom-vehicles';
+import { slugifyFilenamePart } from '@/lib/telemetry-card';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { SimulatorCharts } from './SimulatorCharts';
 import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
 import { ShareTelemetryMenu } from './ShareTelemetryMenu';
 import { CustomVehicleModal } from './CustomVehicleModal';
+import { CustomVehicleThumbnail } from './CustomVehicleThumbnail';
 import { VehicleSelectOptions } from './VehicleSelectOptions';
 
 interface AccelShareParams {
@@ -372,8 +374,12 @@ export function SimulatorClient({
     return `${origin}${pathname}?${params.toString()}`;
   };
 
-  const buildCardPayload = () => ({
-    filename: `autodrivelab-accel-${vehicle.slug}.png`,
+  const buildCardPayload = () => {
+    const fileSlug = vehicle.isCustom
+      ? slugifyFilenamePart(vehicle.model)
+      : vehicle.slug;
+    return {
+    filename: `autodrivelab-accel-${fileSlug}.png`,
     moduleTitle: dict.title,
     vehicleTitle: displayTitle,
     vehicleSubtitle: `${vehicle.horsepower} ${hpUnit} · ${vehicle.torque_nm} Nm · ${effectiveWeight} ${dict.units.kg} · ${vehicle.specs.drivetrain}`,
@@ -417,7 +423,9 @@ export function SimulatorClient({
       `Cd ${cd.toFixed(2)}`,
       `${effectiveWeight} ${dict.units.kg}`,
     ],
-  });
+    footerNote: dict.share.cardFooter,
+  };
+  };
 
   const gearTableSection = (
     <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-silver/15 bg-anthracite">
@@ -554,6 +562,7 @@ export function SimulatorClient({
                     catalogVehicles={catalogVehicles}
                     customGroupLabel={dict.customVehicle.savedGroup}
                     catalogGroupLabel={dict.customVehicle.catalogGroup}
+                    powerUnit={hpUnit}
                   />
                 </select>
                 <ChevronDown
@@ -573,6 +582,8 @@ export function SimulatorClient({
                       sizes="64px"
                       className="object-cover"
                     />
+                  ) : vehicle.isCustom ? (
+                    <CustomVehicleThumbnail vehicle={vehicle} />
                   ) : (
                     <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
                   )}
@@ -876,6 +887,7 @@ export function SimulatorClient({
         savedDrafts={savedDrafts}
         initialEditDraft={editingDraft}
         dict={dict.customVehicle}
+        powerUnit={hpUnit}
         onSave={handleSaveCustom}
         onDelete={handleDeleteCustom}
       />

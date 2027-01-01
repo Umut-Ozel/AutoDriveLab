@@ -15,6 +15,36 @@ export interface TelemetryCardPayload {
   footerNote?: string;
 }
 
+const TURKISH_CHAR_MAP: Record<string, string> = {
+  ç: 'c',
+  Ç: 'c',
+  ğ: 'g',
+  Ğ: 'g',
+  ı: 'i',
+  İ: 'i',
+  ö: 'o',
+  Ö: 'o',
+  ş: 's',
+  Ş: 's',
+  ü: 'u',
+  Ü: 'u',
+};
+
+/**
+ * Converts a vehicle name into a clean, ASCII-safe filename slug
+ * (e.g., "Golf 1.5 eTSI" -> "golf-1-5-etsi").
+ */
+export function slugifyFilenamePart(input: string): string {
+  const normalized = input
+    .replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => TURKISH_CHAR_MAP[ch] ?? ch)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+    .replace(/-+$/g, '');
+  return normalized || 'vehicle';
+}
+
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,

@@ -330,6 +330,7 @@
       "kpi": {
         "topSpeed": "Gerçek Son Hız",
         "specLabel": "Fabrika",
+        "stockSimLabel": "Stok Sim",
         "drag": "Aero Direnç (Drag)",
         "downforce": "Downforce",
         "powerUsage": "Güç Kullanımı",
@@ -502,7 +503,8 @@
       "button": "Paylaş",
       "copyLink": "Bağlantıyı Kopyala",
       "copied": "Bağlantı Kopyalandı!",
-      "downloadPng": "Telemetri Kartı İndir (PNG)"
+      "downloadPng": "Telemetri Kartı İndir (PNG)",
+      "cardFooter": "FİZİK TABANLI TELEMETRİ SİMÜLASYONU"
     }
   },
   "brands": {

@@ -36,12 +36,14 @@ import {
   useCustomVehicles,
   type CustomVehicleDraft,
 } from '@/lib/custom-vehicles';
+import { slugifyFilenamePart } from '@/lib/telemetry-card';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { BrakingCharts } from './BrakingCharts';
 import { BrakingAssumptionsButton } from './BrakingAssumptionsButton';
 import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
 import { ShareTelemetryMenu } from './ShareTelemetryMenu';
 import { CustomVehicleModal } from './CustomVehicleModal';
+import { CustomVehicleThumbnail } from './CustomVehicleThumbnail';
 import { VehicleSelectOptions } from './VehicleSelectOptions';
 
 interface BrakingShareParams {
@@ -82,6 +84,7 @@ export function BrakingClient({
   const router = useRouter();
   const pathname = usePathname();
   const numLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
+  const hpUnit = locale === 'tr' ? 'BG' : 'HP';
 
   const urlSharedDraft = useMemo(
     () => decodeCustomDraft(initialShareParams?.cv),
@@ -287,8 +290,12 @@ export function BrakingClient({
     return `${origin}${pathname}?${params.toString()}`;
   };
 
-  const buildCardPayload = () => ({
-    filename: `autodrivelab-braking-${vehicle.slug}.png`,
+  const buildCardPayload = () => {
+    const fileSlug = vehicle.isCustom
+      ? slugifyFilenamePart(vehicle.model)
+      : vehicle.slug;
+    return {
+    filename: `autodrivelab-braking-${fileSlug}.png`,
     moduleTitle: bDict.title,
     vehicleTitle: displayTitle,
     vehicleSubtitle: `${liveResult.massKg} ${dict.units.kg} · ${brakeTypeLabel(activeInputs.brakeType)} · μ ${activeInputs.surfaceMu.toFixed(2)} · ${vehicle.specs.drivetrain}`,
@@ -327,7 +334,9 @@ export function BrakingClient({
       `${brakeTypeLabel(activeInputs.brakeType)} (${activeInputs.consecutiveStops}x)`,
       `${bDict.controls.reactionTime}: ${formatNum(activeInputs.reactionTimeSec, 2)} ${dict.units.sec}`,
     ],
-  });
+    footerNote: dict.share.cardFooter,
+  };
+  };
 
   const dynamicsPanel = (
     <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-silver/15 bg-anthracite">
@@ -580,6 +589,7 @@ export function BrakingClient({
                     catalogVehicles={catalogVehicles}
                     customGroupLabel={dict.customVehicle.savedGroup}
                     catalogGroupLabel={dict.customVehicle.catalogGroup}
+                    powerUnit={hpUnit}
                   />
                 </select>
                 <ChevronDown
@@ -598,6 +608,8 @@ export function BrakingClient({
                       sizes="64px"
                       className="object-cover"
                     />
+                  ) : vehicle.isCustom ? (
+                    <CustomVehicleThumbnail vehicle={vehicle} />
                   ) : (
                     <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
                   )}
@@ -987,6 +999,7 @@ export function BrakingClient({
         savedDrafts={savedDrafts}
         initialEditDraft={editingDraft}
         dict={dict.customVehicle}
+        powerUnit={hpUnit}
         onSave={handleSaveCustom}
         onDelete={handleDeleteCustom}
       />

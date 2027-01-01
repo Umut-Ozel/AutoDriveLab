@@ -5,6 +5,7 @@ interface VehicleSelectOptionsProps {
   catalogVehicles: VehicleWithBrand[];
   customGroupLabel: string;
   catalogGroupLabel: string;
+  powerUnit?: string;
 }
 
 export function VehicleSelectOptions({
@@ -12,6 +13,7 @@ export function VehicleSelectOptions({
   catalogVehicles,
   customGroupLabel,
   catalogGroupLabel,
+  powerUnit = 'HP',
 }: VehicleSelectOptionsProps) {
   if (customVehicles.length === 0) {
     return (
@@ -38,7 +40,7 @@ export function VehicleSelectOptions({
             value={item.slug}
             className="bg-carbon text-white"
           >
-            ★ {item.model} ({item.horsepower} HP)
+            ★ {item.model} ({item.horsepower} {powerUnit})
           </option>
         ))}
       </optgroup>

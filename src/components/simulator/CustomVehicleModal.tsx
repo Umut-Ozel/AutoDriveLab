@@ -23,6 +23,7 @@ interface CustomVehicleModalProps {
   savedDrafts: CustomVehicleDraft[];
   initialEditDraft?: CustomVehicleDraft | null;
   dict: Dictionary['simulator']['customVehicle'];
+  powerUnit?: string;
   onSave: (draft: CustomVehicleDraft) => void;
   onDelete: (id: string) => void;
 }
@@ -48,6 +49,7 @@ export function CustomVehicleModal({
   savedDrafts,
   initialEditDraft,
   dict,
+  powerUnit = 'HP',
   onSave,
   onDelete,
 }: CustomVehicleModalProps) {
@@ -178,7 +180,7 @@ export function CustomVehicleModal({
                 </option>
                 {catalogVehicles.map((v) => (
                   <option key={v.id} value={v.slug} className="bg-carbon">
-                    {v.brand.name} {v.model} {v.trim} ({v.horsepower} HP)
+                    {v.brand.name} {v.model} {v.trim} ({v.horsepower} {powerUnit})
                   </option>
                 ))}
               </select>

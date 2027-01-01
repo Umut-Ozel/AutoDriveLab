@@ -330,6 +330,7 @@
       "kpi": {
         "topSpeed": "True Top Speed",
         "specLabel": "Factory",
+        "stockSimLabel": "Stock Sim",
         "drag": "Aero Drag",
         "downforce": "Downforce",
         "powerUsage": "Power Demand",
@@ -502,7 +503,8 @@
       "button": "Share",
       "copyLink": "Copy Link",
       "copied": "Link Copied!",
-      "downloadPng": "Download Telemetry Card (PNG)"
+      "downloadPng": "Download Telemetry Card (PNG)",
+      "cardFooter": "PHYSICS-BASED TELEMETRY SIMULATION"
     }
   },
   "brands": {

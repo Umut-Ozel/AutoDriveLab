@@ -34,12 +34,14 @@ import {
   useCustomVehicles,
   type CustomVehicleDraft,
 } from '@/lib/custom-vehicles';
+import { slugifyFilenamePart } from '@/lib/telemetry-card';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { AeroCharts } from './AeroCharts';
 import { AeroAssumptionsButton } from './AeroAssumptionsButton';
 import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
 import { ShareTelemetryMenu } from './ShareTelemetryMenu';
 import { CustomVehicleModal } from './CustomVehicleModal';
+import { CustomVehicleThumbnail } from './CustomVehicleThumbnail';
 import { VehicleSelectOptions } from './VehicleSelectOptions';
 
 const AeroTunnel3D = dynamic(
@@ -282,7 +284,17 @@ export function AeroClient({
       maximumFractionDigits: decimals,
     });
 
-  const baselineVmax = liveResult.specTopSpeedKmh ?? liveResult.factoryVmaxKmh;
+  const hasSpecTopSpeed = liveResult.specTopSpeedKmh !== null;
+  const baselineVmax = hasSpecTopSpeed
+    ? liveResult.specTopSpeedKmh!
+    : liveResult.factoryVmaxKmh;
+  const baselineLabel = hasSpecTopSpeed
+    ? aDict.kpi.specLabel
+    : aDict.kpi.stockSimLabel;
+  const baselineFormatted = formatNum(
+    baselineVmax,
+    hasSpecTopSpeed && Number.isInteger(baselineVmax) ? 0 : 1
+  );
   const vmaxDiff = Math.round((liveResult.vmaxKmh - baselineVmax) * 10) / 10;
   const showVmaxDelta = Math.abs(vmaxDiff) >= 0.5;
 
@@ -330,8 +342,12 @@ export function AeroClient({
     return `${origin}${pathname}?${params.toString()}`;
   };
 
-  const buildCardPayload = () => ({
-    filename: `autodrivelab-aero-${vehicle.slug}.png`,
+  const buildCardPayload = () => {
+    const fileSlug = vehicle.isCustom
+      ? slugifyFilenamePart(vehicle.model)
+      : vehicle.slug;
+    return {
+    filename: `autodrivelab-aero-${fileSlug}.png`,
     moduleTitle: aDict.title,
     vehicleTitle: displayTitle,
     vehicleSubtitle: `Cd ${liveResult.effectiveCd.toFixed(2)} · A ${liveResult.frontalAreaM2.toFixed(2)} m² · Cd·A ${liveResult.cdAreaM2.toFixed(2)} m² · ${vehicle.horsepower} ${hpUnit}`,
@@ -339,7 +355,7 @@ export function AeroClient({
       {
         label: aDict.kpi.topSpeed,
         value: `${formatNum(liveResult.vmaxKmh, 1)} ${dict.units.kmh}`,
-        subtext: `${aDict.kpi.specLabel}: ${Math.round(baselineVmax)} ${dict.units.kmh}`,
+        subtext: `${baselineLabel}: ${baselineFormatted} ${dict.units.kmh}`,
         accent: 'red' as const,
       },
       {
@@ -370,7 +386,9 @@ export function AeroClient({
       `${aDict.controls.wind}: ${activeInputs.windSpeedKmh > 0 ? `+${activeInputs.windSpeedKmh}` : activeInputs.windSpeedKmh} ${dict.units.kmh}`,
       `${aDict.controls.altitude}: ${activeInputs.altitudeM} m (ρ ${liveResult.airDensityKgM3.toFixed(3)})`,
     ],
-  });
+    footerNote: dict.share.cardFooter,
+  };
+  };
 
   const coverImage = getPrimaryVehicleImage(vehicle);
   const clampedUsageBarPct = Math.min(100, Math.max(0, liveResult.powerUsagePct));
@@ -612,6 +630,7 @@ export function AeroClient({
                     catalogVehicles={catalogVehicles}
                     customGroupLabel={dict.customVehicle.savedGroup}
                     catalogGroupLabel={dict.customVehicle.catalogGroup}
+                    powerUnit={hpUnit}
                   />
                 </select>
                 <ChevronDown
@@ -630,6 +649,8 @@ export function AeroClient({
                       sizes="64px"
                       className="object-cover"
                     />
+                  ) : vehicle.isCustom ? (
+                    <CustomVehicleThumbnail vehicle={vehicle} />
                   ) : (
                     <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
                   )}
@@ -892,7 +913,7 @@ export function AeroClient({
               </span>
             </div>
             <p className="telemetry-num mt-1 truncate font-mono text-[10px] text-silver/80">
-              {aDict.kpi.specLabel}: {Math.round(baselineVmax)} {dict.units.kmh}
+              {baselineLabel}: {baselineFormatted} {dict.units.kmh}
             </p>
           </div>
 
@@ -1073,6 +1094,7 @@ export function AeroClient({
         savedDrafts={savedDrafts}
         initialEditDraft={editingDraft}
         dict={dict.customVehicle}
+        powerUnit={hpUnit}
         onSave={handleSaveCustom}
         onDelete={handleDeleteCustom}
       />
