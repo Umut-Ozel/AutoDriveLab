@@ -347,6 +347,7 @@ export function AeroClient({
       ? slugifyFilenamePart(vehicle.model)
       : vehicle.slug;
     return {
+    locale,
     filename: `autodrivelab-aero-${fileSlug}.png`,
     moduleTitle: aDict.title,
     vehicleTitle: displayTitle,

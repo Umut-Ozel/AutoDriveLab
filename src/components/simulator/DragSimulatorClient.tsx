@@ -218,21 +218,47 @@ export function DragSimulatorClient({
     const mB = getDistanceMilestone(simB, distance);
     const tA = mA?.timeSec ?? null;
     const tB = mB?.timeSec ?? null;
+    const trapA = mA?.trapSpeedKmh ?? null;
+    const trapB = mB?.trapSpeedKmh ?? null;
+    const gapWord = locale === 'tr' ? 'fark' : 'gap';
+
+    let outcomeWinner: 'a' | 'b' | 'tie' = 'tie';
     let winnerLabel = compareDict.simulationLab.drag.tieResult;
     let gapSubtext = `${distance}m`;
     if (tA !== null && (tB === null || tA < tB - 0.005)) {
+      outcomeWinner = 'a';
       winnerLabel = titleA;
       const bPos = sampleSimulationAtTime(simB.timeSeries, tA);
       const timeGap = tB !== null ? tB - tA : 0;
       const distGap = Math.max(0, distance - bPos.distanceM);
-      gapSubtext = `−${formatNum(timeGap, 2)} ${secUnit} · ${formatNum(distGap, 1)} m`;
+      gapSubtext = `${formatNum(timeGap, 2)} ${secUnit} ${gapWord} · ${formatNum(distGap, 1)} m`;
     } else if (tB !== null && (tA === null || tB < tA - 0.005)) {
+      outcomeWinner = 'b';
       winnerLabel = titleB;
       const aPos = sampleSimulationAtTime(simA.timeSeries, tB);
       const timeGap = tA !== null ? tA - tB : 0;
       const distGap = Math.max(0, distance - aPos.distanceM);
-      gapSubtext = `−${formatNum(timeGap, 2)} ${secUnit} · ${formatNum(distGap, 1)} m`;
+      gapSubtext = `${formatNum(timeGap, 2)} ${secUnit} ${gapWord} · ${formatNum(distGap, 1)} m`;
     }
+
+    const aFaster100 =
+      simA.zeroTo100Sec !== null &&
+      simB.zeroTo100Sec !== null &&
+      simA.zeroTo100Sec < simB.zeroTo100Sec - 0.005;
+    const bFaster100 =
+      simA.zeroTo100Sec !== null &&
+      simB.zeroTo100Sec !== null &&
+      simB.zeroTo100Sec < simA.zeroTo100Sec - 0.005;
+
+    const aFasterDist =
+      tA !== null && tB !== null && tA < tB - 0.005;
+    const bFasterDist =
+      tA !== null && tB !== null && tB < tA - 0.005;
+
+    const aHigherTrap =
+      trapA !== null && trapB !== null && trapA > trapB + 0.05;
+    const bHigherTrap =
+      trapA !== null && trapB !== null && trapB > trapA + 0.05;
 
     const fileSlugA = vehicleA.isCustom
       ? slugifyFilenamePart(vehicleA.model)
@@ -242,34 +268,90 @@ export function DragSimulatorClient({
       : vehicleB.slug;
 
     return {
+      locale,
       filename: `autodrivelab-drag-${fileSlugA}-vs-${fileSlugB}.png`,
       moduleTitle: simulatorDict.dragPage.title,
       vehicleTitle: `${titleA}  vs  ${titleB}`,
+      versusHeader: {
+        leftTitle: titleA,
+        rightTitle: titleB,
+      },
       vehicleSubtitle: `${vehicleA.horsepower} ${hpUnit} / ${vehicleA.specs.weight_kg} ${simulatorDict.units.kg}  vs  ${vehicleB.horsepower} ${hpUnit} / ${vehicleB.specs.weight_kg} ${simulatorDict.units.kg}`,
       kpis: [
         {
           label: compareDict.simulationLab.drag.winner,
-          value: winnerLabel.length > 22 ? `${winnerLabel.slice(0, 20)}…` : winnerLabel,
+          value: winnerLabel,
           subtext: gapSubtext,
-          accent: 'emerald' as const,
+          accent:
+            outcomeWinner === 'a'
+              ? ('red' as const)
+              : outcomeWinner === 'b'
+                ? ('blue' as const)
+                : ('emerald' as const),
+          wrapValue: true,
         },
         {
           label: `0–100 ${kmhUnit}`,
-          value: `${formatNum(simA.zeroTo100Sec, 2)} / ${formatNum(simB.zeroTo100Sec, 2)} ${secUnit}`,
-          subtext: `A: ${formatNum(simA.zeroTo100Sec, 2)} ${secUnit} · B: ${formatNum(simB.zeroTo100Sec, 2)} ${secUnit}`,
+          value: '',
           accent: 'red' as const,
+          rows: [
+            {
+              label: 'A',
+              value:
+                simA.zeroTo100Sec !== null
+                  ? `${formatNum(simA.zeroTo100Sec, 2)} ${secUnit}`
+                  : '—',
+              color: 'red' as const,
+              highlight: aFaster100,
+            },
+            {
+              label: 'B',
+              value:
+                simB.zeroTo100Sec !== null
+                  ? `${formatNum(simB.zeroTo100Sec, 2)} ${secUnit}`
+                  : '—',
+              color: 'blue' as const,
+              highlight: bFaster100,
+            },
+          ],
         },
         {
           label: `${distance}m`,
-          value: `${formatNum(tA, 2)} / ${formatNum(tB, 2)} ${secUnit}`,
-          subtext: `A: ${formatNum(tA, 2)} ${secUnit} · B: ${formatNum(tB, 2)} ${secUnit}`,
+          value: '',
           accent: 'blue' as const,
+          rows: [
+            {
+              label: 'A',
+              value: tA !== null ? `${formatNum(tA, 2)} ${secUnit}` : '—',
+              color: 'red' as const,
+              highlight: aFasterDist,
+            },
+            {
+              label: 'B',
+              value: tB !== null ? `${formatNum(tB, 2)} ${secUnit}` : '—',
+              color: 'blue' as const,
+              highlight: bFasterDist,
+            },
+          ],
         },
         {
           label: compareDict.simulationLab.drag.trapSpeed,
-          value: `${formatNum(mA?.trapSpeedKmh ?? null, 1)} / ${formatNum(mB?.trapSpeedKmh ?? null, 1)}`,
-          subtext: `${kmhUnit} (A / B)`,
+          value: '',
           accent: 'amber' as const,
+          rows: [
+            {
+              label: 'A',
+              value: trapA !== null ? `${formatNum(trapA, 1)} ${kmhUnit}` : '—',
+              color: 'red' as const,
+              highlight: aHigherTrap,
+            },
+            {
+              label: 'B',
+              value: trapB !== null ? `${formatNum(trapB, 1)} ${kmhUnit}` : '—',
+              color: 'blue' as const,
+              highlight: bHigherTrap,
+            },
+          ],
         },
       ],
       conditions: [

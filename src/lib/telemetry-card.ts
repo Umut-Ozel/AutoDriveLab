@@ -1,8 +1,17 @@
+export interface TelemetryCardRow {
+  label: string;
+  value: string;
+  color: 'red' | 'blue';
+  highlight?: boolean;
+}
+
 export interface TelemetryCardKpi {
   label: string;
   value: string;
   subtext?: string;
   accent?: 'red' | 'blue' | 'emerald' | 'amber' | 'neutral';
+  rows?: TelemetryCardRow[];
+  wrapValue?: boolean;
 }
 
 export interface TelemetryCardPayload {
@@ -13,6 +22,45 @@ export interface TelemetryCardPayload {
   kpis: TelemetryCardKpi[];
   conditions: string[];
   footerNote?: string;
+  locale?: 'tr' | 'en';
+  versusHeader?: {
+    leftTitle: string;
+    rightTitle: string;
+  };
+}
+
+function toUpper(text: string, locale?: 'tr' | 'en'): string {
+  return text.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-US');
+}
+
+function wrapTextLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines = 2
+): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+
+  const lines: string[] = [];
+  let current = words[0];
+
+  for (let i = 1; i < words.length; i++) {
+    const candidate = `${current} ${words[i]}`;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = words[i];
+      if (lines.length === maxLines - 1) {
+        const rest = words.slice(i).join(' ');
+        lines.push(truncateText(ctx, rest, maxWidth));
+        return lines;
+      }
+    }
+  }
+  lines.push(truncateText(ctx, current, maxWidth));
+  return lines;
 }
 
 const TURKISH_CHAR_MAP: Record<string, string> = {
@@ -155,7 +203,7 @@ export function downloadTelemetryCardPng(payload: TelemetryCardPayload): void {
 
   // Module Badge (top-right)
   ctx.font = '600 13px "JetBrains Mono", ui-monospace, monospace';
-  const modText = payload.moduleTitle.toUpperCase();
+  const modText = toUpper(payload.moduleTitle, payload.locale);
   const modW = ctx.measureText(modText).width + 32;
   drawRoundedRect(ctx, W - padX - modW, 50, modW, 30, 6);
   ctx.fillStyle = '#18181B';
@@ -174,14 +222,79 @@ export function downloadTelemetryCardPng(payload: TelemetryCardPayload): void {
   ctx.stroke();
 
   // 4. Vehicle Title & Specs Subtitle
-  ctx.fillStyle = '#FAFAFA';
-  ctx.font = '700 40px Inter, system-ui, -apple-system, sans-serif';
-  ctx.fillText(truncateText(ctx, payload.vehicleTitle, W - padX * 2), padX, 162);
+  const maxHeaderW = W - padX * 2;
+  if (payload.versusHeader) {
+    const { leftTitle, rightTitle } = payload.versusHeader;
+    const dotR = 7;
+    const dotGap = 12;
+    const vsGap = 20;
+
+    let titleFontSize = 36;
+    let leftTextW = 0;
+    let vsTextW = 0;
+    let rightTextW = 0;
+    let totalHeaderW = 0;
+
+    for (let sz = 36; sz >= 20; sz -= 2) {
+      titleFontSize = sz;
+      ctx.font = `700 ${sz}px Inter, system-ui, -apple-system, sans-serif`;
+      leftTextW = ctx.measureText(leftTitle).width;
+      rightTextW = ctx.measureText(rightTitle).width;
+      ctx.font = `600 ${Math.round(sz * 0.62)}px "JetBrains Mono", ui-monospace, monospace`;
+      vsTextW = ctx.measureText('VS').width;
+      totalHeaderW =
+        dotR * 2 + dotGap + leftTextW + vsGap + vsTextW + vsGap + dotR * 2 + dotGap + rightTextW;
+      if (totalHeaderW <= maxHeaderW) break;
+    }
+
+    const baseLineY = 160;
+    const dotCenterY = baseLineY - Math.round(titleFontSize * 0.34);
+    let cursorX = padX;
+
+    // Red dot + Vehicle A
+    ctx.fillStyle = '#DC2626';
+    ctx.beginPath();
+    ctx.arc(cursorX + dotR, dotCenterY, dotR, 0, Math.PI * 2);
+    ctx.fill();
+    cursorX += dotR * 2 + dotGap;
+
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = `700 ${titleFontSize}px Inter, system-ui, -apple-system, sans-serif`;
+    const leftDraw =
+      totalHeaderW > maxHeaderW
+        ? truncateText(ctx, leftTitle, Math.max(120, (maxHeaderW - vsTextW - vsGap * 2 - 4 * dotR - 2 * dotGap) / 2))
+        : leftTitle;
+    ctx.fillText(leftDraw, cursorX, baseLineY);
+    cursorX += ctx.measureText(leftDraw).width + vsGap;
+
+    // Muted VS
+    ctx.fillStyle = '#71717A';
+    ctx.font = `600 ${Math.round(titleFontSize * 0.62)}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.fillText('VS', cursorX, baseLineY - Math.round(titleFontSize * 0.06));
+    cursorX += vsTextW + vsGap;
+
+    // Blue dot + Vehicle B
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.arc(cursorX + dotR, dotCenterY, dotR, 0, Math.PI * 2);
+    ctx.fill();
+    cursorX += dotR * 2 + dotGap;
+
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = `700 ${titleFontSize}px Inter, system-ui, -apple-system, sans-serif`;
+    const rightMax = Math.max(120, padX + maxHeaderW - cursorX);
+    const rightDraw = totalHeaderW > maxHeaderW ? truncateText(ctx, rightTitle, rightMax) : rightTitle;
+    ctx.fillText(rightDraw, cursorX, baseLineY);
+  } else {
+    ctx.fillStyle = '#FAFAFA';
+    ctx.font = '700 40px Inter, system-ui, -apple-system, sans-serif';
+    ctx.fillText(truncateText(ctx, payload.vehicleTitle, maxHeaderW), padX, 162);
+  }
 
   ctx.fillStyle = '#A1A1AA';
   ctx.font = '500 18px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText(
-    truncateText(ctx, payload.vehicleSubtitle, W - padX * 2),
+    truncateText(ctx, payload.vehicleSubtitle, maxHeaderW),
     padX,
     198
   );
@@ -209,23 +322,114 @@ export function downloadTelemetryCardPng(payload: TelemetryCardPayload): void {
     drawRoundedRect(ctx, cx + 18, gridY + 18, 34, 4, 2);
     ctx.fill();
 
-    // Label
+    // Label (locale-aware uppercase so Turkish İ, Ç, Ş, Ö, Ü, Ğ render accurately)
     ctx.fillStyle = '#A1A1AA';
     ctx.font = '600 13px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillText(
-      truncateText(ctx, kpi.label.toUpperCase(), cardW - 36),
+      truncateText(ctx, toUpper(kpi.label, payload.locale), cardW - 36),
       cx + 18,
       gridY + 52
     );
 
-    // Primary Value
-    ctx.fillStyle = '#FAFAFA';
-    ctx.font = '700 36px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText(
-      truncateText(ctx, kpi.value, cardW - 36),
-      cx + 18,
-      gridY + 122
-    );
+    if (kpi.rows && kpi.rows.length > 0) {
+      // Two-row comparison layout (Vehicle A vs Vehicle B)
+      const rowH = 50;
+      const rowGap = 12;
+      const innerX = cx + 14;
+      const innerW = cardW - 28;
+      const startY = gridY + 76;
+
+      kpi.rows.slice(0, 2).forEach((row, rIdx) => {
+        const ry = startY + rIdx * (rowH + rowGap);
+        const isRed = row.color === 'red';
+        const dotHex = isRed ? '#DC2626' : '#38BDF8';
+
+        drawRoundedRect(ctx, innerX, ry, innerW, rowH, 8);
+        if (row.highlight) {
+          ctx.fillStyle = isRed
+            ? 'rgba(220, 38, 38, 0.14)'
+            : 'rgba(56, 189, 248, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = isRed
+            ? 'rgba(220, 38, 38, 0.45)'
+            : 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(11, 11, 13, 0.55)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(161, 161, 170, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Colored dot + label (A / B)
+        ctx.fillStyle = dotHex;
+        ctx.beginPath();
+        ctx.arc(innerX + 14, ry + rowH / 2, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = row.highlight ? dotHex : '#A1A1AA';
+        ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillText(row.label, innerX + 26, ry + rowH / 2 + 5);
+
+        // Right-aligned auto-fitted value with full unit
+        const valueMaxW = innerW - 58;
+        let vFont = 22;
+        for (let sz = 22; sz >= 15; sz -= 1) {
+          vFont = sz;
+          ctx.font = `700 ${sz}px "JetBrains Mono", ui-monospace, monospace`;
+          if (ctx.measureText(row.value).width <= valueMaxW) break;
+        }
+        const valueDraw = truncateText(ctx, row.value, valueMaxW);
+        const valueW = ctx.measureText(valueDraw).width;
+        ctx.fillStyle = row.highlight ? '#FAFAFA' : '#D4D4D8';
+        ctx.fillText(valueDraw, innerX + innerW - 12 - valueW, ry + rowH / 2 + Math.round(vFont * 0.34));
+      });
+    } else if (kpi.wrapValue) {
+      // Dynamic auto-fit + 2-line word wrap (for long titles like Winner car names)
+      const valMaxW = cardW - 36;
+      let fitsSingleLine = false;
+      let singleSize = 30;
+      for (let sz = 30; sz >= 22; sz -= 2) {
+        singleSize = sz;
+        ctx.font = `700 ${sz}px Inter, system-ui, -apple-system, sans-serif`;
+        if (ctx.measureText(kpi.value).width <= valMaxW) {
+          fitsSingleLine = true;
+          break;
+        }
+      }
+
+      ctx.fillStyle = '#FAFAFA';
+      if (fitsSingleLine) {
+        ctx.font = `700 ${singleSize}px Inter, system-ui, -apple-system, sans-serif`;
+        ctx.fillText(kpi.value, cx + 18, gridY + 120);
+      } else {
+        ctx.font = '700 22px Inter, system-ui, -apple-system, sans-serif';
+        let lines = wrapTextLines(ctx, kpi.value, valMaxW, 2);
+        if (lines.length === 2 && lines[1].endsWith('…')) {
+          ctx.font = '700 20px Inter, system-ui, -apple-system, sans-serif';
+          lines = wrapTextLines(ctx, kpi.value, valMaxW, 2);
+        }
+        const lineHeight = 28;
+        const firstLineY = gridY + 98;
+        lines.forEach((line, lIdx) => {
+          ctx.fillText(line, cx + 18, firstLineY + lIdx * lineHeight);
+        });
+      }
+    } else {
+      // Primary Value (auto-fit down from 36px to 22px before truncating)
+      const valMaxW = cardW - 36;
+      let vFont = 36;
+      for (let sz = 36; sz >= 22; sz -= 2) {
+        vFont = sz;
+        ctx.font = `700 ${sz}px "JetBrains Mono", ui-monospace, monospace`;
+        if (ctx.measureText(kpi.value).width <= valMaxW) break;
+      }
+      ctx.fillStyle = '#FAFAFA';
+      ctx.font = `700 ${vFont}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.fillText(truncateText(ctx, kpi.value, valMaxW), cx + 18, gridY + 122);
+    }
 
     // Optional Subtext
     if (kpi.subtext) {

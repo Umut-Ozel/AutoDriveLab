@@ -379,6 +379,7 @@ export function SimulatorClient({
       ? slugifyFilenamePart(vehicle.model)
       : vehicle.slug;
     return {
+    locale,
     filename: `autodrivelab-accel-${fileSlug}.png`,
     moduleTitle: dict.title,
     vehicleTitle: displayTitle,

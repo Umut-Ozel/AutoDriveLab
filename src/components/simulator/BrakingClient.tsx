@@ -295,6 +295,7 @@ export function BrakingClient({
       ? slugifyFilenamePart(vehicle.model)
       : vehicle.slug;
     return {
+    locale,
     filename: `autodrivelab-braking-${fileSlug}.png`,
     moduleTitle: bDict.title,
     vehicleTitle: displayTitle,
