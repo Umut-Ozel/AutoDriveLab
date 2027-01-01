@@ -74,8 +74,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to launch th
 - [x] 4 simulation modules (Acceleration, Drag, Thermal Braking, 3D Wind Tunnel)
 - [x] Custom Vehicle Sandbox & PNG telemetry export
 - [x] Bilingual support (TR / EN) & SEO schema architecture
-- [ ] Expanded vehicle database & additional real-world test vehicles
-- [ ] Telemetry CSV export & lap-sector modeling
+
 
 ---
 
