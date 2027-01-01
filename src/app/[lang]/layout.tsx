@@ -120,7 +120,7 @@ export default async function LocaleLayout({
         },
         sameAs: [
           'https://www.youtube.com/@AutoDriveLab',
-          'https://github.com/remeny67',
+          'https://www.linkedin.com/in/umut-ozel',
         ],
       },
     ],
