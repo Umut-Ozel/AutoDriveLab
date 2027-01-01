@@ -298,6 +298,7 @@ export function useCustomVehicles(
   urlSharedDrafts: CustomVehicleDraft[] = []
 ) {
   const [savedDrafts, setSavedDrafts] = useState<CustomVehicleDraft[]>([]);
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
   const reload = useCallback(() => {
     setSavedDrafts(loadCustomDrafts());
@@ -316,14 +317,16 @@ export function useCustomVehicles(
 
   const mergedDrafts = useMemo(() => {
     const byId = new Map<string, CustomVehicleDraft>();
-    for (const d of savedDrafts) byId.set(d.id, d);
+    for (const d of savedDrafts) {
+      if (!deletedIds.has(d.id)) byId.set(d.id, d);
+    }
     for (const shared of urlSharedDrafts) {
-      if (!byId.has(shared.id)) {
+      if (!deletedIds.has(shared.id) && !byId.has(shared.id)) {
         byId.set(shared.id, shared);
       }
     }
     return Array.from(byId.values());
-  }, [savedDrafts, urlSharedDrafts]);
+  }, [savedDrafts, urlSharedDrafts, deletedIds]);
 
   const customVehicles = useMemo(
     () => mergedDrafts.map(draftToVehicleWithBrand),
@@ -336,6 +339,12 @@ export function useCustomVehicles(
   );
 
   const upsertDraft = useCallback((draft: CustomVehicleDraft) => {
+    setDeletedIds((prev) => {
+      if (!prev.has(draft.id)) return prev;
+      const nextSet = new Set(prev);
+      nextSet.delete(draft.id);
+      return nextSet;
+    });
     const current = loadCustomDrafts();
     const idx = current.findIndex((d) => d.id === draft.id);
     const next =
@@ -348,6 +357,11 @@ export function useCustomVehicles(
   }, []);
 
   const deleteDraft = useCallback((id: string) => {
+    setDeletedIds((prev) => {
+      const nextSet = new Set(prev);
+      nextSet.add(id);
+      return nextSet;
+    });
     const next = loadCustomDrafts().filter((d) => d.id !== id);
     saveCustomDrafts(next);
     setSavedDrafts(next);

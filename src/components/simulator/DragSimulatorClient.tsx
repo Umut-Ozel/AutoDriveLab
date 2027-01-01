@@ -23,6 +23,7 @@ import { DragStripModule } from '@/components/compare/simulation-lab/DragStripMo
 import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
 import { ShareTelemetryMenu } from './ShareTelemetryMenu';
 import { CustomVehicleModal } from './CustomVehicleModal';
+import { InlineDeleteConfirm } from './InlineDeleteConfirm';
 import { VehicleSelectOptions } from './VehicleSelectOptions';
 
 interface DragShareParams {
@@ -159,11 +160,25 @@ export function DragSimulatorClient({
   const handleDeleteCustom = (id: string) => {
     deleteDraft(id);
     const deletedSlug = `custom-${id}`;
-    if (slugA === deletedSlug) {
-      setSlugA(catalogVehicles[0].slug);
-    }
-    if (slugB === deletedSlug) {
-      setSlugB(catalogVehicles[1]?.slug ?? catalogVehicles[0].slug);
+    if (slugA === deletedSlug || slugB === deletedSlug) {
+      const nextA =
+        slugA === deletedSlug
+          ? (
+              catalogVehicles.find((v) => v.slug !== slugB) ??
+              catalogVehicles[0]
+            ).slug
+          : slugA;
+      const nextB =
+        slugB === deletedSlug
+          ? (
+              catalogVehicles.find((v) => v.slug !== nextA) ??
+              catalogVehicles[1] ??
+              catalogVehicles[0]
+            ).slug
+          : slugB;
+      setSlugA(nextA);
+      setSlugB(nextB);
+      router.replace(`${pathname}?a=${nextA}&b=${nextB}`, { scroll: false });
     }
   };
 
@@ -416,18 +431,28 @@ export function DragSimulatorClient({
                 />
               </div>
               {vehicleA.isCustom && draftA && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTargetSlot('a');
-                    setEditingDraft(draftA);
-                    setCustomModalOpen(true);
-                  }}
-                  title={simulatorDict.customVehicle.editAction}
-                  className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border border-silver/20 bg-carbon text-silver transition-colors hover:border-silver/40 hover:text-white"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
+                <div className="inline-flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTargetSlot('a');
+                      setEditingDraft(draftA);
+                      setCustomModalOpen(true);
+                    }}
+                    title={simulatorDict.customVehicle.editAction}
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border border-silver/20 bg-carbon text-silver transition-colors hover:border-silver/40 hover:text-white"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <InlineDeleteConfirm
+                    key={`del-a-${draftA.id}`}
+                    boxed
+                    onConfirm={() => handleDeleteCustom(draftA.id)}
+                    title={simulatorDict.customVehicle.deleteVehicle}
+                    confirmLabel={simulatorDict.customVehicle.confirmYes}
+                    cancelLabel={simulatorDict.customVehicle.cancel}
+                  />
+                </div>
               )}
             </div>
 
@@ -478,18 +503,28 @@ export function DragSimulatorClient({
                 />
               </div>
               {vehicleB.isCustom && draftB && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTargetSlot('b');
-                    setEditingDraft(draftB);
-                    setCustomModalOpen(true);
-                  }}
-                  title={simulatorDict.customVehicle.editAction}
-                  className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border border-silver/20 bg-carbon text-silver transition-colors hover:border-silver/40 hover:text-white"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
+                <div className="inline-flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTargetSlot('b');
+                      setEditingDraft(draftB);
+                      setCustomModalOpen(true);
+                    }}
+                    title={simulatorDict.customVehicle.editAction}
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md border border-silver/20 bg-carbon text-silver transition-colors hover:border-silver/40 hover:text-white"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <InlineDeleteConfirm
+                    key={`del-b-${draftB.id}`}
+                    boxed
+                    onConfirm={() => handleDeleteCustom(draftB.id)}
+                    title={simulatorDict.customVehicle.deleteVehicle}
+                    confirmLabel={simulatorDict.customVehicle.confirmYes}
+                    cancelLabel={simulatorDict.customVehicle.cancel}
+                  />
+                </div>
               )}
             </div>
 

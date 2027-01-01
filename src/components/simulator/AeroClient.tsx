@@ -42,6 +42,7 @@ import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
 import { ShareTelemetryMenu } from './ShareTelemetryMenu';
 import { CustomVehicleModal } from './CustomVehicleModal';
 import { CustomVehicleThumbnail } from './CustomVehicleThumbnail';
+import { InlineDeleteConfirm } from './InlineDeleteConfirm';
 import { VehicleSelectOptions } from './VehicleSelectOptions';
 
 const AeroTunnel3D = dynamic(
@@ -271,10 +272,15 @@ export function AeroClient({
 
   const handleDeleteCustom = (id: string) => {
     deleteDraft(id);
-    if (selectedSlug === `custom-${id}`) {
-      setSelectedSlug(catalogVehicles[0].slug);
+    const deletedSlug = `custom-${id}`;
+    if (selectedSlug === deletedSlug || vehicle.slug === deletedSlug) {
+      const fallbackSlug = (
+        catalogVehicles.find((v) => v.is_featured) ?? catalogVehicles[0]
+      ).slug;
+      setSelectedSlug(fallbackSlug);
       setOverrides(null);
       setPinnedToVmax(false);
+      router.replace(`${pathname}?vehicle=${fallbackSlug}`, { scroll: false });
     }
   };
 
@@ -595,18 +601,27 @@ export function AeroClient({
                     {dict.customVehicle.addButton}
                   </button>
                   {vehicle.isCustom && activeCustomDraft ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingDraft(activeCustomDraft);
-                        setCustomModalOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300 transition-colors hover:text-white"
-                      title={dict.customVehicle.editAction}
-                    >
-                      <Pencil className="h-3 w-3" />
-                      {dict.customVehicle.editAction}
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingDraft(activeCustomDraft);
+                          setCustomModalOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300 transition-colors hover:text-white"
+                        title={dict.customVehicle.editAction}
+                      >
+                        <Pencil className="h-3 w-3" />
+                        {dict.customVehicle.editAction}
+                      </button>
+                      <InlineDeleteConfirm
+                        key={activeCustomDraft.id}
+                        onConfirm={() => handleDeleteCustom(activeCustomDraft.id)}
+                        title={dict.customVehicle.deleteVehicle}
+                        confirmLabel={dict.customVehicle.confirmYes}
+                        cancelLabel={dict.customVehicle.cancel}
+                      />
+                    </div>
                   ) : (
                     <Link
                       href={`/${locale}/catalog/${vehicle.slug}`}
