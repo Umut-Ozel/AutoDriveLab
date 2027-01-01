@@ -48,11 +48,12 @@ export function BrakingCharts({
 
   const { distanceSeries, repeatStops, reactionDistanceM, inputs } = result;
 
-  // --- Distance Chart Scales ---
-  const maxDistAxis = useMemo(
-    () => niceCeil(Math.max(30, result.totalDistanceM) * 1.05, 10),
-    [result.totalDistanceM]
-  );
+  // --- Distance Chart Scales (tight ~106% fit so curves fill plot area cleanly) ---
+  const maxDistAxis = useMemo(() => {
+    const raw = Math.max(10, result.totalDistanceM);
+    const step = raw <= 60 ? 2 : raw <= 160 ? 5 : 10;
+    return niceCeil(raw * 1.06, step);
+  }, [result.totalDistanceM]);
   const maxSpeedAxis = useMemo(
     () => niceCeil(Math.max(100, inputs.initialSpeedKmh) * 1.08, 40),
     [inputs.initialSpeedKmh]
@@ -101,17 +102,17 @@ export function BrakingCharts({
     [brakingPoints, maxDistAxis, maxSpeedAxis]
   );
 
-  const decelPath = useMemo(
-    () =>
-      buildPath(
-        brakingPoints.map((p) => ({
-          x: xForDist(p.distanceM),
-          y: yForG(p.decelG),
-        }))
-      ),
+  const decelPath = useMemo(() => {
+    // Exclude final standstill (0 G) point so the deceleration curve ends cleanly without a vertical drop
+    const activeBraking = brakingPoints.filter((p) => p.decelG > 0);
+    return buildPath(
+      activeBraking.map((p) => ({
+        x: xForDist(p.distanceM),
+        y: yForG(p.decelG),
+      }))
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [brakingPoints, maxDistAxis, maxGAxis]
-  );
+  }, [brakingPoints, maxDistAxis, maxGAxis]);
 
   const updateHoverFromClientX = (clientX: number) => {
     const svg = svgRef.current;
@@ -145,15 +146,16 @@ export function BrakingCharts({
     updateHoverFromClientX(e.clientX);
   };
 
+  // When pointer leaves chart, cleanly revert telemetry strip to the standstill summary
   const activePoint: BrakingDistancePoint =
     hoverIdx !== null && distanceSeries[hoverIdx]
       ? distanceSeries[hoverIdx]
-      : distanceSeries[Math.floor(distanceSeries.length * 0.45)] ?? {
-          distanceM: 0,
-          timeSec: 0,
+      : {
+          distanceM: result.totalDistanceM,
+          timeSec: result.totalTimeSec,
           speedKmh: 0,
-          decelG: 0,
-          rotorTempC: 90,
+          decelG: result.avgDecelG,
+          rotorTempC: result.peakRotorTempC,
           phase: 'braking',
         };
 
@@ -469,6 +471,46 @@ export function BrakingCharts({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+
+            {/* Clean Standstill Finish Line */}
+            {result.totalDistanceM > 0 && (
+              <g>
+                <line
+                  x1={xForDist(result.totalDistanceM)}
+                  y1={PAD.top}
+                  x2={xForDist(result.totalDistanceM)}
+                  y2={BASELINE_Y}
+                  stroke="#FAFAFA"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.15"
+                  strokeDasharray="3 3"
+                />
+                <circle
+                  cx={xForDist(result.totalDistanceM)}
+                  cy={BASELINE_Y}
+                  r="3.5"
+                  fill="#DC2626"
+                  stroke="#0B0B0D"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x={xForDist(result.totalDistanceM) - 6}
+                  y={PAD.top + 12}
+                  textAnchor="end"
+                  fill="#E4E4E7"
+                  fontSize="9.5"
+                  fontWeight="600"
+                  fontFamily="var(--font-jetbrains-mono), monospace"
+                >
+                  {bDict.charts.stopMarker}:{' '}
+                  {result.totalDistanceM.toLocaleString(numLocale, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}{' '}
+                  {dict.units.m}
+                </text>
+              </g>
+            )}
 
             {/* Interactive Crosshair */}
             {hoverIdx !== null && (

@@ -276,6 +276,7 @@
         "decelLabel": "Decel",
         "tempLabel": "Rotor Temp",
         "stopLabel": "Stop",
+        "stopMarker": "Stop",
         "fadeThreshold": "Fade Onset",
         "scrubHint": "Hover or drag across the chart for live telemetry"
       },
@@ -289,6 +290,7 @@
         "energySplit": "Energy Dissipation Split",
         "rotors": "Brake Rotors",
         "aeroDrag": "Aero Drag",
+        "rolling": "Rolling Resistance",
         "refTableTitle": "Quick Reference (Active Setup)",
         "speedCol": "Speed",
         "brakeDistCol": "Brake",

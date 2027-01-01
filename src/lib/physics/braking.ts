@@ -103,6 +103,7 @@ export interface BrakingResult {
   rollingEnergyMj: number;
   brakeEnergyPct: number;
   aeroEnergyPct: number;
+  rollingEnergyPct: number;
   peakRotorTempC: number;
   fadeLossPct: number;
   fadeSeverity: 'none' | 'moderate' | 'severe';
@@ -584,8 +585,12 @@ export function runBrakingSimulation(
     1,
     selectedBrakeEnergyJ + selectedAeroEnergyJ + selectedRollingEnergyJ
   );
-  const brakeEnergyPct = Math.round((selectedBrakeEnergyJ / energySum) * 1000) / 10;
   const aeroEnergyPct = Math.round((selectedAeroEnergyJ / energySum) * 1000) / 10;
+  const rollingEnergyPct =
+    Math.round((selectedRollingEnergyJ / energySum) * 1000) / 10;
+  // Balance final share so brake + aero + rolling ALWAYS equals exactly 100.0%
+  const brakeEnergyPct =
+    Math.round(Math.max(0, 100 - aeroEnergyPct - rollingEnergyPct) * 10) / 10;
 
   // Longitudinal weight transfer at peak deceleration: ΔW% = (a * h_cg) / (g * L) * 100
   const weightTransferPct =
@@ -626,6 +631,7 @@ export function runBrakingSimulation(
     rollingEnergyMj: Math.round((selectedRollingEnergyJ / 1_000_000) * 100) / 100,
     brakeEnergyPct,
     aeroEnergyPct,
+    rollingEnergyPct,
     peakRotorTempC: Math.round(selectedPeakTempC),
     fadeLossPct: selectedFadeLossPct,
     fadeSeverity,

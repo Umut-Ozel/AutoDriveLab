@@ -38,6 +38,7 @@ function assertNoInvalidNumbers(r: BrakingResult, label: string) {
     ['aeroEnergyMj', r.aeroEnergyMj],
     ['brakeEnergyPct', r.brakeEnergyPct],
     ['aeroEnergyPct', r.aeroEnergyPct],
+    ['rollingEnergyPct', r.rollingEnergyPct],
     ['peakRotorTempC', r.peakRotorTempC],
     ['fadeLossPct', r.fadeLossPct],
     ['dynamicFrontPct', r.dynamicFrontPct],
@@ -54,6 +55,14 @@ function assertNoInvalidNumbers(r: BrakingResult, label: string) {
   assert.ok(
     r.dynamicFrontPct <= BRAKING_CONSTANTS.MAX_DYNAMIC_FRONT_PCT,
     `[${label}] dynamicFrontPct (${r.dynamicFrontPct}%) exceeded ${BRAKING_CONSTANTS.MAX_DYNAMIC_FRONT_PCT}% cap`
+  );
+
+  const energyTotalPct =
+    Math.round((r.brakeEnergyPct + r.aeroEnergyPct + r.rollingEnergyPct) * 10) / 10;
+  assert.equal(
+    energyTotalPct,
+    100,
+    `[${label}] Energy split must sum to 100.0%, got ${energyTotalPct}%`
   );
 }
 

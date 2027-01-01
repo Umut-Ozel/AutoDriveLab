@@ -276,6 +276,7 @@
         "decelLabel": "Yavaşlama",
         "tempLabel": "Disk Isısı",
         "stopLabel": "Fren",
+        "stopMarker": "Durma",
         "fadeThreshold": "Fade Eşiği",
         "scrubHint": "Anlık değerler için grafik üzerinde gezinin"
       },
@@ -289,6 +290,7 @@
         "energySplit": "Enerji Dağılımı",
         "rotors": "Fren Diskleri",
         "aeroDrag": "Aero Direnç",
+        "rolling": "Yuvarlanma Direnci",
         "refTableTitle": "Hızlı Referans (Mevcut Ayar)",
         "speedCol": "Hız",
         "brakeDistCol": "Fren",

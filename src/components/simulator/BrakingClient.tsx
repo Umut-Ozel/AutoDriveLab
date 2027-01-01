@@ -259,9 +259,13 @@ export function BrakingClient({
               className="h-full bg-sky-400 transition-[width] duration-300"
               style={{ width: `${liveResult.aeroEnergyPct}%` }}
             />
+            <div
+              className="h-full bg-violet-400/85 transition-[width] duration-300"
+              style={{ width: `${liveResult.rollingEnergyPct}%` }}
+            />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[10px]">
             <span className="inline-flex items-center gap-1.5 text-silver">
               <span className="h-2 w-2 rounded-full bg-amber-500" />
               {bDict.dynamics.rotors}:{' '}
@@ -274,6 +278,13 @@ export function BrakingClient({
               {bDict.dynamics.aeroDrag}:{' '}
               <strong className="telemetry-num text-sky-300">
                 {formatNum(liveResult.aeroEnergyPct, 1)}%
+              </strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-silver">
+              <span className="h-2 w-2 rounded-full bg-violet-400" />
+              {bDict.dynamics.rolling}:{' '}
+              <strong className="telemetry-num text-violet-300">
+                {formatNum(liveResult.rollingEnergyPct, 1)}%
               </strong>
             </span>
           </div>
