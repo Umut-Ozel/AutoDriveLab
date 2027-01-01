@@ -95,7 +95,7 @@ export const SIMULATION_REGISTRY: readonly SimulationRegistryItem[] = [
       en: 'Aerodynamics',
     },
     icon: 'wind',
-    status: 'coming_soon',
+    status: 'active',
   },
 ] as const;
 

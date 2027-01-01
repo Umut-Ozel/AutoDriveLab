@@ -311,6 +311,85 @@
         "fallbackDesc": "Veritabanına yeni eklenen araçlarda ağırlık, Cd, ön kesit alanı, aks mesafesi veya ağırlık merkezi yüksekliği eksik ya da sınır dışı gelse dahi sınıf varsayılanlarına düşer ve değerler fiziksel aralıklara sabitlenir."
       }
     },
+    "aero": {
+      "title": "Aero & Son Hız",
+      "subtitle": "3D rüzgar tüneli akış görselleştirmesi, ISA atmosfer yoğunluğu, rüzgar dengesi ve aerodinamik Vmax çözümü.",
+      "controls": {
+        "testSpeed": "Test Hızı",
+        "aeroPackage": "Aero Paketi",
+        "lowDrag": "Düşük Direnç",
+        "factory": "Fabrika",
+        "highDownforce": "Yüksek Downforce",
+        "cdLabel": "Sürüklenme (Cd)",
+        "wind": "Rüzgar",
+        "tailwind": "Arka Rüzgar",
+        "calm": "Sakin",
+        "headwind": "Karşı Rüzgar",
+        "altitude": "Rakım"
+      },
+      "kpi": {
+        "topSpeed": "Gerçek Son Hız",
+        "specLabel": "Fabrika",
+        "drag": "Aero Direnç (Drag)",
+        "downforce": "Downforce",
+        "powerUsage": "Güç Kullanımı",
+        "frontRear": "Ön / Arka",
+        "required": "Gereken",
+        "wheel": "Tekerlek",
+        "exceedsVmax": "Vmax üstü"
+      },
+      "views": {
+        "tunnelTab": "3D Rüzgar Tüneli",
+        "chartTab": "Güç Dengesi & Direnç Eğrisi",
+        "analysisTab": "Aerodinamik Analiz",
+        "cam34": "3/4",
+        "camSide": "Yan",
+        "camTop": "Üst",
+        "play": "Oynat",
+        "pause": "Duraklat",
+        "loading3d": "3D Rüzgar Tüneli yükleniyor...",
+        "dragVector": "Sürüklenme (Drag)",
+        "downforceVector": "Downforce"
+      },
+      "chart": {
+        "speedLabel": "Hız",
+        "aeroPower": "Aero Gücü",
+        "rollingPower": "Yuvarlanma",
+        "totalPower": "Toplam Gereken",
+        "wheelPower": "Tekerlek Gücü",
+        "vmaxMarker": "Vmax",
+        "scrubHint": "Anlık güç dengesi için grafik üzerinde gezinin"
+      },
+      "analysis": {
+        "title": "Aerodinamik Analiz",
+        "powerSplit": "Güç Dağılımı",
+        "aeroShare": "Aero Direnç",
+        "rollingShare": "Yuvarlanma",
+        "reserveShare": "Kalan İvmelenme",
+        "atmosphereTitle": "Atmosfer & Akış Özeti",
+        "airDensity": "Hava Yoğunluğu (ρ)",
+        "relativeAirSpeed": "Bağıl Hava Hızı",
+        "cdArea": "Efektif Alan (Cd·A)",
+        "refTableTitle": "Hızlı Referans (Mevcut Ayar)",
+        "speedCol": "Hız",
+        "dragCol": "Drag (N)",
+        "powerCol": "Gereken",
+        "downforceCol": "Downforce"
+      },
+      "assumptions": {
+        "button": "Model & Varsayımlar",
+        "title": "Aerodinamik Fizik Modeli & Varsayımlar",
+        "close": "Kapat",
+        "atmosphereLabel": "Deniz Seviyesi ρ",
+        "solverLabel": "Vmax Çözücü",
+        "altitudeLossLabel": "Rakım Güç Kaybı",
+        "powerUnitLabel": "Güç Birimi",
+        "physicsTitle": "Bağıl Hava Hızı & Güç Dengesi",
+        "physicsDesc": "Aerodinamik sürüklenme (0,5·ρ·Cd·A·v_rel²) ve downforce (0,5·ρ·Cl·A·v_rel²) bağıl hava hızıyla (v_rel = max(0, v_araç + v_rüzgar)), gereken güç ise araç hızıyla (P = F·v_araç) hesaplanır. Gerçek son hız, tekerlek gücünün toplam direnç gücüne eşitlendiği noktada bisection yöntemiyle çözülür.",
+        "fallbackTitle": "Eksik Veri Sigortası (Sanity Check)",
+        "fallbackDesc": "Yeni eklenen araçlarda Cd, ön kesit alanı, Cl, ağırlık, güç veya aktarma kaybı eksik/hatalı olsa dahi sınıf varsayılanlarına düşer ve tüm değerler fiziksel aralıklara sabitlenir."
+      }
+    },
     "physicsBadge": "Fizik Tabanlı Simülasyon",
     "selectVehicle": "Araç Seçin",
     "inspectDetail": "Araç Detayı",

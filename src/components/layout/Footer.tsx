@@ -13,7 +13,8 @@ export function Footer({ dict }: FooterProps) {
   const hideOnDesktopCockpit = Boolean(
     pathname?.includes('/simulator/acceleration') ||
       pathname?.includes('/simulator/drag') ||
-      pathname?.includes('/simulator/braking')
+      pathname?.includes('/simulator/braking') ||
+      pathname?.includes('/simulator/aero')
   );
 
   return (

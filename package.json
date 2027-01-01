@@ -10,19 +10,22 @@
     "typecheck": "tsc --noEmit",
     "sync:vehicles": "tsx scripts/sync-vehicles.ts",
     "sync:media": "tsx scripts/sync-media.ts",
-    "verify:braking": "tsx scripts/verify-braking.ts"
+    "verify:braking": "tsx scripts/verify-braking.ts",
+    "verify:aero": "tsx scripts/verify-aero.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.475.0",
     "next": "^15.3.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.188.0",
     "autoprefixer": "^10.4.20",
     "dotenv": "^18.0.10",
     "eslint": "^9.20.0",

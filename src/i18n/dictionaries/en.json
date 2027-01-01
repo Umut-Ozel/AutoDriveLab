@@ -311,6 +311,85 @@
         "fallbackDesc": "If any newly added vehicle has missing, null, or out-of-range weight, Cd, frontal area, wheelbase, or CG height, the sanitizer falls back to class-appropriate defaults and clamps values to physical bounds."
       }
     },
+    "aero": {
+      "title": "Aero & Top Speed",
+      "subtitle": "Interactive 3D wind tunnel streamlines, ISA atmospheric density, wind balance, and exact aerodynamic Vmax solver.",
+      "controls": {
+        "testSpeed": "Test Speed",
+        "aeroPackage": "Aero Package",
+        "lowDrag": "Low Drag",
+        "factory": "Factory",
+        "highDownforce": "High Downforce",
+        "cdLabel": "Drag Coeff (Cd)",
+        "wind": "Wind",
+        "tailwind": "Tailwind",
+        "calm": "Calm",
+        "headwind": "Headwind",
+        "altitude": "Altitude"
+      },
+      "kpi": {
+        "topSpeed": "True Top Speed",
+        "specLabel": "Factory",
+        "drag": "Aero Drag",
+        "downforce": "Downforce",
+        "powerUsage": "Power Demand",
+        "frontRear": "F / R",
+        "required": "Required",
+        "wheel": "Wheel",
+        "exceedsVmax": "Above Vmax"
+      },
+      "views": {
+        "tunnelTab": "3D Wind Tunnel",
+        "chartTab": "Power Balance & Drag Curve",
+        "analysisTab": "Aero Analysis",
+        "cam34": "3/4",
+        "camSide": "Side",
+        "camTop": "Top",
+        "play": "Play",
+        "pause": "Pause",
+        "loading3d": "Initializing 3D Wind Tunnel...",
+        "dragVector": "Drag Force",
+        "downforceVector": "Downforce"
+      },
+      "chart": {
+        "speedLabel": "Speed",
+        "aeroPower": "Aero Power",
+        "rollingPower": "Rolling",
+        "totalPower": "Total Demand",
+        "wheelPower": "Wheel Power",
+        "vmaxMarker": "Vmax",
+        "scrubHint": "Hover or drag across the chart for live power balance"
+      },
+      "analysis": {
+        "title": "Aerodynamic Analysis",
+        "powerSplit": "Power Distribution",
+        "aeroShare": "Aero Drag",
+        "rollingShare": "Rolling",
+        "reserveShare": "Accel Reserve",
+        "atmosphereTitle": "Atmosphere & Flow Summary",
+        "airDensity": "Air Density (ρ)",
+        "relativeAirSpeed": "Relative Air Speed",
+        "cdArea": "Drag Area (Cd·A)",
+        "refTableTitle": "Quick Reference (Active Setup)",
+        "speedCol": "Speed",
+        "dragCol": "Drag (N)",
+        "powerCol": "Required",
+        "downforceCol": "Downforce"
+      },
+      "assumptions": {
+        "button": "Model & Assumptions",
+        "title": "Aerodynamics Physics Model & Assumptions",
+        "close": "Close",
+        "atmosphereLabel": "Sea-Level ρ",
+        "solverLabel": "Vmax Solver",
+        "altitudeLossLabel": "Altitude Derating",
+        "powerUnitLabel": "Power Unit",
+        "physicsTitle": "Relative Air Speed & Power Balance",
+        "physicsDesc": "Aerodynamic drag (0.5·ρ·Cd·A·v_rel²) and downforce (0.5·ρ·Cl·A·v_rel²) use relative air speed (v_rel = max(0, v_car + v_wind)), while power demand uses ground speed (P = F·v_car). True Vmax is solved via bisection where available wheel power equals total resistive power.",
+        "fallbackTitle": "Missing-Data Safeguard (Sanity Check)",
+        "fallbackDesc": "If any newly added vehicle has missing, null, or invalid Cd, frontal area, Cl, weight, power, or drivetrain loss, the sanitizer applies physically consistent class defaults and clamps out-of-range values."
+      }
+    },
     "physicsBadge": "Physics-Based Model",
     "selectVehicle": "Select Vehicle",
     "inspectDetail": "Vehicle Specs",
