@@ -4,49 +4,73 @@
       "id": "10000000-0000-4000-8000-000000000001",
       "slug": "porsche",
       "name": "Porsche",
-      "country": { "tr": "Almanya", "en": "Germany" }
+      "country": {
+        "tr": "Almanya",
+        "en": "Germany"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000002",
       "slug": "ferrari",
       "name": "Ferrari",
-      "country": { "tr": "İtalya", "en": "Italy" }
+      "country": {
+        "tr": "İtalya",
+        "en": "Italy"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000003",
       "slug": "bmw-m",
       "name": "BMW M",
-      "country": { "tr": "Almanya", "en": "Germany" }
+      "country": {
+        "tr": "Almanya",
+        "en": "Germany"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000004",
       "slug": "mercedes-amg",
       "name": "Mercedes-AMG",
-      "country": { "tr": "Almanya", "en": "Germany" }
+      "country": {
+        "tr": "Almanya",
+        "en": "Germany"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000005",
       "slug": "audi-sport",
       "name": "Audi Sport",
-      "country": { "tr": "Almanya", "en": "Germany" }
+      "country": {
+        "tr": "Almanya",
+        "en": "Germany"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000006",
       "slug": "nissan-nismo",
       "name": "Nissan NISMO",
-      "country": { "tr": "Japonya", "en": "Japan" }
+      "country": {
+        "tr": "Japonya",
+        "en": "Japan"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000007",
       "slug": "volkswagen",
       "name": "Volkswagen",
-      "country": { "tr": "Almanya", "en": "Germany" }
+      "country": {
+        "tr": "Almanya",
+        "en": "Germany"
+      }
     },
     {
       "id": "10000000-0000-4000-8000-000000000008",
       "slug": "aston-martin",
       "name": "Aston Martin",
-      "country": { "tr": "Birleşik Krallık", "en": "United Kingdom" }
+      "country": {
+        "tr": "Birleşik Krallık",
+        "en": "United Kingdom"
+      }
     }
   ],
   "vehicles": [
@@ -102,15 +126,23 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [3.75, 2.38, 1.72, 1.34, 1.11, 0.96, 0.84],
+        "gearRatios": [
+          3.75,
+          2.38,
+          1.72,
+          1.34,
+          1.11,
+          0.96,
+          0.84
+        ],
         "finalDrive": 4.19,
         "tireRadiusM": 0.361,
         "cd": 0.34,
         "frontalAreaM2": 2.07,
-        "efficiency": 0.9,
+        "efficiency": 0.86,
         "crr": 0.013,
         "shiftTimeSec": 0.06,
-        "maxTractionG": 1.02
+        "maxTractionG": 1.04
       },
       "created_at": "2026-01-10T10:00:00Z"
     },
@@ -166,15 +198,24 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [3.85, 2.75, 2.13, 1.69, 1.36, 1.12, 0.93, 0.77],
+        "gearRatios": [
+          3.85,
+          2.75,
+          2.13,
+          1.69,
+          1.36,
+          1.12,
+          0.93,
+          0.77
+        ],
         "finalDrive": 3.42,
         "tireRadiusM": 0.361,
-        "cd": 0.33,
-        "frontalAreaM2": 2.03,
-        "efficiency": 0.9,
+        "cd": 0.36,
+        "frontalAreaM2": 2.05,
+        "efficiency": 0.86,
         "crr": 0.013,
         "shiftTimeSec": 0.05,
-        "maxTractionG": 1.05
+        "maxTractionG": 1.08
       },
       "created_at": "2026-01-12T10:00:00Z"
     },
@@ -230,15 +271,24 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
+        "gearRatios": [
+          5,
+          3.2,
+          2.14,
+          1.72,
+          1.31,
+          1,
+          0.82,
+          0.64
+        ],
         "finalDrive": 3.15,
         "tireRadiusM": 0.339,
         "cd": 0.34,
         "frontalAreaM2": 2.24,
-        "efficiency": 0.88,
+        "efficiency": 0.845,
         "crr": 0.013,
         "shiftTimeSec": 0.1,
-        "maxTractionG": 0.94
+        "maxTractionG": 0.96
       },
       "created_at": "2026-01-14T10:00:00Z"
     },
@@ -294,15 +344,25 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [5.35, 3.24, 2.25, 1.64, 1.21, 1.0, 0.86, 0.72, 0.6],
+        "gearRatios": [
+          5.35,
+          3.24,
+          2.25,
+          1.64,
+          1.21,
+          1,
+          0.86,
+          0.72,
+          0.6
+        ],
         "finalDrive": 3.06,
         "tireRadiusM": 0.358,
         "cd": 0.32,
         "frontalAreaM2": 2.28,
-        "efficiency": 0.86,
+        "efficiency": 0.82,
         "crr": 0.013,
         "shiftTimeSec": 0.09,
-        "maxTractionG": 1.16
+        "maxTractionG": 1.15
       },
       "created_at": "2026-01-16T10:00:00Z"
     },
@@ -354,18 +414,22 @@
           "width": 1964,
           "height": 1396,
           "wheelbase": 2900
-        }
+        },
+        "redline_rpm": 16000
       },
       "drivetrainProfile": {
-        "gearRatios": [1.92, 1.0],
+        "gearRatios": [
+          1.92,
+          1
+        ],
         "finalDrive": 8.05,
         "tireRadiusM": 0.358,
         "cd": 0.24,
         "frontalAreaM2": 2.35,
-        "efficiency": 0.93,
+        "efficiency": 0.9,
         "crr": 0.011,
         "shiftTimeSec": 0.12,
-        "maxTractionG": 1.15
+        "maxTractionG": 1.12
       },
       "created_at": "2026-01-18T10:00:00Z"
     },
@@ -421,15 +485,22 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [4.06, 2.3, 1.6, 1.25, 1.0, 0.79],
+        "gearRatios": [
+          4.06,
+          2.3,
+          1.6,
+          1.25,
+          1,
+          0.79
+        ],
         "finalDrive": 3.7,
         "tireRadiusM": 0.354,
-        "cd": 0.26,
+        "cd": 0.31,
         "frontalAreaM2": 2.25,
-        "efficiency": 0.87,
+        "efficiency": 0.83,
         "crr": 0.013,
         "shiftTimeSec": 0.08,
-        "maxTractionG": 1.22
+        "maxTractionG": 1.2
       },
       "created_at": "2026-01-20T10:00:00Z"
     },
@@ -479,15 +550,21 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [3.15, 1.79, 1.27, 0.97, 0.76],
+        "gearRatios": [
+          3.15,
+          1.79,
+          1.27,
+          0.97,
+          0.76
+        ],
         "finalDrive": 3.44,
         "tireRadiusM": 0.318,
         "cd": 0.39,
         "frontalAreaM2": 1.88,
-        "efficiency": 0.89,
+        "efficiency": 0.86,
         "crr": 0.014,
-        "shiftTimeSec": 0.28,
-        "maxTractionG": 0.92
+        "shiftTimeSec": 0.35,
+        "maxTractionG": 0.78
       },
       "created_at": "2026-01-22T10:00:00Z"
     },
@@ -537,15 +614,24 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [4.71, 3.14, 2.11, 1.67, 1.29, 1.0, 0.84, 0.67],
+        "gearRatios": [
+          4.71,
+          3.14,
+          2.11,
+          1.67,
+          1.29,
+          1,
+          0.84,
+          0.67
+        ],
         "finalDrive": 3.08,
         "tireRadiusM": 0.368,
         "cd": 0.35,
         "frontalAreaM2": 2.38,
-        "efficiency": 0.86,
+        "efficiency": 0.81,
         "crr": 0.013,
         "shiftTimeSec": 0.1,
-        "maxTractionG": 1.15
+        "maxTractionG": 1.1
       },
       "created_at": "2026-01-24T10:00:00Z"
     },
@@ -595,15 +681,23 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [3.92, 2.58, 1.73, 1.25, 0.95, 0.76, 0.63],
+        "gearRatios": [
+          3.4,
+          2.75,
+          1.77,
+          1.23,
+          0.96,
+          0.78,
+          0.64
+        ],
         "finalDrive": 4.17,
         "tireRadiusM": 0.325,
         "cd": 0.32,
         "frontalAreaM2": 2.22,
-        "efficiency": 0.87,
+        "efficiency": 0.83,
         "crr": 0.012,
-        "shiftTimeSec": 0.07,
-        "maxTractionG": 1.08
+        "shiftTimeSec": 0.08,
+        "maxTractionG": 1
       },
       "created_at": "2026-01-26T10:00:00Z"
     },
@@ -653,15 +747,24 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [4.71, 3.14, 2.11, 1.67, 1.29, 1.0, 0.84, 0.67],
+        "gearRatios": [
+          4.71,
+          3.14,
+          2.11,
+          1.67,
+          1.29,
+          1,
+          0.84,
+          0.67
+        ],
         "finalDrive": 3.08,
         "tireRadiusM": 0.362,
-        "cd": 0.34,
-        "frontalAreaM2": 2.22,
-        "efficiency": 0.88,
+        "cd": 0.36,
+        "frontalAreaM2": 2.24,
+        "efficiency": 0.84,
         "crr": 0.013,
         "shiftTimeSec": 0.09,
-        "maxTractionG": 0.98
+        "maxTractionG": 0.95
       },
       "created_at": "2026-01-28T10:00:00Z"
     },
@@ -711,15 +814,21 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [2.77, 1.71, 1.23, 0.96, 0.77],
+        "gearRatios": [
+          2.77,
+          1.71,
+          1.23,
+          0.96,
+          0.77
+        ],
         "finalDrive": 3.55,
         "tireRadiusM": 0.335,
         "cd": 0.34,
         "frontalAreaM2": 1.89,
-        "efficiency": 0.9,
+        "efficiency": 0.86,
         "crr": 0.013,
-        "shiftTimeSec": 0.25,
-        "maxTractionG": 0.95
+        "shiftTimeSec": 0.34,
+        "maxTractionG": 0.84
       },
       "created_at": "2026-01-30T10:00:00Z"
     },
@@ -769,15 +878,24 @@
         }
       },
       "drivetrainProfile": {
-        "gearRatios": [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
+        "gearRatios": [
+          5,
+          3.2,
+          2.14,
+          1.72,
+          1.31,
+          1,
+          0.82,
+          0.64
+        ],
         "finalDrive": 3.15,
         "tireRadiusM": 0.343,
         "cd": 0.36,
         "frontalAreaM2": 2.31,
-        "efficiency": 0.86,
+        "efficiency": 0.81,
         "crr": 0.013,
         "shiftTimeSec": 0.09,
-        "maxTractionG": 1.16
+        "maxTractionG": 1.1
       },
       "created_at": "2026-02-01T10:00:00Z"
     }

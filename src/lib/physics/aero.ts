@@ -1,22 +1,29 @@
 import type { BodyType, Vehicle } from '@/types/vehicle';
-import { detectEngineArchetype } from '@/lib/engineering/dyno';
-import { getFactoryDrivetrainProfile } from '@/lib/engineering/simulation';
+import {
+  clamp,
+  computeAirDensity,
+  computeAltitudePowerFactor,
+  computeEffectiveEfficiency,
+  computeLongitudinalForces,
+  PHYSICS_CONSTANTS,
+  sanitizeVehiclePhysics,
+  solveAeroEquilibriumVmaxKmh,
+  type AspirationType,
+} from './core';
+
+export { computeAirDensity, computeAltitudePowerFactor };
+export type { AspirationType };
 
 export const AERO_CONSTANTS = {
-  SEA_LEVEL_AIR_DENSITY: 1.225, // kg/m^3 at 15°C sea level
-  GRAVITY_MS2: 9.81,
-  WATT_PER_HP: 735.49875, // Metric horsepower (PS / BG)
-  ISA_LAPSE_RATE: 0.0065, // K/m
-  ISA_SEA_LEVEL_TEMP_K: 288.15, // K
-  ISA_DENSITY_EXPONENT: 4.2561,
-  ALTITUDE_LOSS_NA_PER_1000M: 0.09,
-  ALTITUDE_LOSS_TURBO_PER_1000M: 0.03,
-  ALTITUDE_LOSS_EV_PER_1000M: 0,
-  ROLLING_SPEED_COEFF: 0.004, // Mild tire hysteresis increase with speed
+  SEA_LEVEL_AIR_DENSITY: PHYSICS_CONSTANTS.AIR_DENSITY_SEA_LEVEL,
+  GRAVITY_MS2: PHYSICS_CONSTANTS.GRAVITY_MS2,
+  WATT_PER_HP: PHYSICS_CONSTANTS.WATT_PER_PS,
+  ALTITUDE_LOSS_NA_PER_1000M: PHYSICS_CONSTANTS.ALTITUDE_LOSS_NA_PER_1000M,
+  ALTITUDE_LOSS_TURBO_PER_1000M: PHYSICS_CONSTANTS.ALTITUDE_LOSS_TURBO_PER_1000M,
+  ALTITUDE_LOSS_EV_PER_1000M: PHYSICS_CONSTANTS.ALTITUDE_LOSS_EV_PER_1000M,
 } as const;
 
 export type AeroPackage = 'low_drag' | 'factory' | 'high_downforce';
-export type AspirationType = 'na' | 'turbo_hybrid' | 'electric';
 
 export const AERO_PACKAGE_MODIFIERS: Record<
   AeroPackage,
@@ -117,214 +124,28 @@ export interface AeroResult {
   usedFallbackFields: string[];
 }
 
-const CLASS_DEFAULTS: Record<
-  BodyType,
-  { massKg: number; cd: number; areaM2: number; cl: number; powerPs: number }
-> = {
-  supercar: { massKg: 1480, cd: 0.31, areaM2: 2.02, cl: 0.3, powerPs: 680 },
-  coupe: { massKg: 1580, cd: 0.32, areaM2: 2.18, cl: 0.18, powerPs: 520 },
-  sedan: { massKg: 1780, cd: 0.3, areaM2: 2.34, cl: 0.12, powerPs: 560 },
-  suv: { massKg: 2150, cd: 0.36, areaM2: 2.68, cl: 0.08, powerPs: 550 },
-};
-
-function finitePositive(val: unknown): number | null {
-  if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) {
-    return null;
-  }
-  return val;
-}
-
-function clamp(val: number, min: number, max: number): number {
-  if (!Number.isFinite(val)) return min;
-  return Math.max(min, Math.min(max, val));
-}
-
-/**
- * ISA Standard Atmosphere air density (kg/m^3) as a function of altitude (m).
- */
-export function computeAirDensity(altitudeM: number): number {
-  const h = clamp(altitudeM, 0, 5000);
-  const ratio =
-    1 - (AERO_CONSTANTS.ISA_LAPSE_RATE * h) / AERO_CONSTANTS.ISA_SEA_LEVEL_TEMP_K;
-  return (
-    AERO_CONSTANTS.SEA_LEVEL_AIR_DENSITY *
-    Math.pow(Math.max(0.1, ratio), AERO_CONSTANTS.ISA_DENSITY_EXPONENT)
-  );
-}
-
-/**
- * Altitude engine power retention factor by aspiration type.
- */
-export function computeAltitudePowerFactor(
-  altitudeM: number,
-  aspiration: AspirationType
-): number {
-  const km = clamp(altitudeM, 0, 5000) / 1000;
-  if (aspiration === 'electric') {
-    return 1;
-  }
-  if (aspiration === 'na') {
-    return Math.max(0.55, 1 - AERO_CONSTANTS.ALTITUDE_LOSS_NA_PER_1000M * km);
-  }
-  return Math.max(0.75, 1 - AERO_CONSTANTS.ALTITUDE_LOSS_TURBO_PER_1000M * km);
-}
-
-export function getDefaultAeroInputs(vehicle?: Partial<Vehicle> | null): AeroInputs {
-  const ctx = sanitizeAeroInput(vehicle, null);
+export function getDefaultAeroInputs(
+  vehicle?: Partial<Vehicle> | null
+): AeroInputs {
+  const phys = sanitizeVehiclePhysics(vehicle);
   return {
     testSpeedKmh: 200,
     aeroPackage: 'factory',
-    cd: ctx.factoryCd,
+    cd: phys.cd,
     windSpeedKmh: 0,
     altitudeM: 0,
   };
 }
 
 /**
- * Bulletproof sanitizer & clamping layer for aerodynamic simulations.
- * Guarantees missing, null, NaN, or extreme fields on any vehicle fall back
- * safely to physically consistent class defaults.
+ * Bulletproof aerodynamic sanitizer backed by unified `sanitizeVehiclePhysics`.
  */
 export function sanitizeAeroInput(
   vehicle?: Partial<Vehicle> | null,
   partialInputs?: Partial<AeroInputs> | null
 ): SanitizedAeroContext {
-  const usedFallbackFields: string[] = [];
+  const phys = sanitizeVehiclePhysics(vehicle);
 
-  const validBodyType =
-    vehicle?.body_type === 'supercar' ||
-    vehicle?.body_type === 'coupe' ||
-    vehicle?.body_type === 'sedan' ||
-    vehicle?.body_type === 'suv';
-  const bodyType: BodyType = validBodyType ? vehicle.body_type! : 'coupe';
-  if (!validBodyType) {
-    usedFallbackFields.push('body_type');
-  }
-
-  const defaults = CLASS_DEFAULTS[bodyType];
-  const slug = typeof vehicle?.slug === 'string' ? vehicle.slug : '';
-
-  // Read drivetrain profile when available
-  let profileCd: number | null = null;
-  let profileArea: number | null = null;
-  let profileEff: number | null = null;
-  let profileCrr: number | null = null;
-  try {
-    if (vehicle && typeof vehicle.slug === 'string') {
-      const profile = getFactoryDrivetrainProfile(vehicle as Vehicle);
-      profileCd = finitePositive(profile?.cd);
-      profileArea = finitePositive(profile?.frontalAreaM2);
-      profileEff = finitePositive(profile?.efficiency);
-      profileCrr = finitePositive(profile?.crr);
-    }
-  } catch {
-    // Fallback below
-  }
-
-  // Mass
-  const rawMass = finitePositive(vehicle?.specs?.weight_kg);
-  let massKg: number;
-  if (rawMass === null) {
-    massKg = defaults.massKg;
-    usedFallbackFields.push('weight_kg');
-  } else {
-    massKg = clamp(rawMass, 750, 3500);
-  }
-
-  // Power (PS/HP)
-  const rawPower = finitePositive(vehicle?.horsepower);
-  let powerPs: number;
-  if (rawPower === null) {
-    powerPs = defaults.powerPs;
-    usedFallbackFields.push('horsepower');
-  } else {
-    powerPs = clamp(rawPower, 80, 2500);
-  }
-
-  // Drivetrain efficiency
-  let drivetrainEfficiency: number;
-  if (profileEff === null) {
-    drivetrainEfficiency =
-      vehicle?.specs?.fuel_type === 'electric'
-        ? 0.93
-        : vehicle?.specs?.drivetrain === 'AWD'
-          ? 0.86
-          : 0.89;
-    usedFallbackFields.push('drivetrainLoss');
-  } else {
-    drivetrainEfficiency = clamp(profileEff, 0.72, 0.96);
-  }
-
-  // Aspiration detection
-  let aspiration: AspirationType = 'turbo_hybrid';
-  try {
-    if (vehicle?.specs) {
-      const arch = detectEngineArchetype(vehicle as Vehicle);
-      aspiration =
-        arch === 'electric'
-          ? 'electric'
-          : arch === 'na_high_rev'
-            ? 'na'
-            : 'turbo_hybrid';
-    }
-  } catch {
-    aspiration = 'turbo_hybrid';
-  }
-
-  // Factory Cd
-  let factoryCd: number;
-  if (profileCd === null) {
-    factoryCd = defaults.cd;
-    usedFallbackFields.push('cd');
-  } else {
-    factoryCd = clamp(profileCd, 0.18, 0.6);
-  }
-
-  // Frontal Area
-  let frontalAreaM2: number;
-  if (profileArea === null) {
-    frontalAreaM2 = defaults.areaM2;
-    usedFallbackFields.push('frontalArea');
-  } else {
-    frontalAreaM2 = clamp(profileArea, 1.6, 3.2);
-  }
-
-  // Rolling resistance Crr
-  const crr = profileCrr !== null ? clamp(profileCrr, 0.008, 0.025) : 0.013;
-
-  // Base Downforce Cl (wing / diffuser cars have notably higher Cl)
-  const isWingedTrack =
-    slug.includes('gt3') ||
-    slug.includes('f40') ||
-    slug.includes('nismo') ||
-    slug.includes('csl');
-  const baseCl = clamp(
-    isWingedTrack
-      ? slug.includes('gt3')
-        ? 0.42
-        : 0.34
-      : defaults.cl,
-    0.04,
-    1.0
-  );
-
-  // Dimensions for 3D procedural geometry
-  const rawLen = finitePositive(vehicle?.specs?.dimensions_mm?.length);
-  const rawWid = finitePositive(vehicle?.specs?.dimensions_mm?.width);
-  const rawHgt = finitePositive(vehicle?.specs?.dimensions_mm?.height);
-  const rawWb = finitePositive(vehicle?.specs?.dimensions_mm?.wheelbase);
-
-  const lengthMm = rawLen !== null ? clamp(rawLen, 3600, 5600) : 4620;
-  const widthMm = rawWid !== null ? clamp(rawWid, 1650, 2200) : 1900;
-  const heightMm = rawHgt !== null ? clamp(rawHgt, 1080, 1850) : 1310;
-  const wheelbaseMm = rawWb !== null ? clamp(rawWb, 2200, 3400) : 2650;
-  if (rawLen === null || rawWid === null || rawHgt === null || rawWb === null) {
-    usedFallbackFields.push('dimensions_mm');
-  }
-
-  const specTopSpeedKmh = finitePositive(vehicle?.specs?.top_speed_kmh);
-
-  // Sanitize user controls
   const aeroPackage: AeroPackage =
     partialInputs?.aeroPackage === 'low_drag' ||
     partialInputs?.aeroPackage === 'high_downforce' ||
@@ -334,7 +155,7 @@ export function sanitizeAeroInput(
 
   const pkgMod = AERO_PACKAGE_MODIFIERS[aeroPackage];
   const defaultCdForPkg =
-    Math.round(clamp(factoryCd + pkgMod.cdDelta, 0.18, 0.6) * 1000) / 1000;
+    Math.round(clamp(phys.cd + pkgMod.cdDelta, 0.18, 0.6) * 1000) / 1000;
 
   const cd =
     typeof partialInputs?.cd === 'number' && Number.isFinite(partialInputs.cd)
@@ -342,12 +163,17 @@ export function sanitizeAeroInput(
       : defaultCdForPkg;
 
   const effectiveCl = clamp(
-    Math.round(baseCl * pkgMod.clMultiplier * 1000) / 1000,
+    Math.round(phys.baseCl * pkgMod.clMultiplier * 1000) / 1000,
     0.02,
     1.4
   );
 
-  const baseFrontBalance = isWingedTrack ? 38 : bodyType === 'supercar' ? 40 : 44;
+  const baseFrontBalance =
+    phys.segment === 'supercar'
+      ? 40
+      : phys.drivetrain === 'FWD'
+        ? 48
+        : 43;
   const frontDownforcePct = clamp(
     baseFrontBalance + pkgMod.frontBalanceShiftPct,
     28,
@@ -384,32 +210,27 @@ export function sanitizeAeroInput(
   };
 
   return {
-    bodyType,
-    massKg,
-    powerPs,
-    drivetrainEfficiency,
-    aspiration,
-    factoryCd,
-    frontalAreaM2,
-    baseCl,
+    bodyType: phys.bodyType,
+    massKg: phys.massKg,
+    powerPs: phys.powerPs,
+    drivetrainEfficiency: phys.drivetrainEfficiency,
+    aspiration: phys.aspiration,
+    factoryCd: phys.cd,
+    frontalAreaM2: phys.frontalAreaM2,
+    baseCl: phys.baseCl,
     effectiveCl,
     frontDownforcePct,
-    crr,
-    specTopSpeedKmh,
-    lengthMm,
-    widthMm,
-    heightMm,
-    wheelbaseMm,
+    crr: phys.crr0,
+    specTopSpeedKmh: phys.specTopSpeedKmh,
+    lengthMm: phys.dimensionsMm.length,
+    widthMm: phys.dimensionsMm.width,
+    heightMm: phys.dimensionsMm.height,
+    wheelbaseMm: phys.dimensionsMm.wheelbase,
     inputs,
-    usedFallbackFields,
+    usedFallbackFields: phys.usedFallbackFields,
   };
 }
 
-/**
- * Evaluates aerodynamic forces and required power at a given car speed (km/h).
- * Aerodynamic forces use relative air speed `v_rel = max(0, v_car + v_wind)`;
- * power demand uses car ground speed `P = F * v_car`.
- */
 function evaluateAtSpeed(
   speedKmh: number,
   airDensity: number,
@@ -417,87 +238,46 @@ function evaluateAtSpeed(
   cl: number,
   areaM2: number,
   massKg: number,
-  crr: number,
+  crr0: number,
   windSpeedKmh: number
 ): AeroPointMetrics {
   const vCar = Math.max(0, speedKmh) / 3.6;
   const vWind = windSpeedKmh / 3.6;
-  const vRel = Math.max(0, vCar + vWind);
 
-  const q = 0.5 * airDensity * vRel * vRel;
-  const dragForceN = q * cd * areaM2;
-  const downforceN = q * cl * areaM2;
-  const downforceKgf = downforceN / AERO_CONSTANTS.GRAVITY_MS2;
+  const forces = computeLongitudinalForces({
+    speedMs: vCar,
+    windMs: vWind,
+    airDensity,
+    cd,
+    cl,
+    frontalAreaM2: areaM2,
+    massKg,
+    crr0,
+  });
 
-  const crrEff = crr * (1 + AERO_CONSTANTS.ROLLING_SPEED_COEFF * vCar);
-  const rollingForceN =
-    vCar > 0 ? crrEff * (massKg * AERO_CONSTANTS.GRAVITY_MS2 + downforceN) : 0;
-
-  const totalResistForceN = dragForceN + rollingForceN;
-
-  const aeroPowerW = dragForceN * vCar;
-  const rollingPowerW = rollingForceN * vCar;
+  const downforceKgf = forces.downforceN / PHYSICS_CONSTANTS.GRAVITY_MS2;
+  const aeroPowerW = forces.dragForceN * vCar;
+  const rollingPowerW = forces.rollingForceN * vCar;
   const totalPowerW = aeroPowerW + rollingPowerW;
 
   return {
     speedKmh: Math.round(speedKmh * 10) / 10,
-    relativeAirSpeedKmh: Math.round(vRel * 3.6 * 10) / 10,
-    dragForceN: Math.round(dragForceN * 10) / 10,
-    rollingForceN: Math.round(rollingForceN * 10) / 10,
-    totalResistForceN: Math.round(totalResistForceN * 10) / 10,
-    downforceN: Math.round(downforceN * 10) / 10,
+    relativeAirSpeedKmh: Math.round(forces.relativeAirSpeedMs * 3.6 * 10) / 10,
+    dragForceN: Math.round(forces.dragForceN * 10) / 10,
+    rollingForceN: Math.round(forces.rollingForceN * 10) / 10,
+    totalResistForceN: Math.round(forces.totalResistForceN * 10) / 10,
+    downforceN: Math.round(forces.downforceN * 10) / 10,
     downforceKgf: Math.round(downforceKgf * 10) / 10,
-    aeroPowerHp: Math.round((aeroPowerW / AERO_CONSTANTS.WATT_PER_HP) * 10) / 10,
+    aeroPowerHp: Math.round((aeroPowerW / PHYSICS_CONSTANTS.WATT_PER_PS) * 10) / 10,
     rollingPowerHp:
-      Math.round((rollingPowerW / AERO_CONSTANTS.WATT_PER_HP) * 10) / 10,
+      Math.round((rollingPowerW / PHYSICS_CONSTANTS.WATT_PER_PS) * 10) / 10,
     totalRequiredPowerHp:
-      Math.round((totalPowerW / AERO_CONSTANTS.WATT_PER_HP) * 10) / 10,
+      Math.round((totalPowerW / PHYSICS_CONSTANTS.WATT_PER_PS) * 10) / 10,
   };
 }
 
 /**
- * Solves exact aerodynamic top speed `Vmax` (km/h) where
- * `(F_drag(v) + F_rr(v)) * v = P_wheel` using high-precision bisection.
- */
-function solveAerodynamicVmaxKmh(
-  wheelPowerW: number,
-  airDensity: number,
-  cd: number,
-  cl: number,
-  areaM2: number,
-  massKg: number,
-  crr: number,
-  windSpeedKmh: number
-): number {
-  const vWind = windSpeedKmh / 3.6;
-
-  const powerRequiredAtMs = (vCar: number) => {
-    const vRel = Math.max(0, vCar + vWind);
-    const q = 0.5 * airDensity * vRel * vRel;
-    const fDrag = q * cd * areaM2;
-    const fDown = q * cl * areaM2;
-    const crrEff = crr * (1 + AERO_CONSTANTS.ROLLING_SPEED_COEFF * vCar);
-    const fRr = crrEff * (massKg * AERO_CONSTANTS.GRAVITY_MS2 + fDown);
-    return (fDrag + fRr) * vCar;
-  };
-
-  let lo = 1; // m/s
-  let hi = 220; // m/s (~792 km/h upper bound)
-
-  for (let i = 0; i < 64; i++) {
-    const mid = (lo + hi) * 0.5;
-    if (powerRequiredAtMs(mid) < wheelPowerW) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
-  }
-
-  return Math.round(((lo + hi) * 0.5) * 3.6 * 10) / 10;
-}
-
-/**
- * Runs the full aerodynamic equilibrium & top speed analysis for a vehicle.
+ * Runs the full aerodynamic equilibrium & top speed analysis using unified `core.ts` physics.
  */
 export function runAeroSimulation(
   vehicle?: Partial<Vehicle> | null,
@@ -532,33 +312,38 @@ export function runAeroSimulation(
   );
 
   const enginePowerAtAltitudeHp = powerPs * altitudePowerFactor;
-  const wheelPowerHp = enginePowerAtAltitudeHp * drivetrainEfficiency;
-  const wheelPowerW = wheelPowerHp * AERO_CONSTANTS.WATT_PER_HP;
+  const enginePowerW = enginePowerAtAltitudeHp * PHYSICS_CONSTANTS.WATT_PER_PS;
 
-  const vmaxKmh = solveAerodynamicVmaxKmh(
-    wheelPowerW,
-    airDensityKgM3,
-    inputs.cd,
-    effectiveCl,
+  const vmaxKmh = solveAeroEquilibriumVmaxKmh({
+    enginePowerW,
+    baseEfficiency: drivetrainEfficiency,
+    airDensity: airDensityKgM3,
+    cd: inputs.cd,
+    cl: effectiveCl,
     frontalAreaM2,
     massKg,
-    crr,
-    inputs.windSpeedKmh
-  );
+    crr0: crr,
+    windMs: inputs.windSpeedKmh / 3.6,
+  });
 
-  // Baseline factory Vmax at sea level, zero wind, factory Cd & Cl
-  const factoryWheelPowerW =
-    powerPs * drivetrainEfficiency * AERO_CONSTANTS.WATT_PER_HP;
-  const factoryVmaxKmh = solveAerodynamicVmaxKmh(
-    factoryWheelPowerW,
-    AERO_CONSTANTS.SEA_LEVEL_AIR_DENSITY,
-    factoryCd,
-    baseCl,
+  const factoryVmaxKmh = solveAeroEquilibriumVmaxKmh({
+    enginePowerW: powerPs * PHYSICS_CONSTANTS.WATT_PER_PS,
+    baseEfficiency: drivetrainEfficiency,
+    airDensity: PHYSICS_CONSTANTS.AIR_DENSITY_SEA_LEVEL,
+    cd: factoryCd,
+    cl: baseCl,
     frontalAreaM2,
     massKg,
-    crr,
-    0
+    crr0: crr,
+    windMs: 0,
+  });
+
+  // Effective wheel power at Vmax / test speed
+  const effAtTest = computeEffectiveEfficiency(
+    drivetrainEfficiency,
+    inputs.testSpeedKmh / 3.6
   );
+  const wheelPowerHp = enginePowerAtAltitudeHp * effAtTest;
 
   const atTestSpeed = evaluateAtSpeed(
     inputs.testSpeedKmh,
@@ -575,13 +360,11 @@ export function runAeroSimulation(
   const powerUsagePct =
     Math.round((atTestSpeed.totalRequiredPowerHp / safeWheelHp) * 1000) / 10;
 
-  // Power distribution bar guaranteed to sum to exact 100.0%
   let aeroPowerPct: number;
   let rollingPowerPct: number;
   let reservePowerPct: number;
 
   if (atTestSpeed.totalRequiredPowerHp >= safeWheelHp) {
-    // At or above Vmax: zero reserve; split 100% between aero and rolling demand
     const denom = Math.max(0.1, atTestSpeed.totalRequiredPowerHp);
     rollingPowerPct = Math.round((atTestSpeed.rollingPowerHp / denom) * 1000) / 10;
     aeroPowerPct = Math.round(Math.max(0, 100 - rollingPowerPct) * 10) / 10;
@@ -594,10 +377,12 @@ export function runAeroSimulation(
       Math.round(Math.max(0, 100 - aeroPowerPct - rollingPowerPct) * 10) / 10;
   }
 
-  // Build power balance curve from 0 km/h to max(360, ceil(vmax + 30))
   const maxCurveSpeed = Math.min(
     420,
-    Math.max(340, Math.ceil((Math.max(vmaxKmh, inputs.testSpeedKmh) + 25) / 20) * 20)
+    Math.max(
+      340,
+      Math.ceil((Math.max(vmaxKmh, inputs.testSpeedKmh) + 25) / 20) * 20
+    )
   );
   const powerCurve: AeroPointMetrics[] = [];
   for (let s = 0; s <= maxCurveSpeed; s += 10) {

@@ -1,10 +1,14 @@
-import catalog from '../../../data/catalog.json';
 import type { Vehicle } from '@/types/vehicle';
 import { getEngineCurve, getTorqueAtRpm } from './dyno';
+import {
+  computeEffectiveEfficiency,
+  computeLongitudinalForces,
+  getCatalogDrivetrainProfile,
+  PHYSICS_CONSTANTS,
+  sanitizeVehiclePhysics,
+} from '@/lib/physics/core';
 
-const AIR_DENSITY = 1.225; // kg/m^3 at sea level (15°C)
-const GRAVITY = 9.81; // m/s^2
-const ROTATIONAL_INERTIA_FACTOR = 1.04; // Effective mass factor for wheels/drivetrain
+const GRAVITY = PHYSICS_CONSTANTS.GRAVITY_MS2;
 const QUARTER_MILE_METERS = 400; // 0-400m metric quarter mile
 
 export interface DrivetrainProfile {
@@ -96,61 +100,59 @@ export interface SimulationResult {
 }
 
 /**
- * Vehicle-specific realistic drivetrain & aero profiles loaded from single-source `data/catalog.json`.
- */
-const VEHICLE_PROFILES: Record<string, DrivetrainProfile> = Object.fromEntries(
-  catalog.vehicles
-    .filter((entry) => Boolean(entry.drivetrainProfile))
-    .map((entry) => [entry.slug, entry.drivetrainProfile as DrivetrainProfile])
-);
-
-/**
  * Returns the factory drivetrain & aero profile for a vehicle, or generates
- * a physically consistent default profile for newly added vehicles.
+ * a physically consistent default profile from `core.ts` for newly added vehicles
+ * (including everyday FWD hatchbacks/sedans).
  */
 export function getFactoryDrivetrainProfile(vehicle: Vehicle): DrivetrainProfile {
-  const known = VEHICLE_PROFILES[vehicle.slug];
+  const known = getCatalogDrivetrainProfile(vehicle?.slug);
   if (known) {
-    return { ...known, gearRatios: [...known.gearRatios] };
+    return known;
   }
 
+  const phys = sanitizeVehiclePhysics(vehicle);
   const curve = getEngineCurve(vehicle);
-  const drivetrain = vehicle.specs?.drivetrain ?? 'RWD';
+  const baseLaunchG =
+    phys.drivetrain === 'AWD' ? 1.08 : phys.drivetrain === 'FWD' ? 0.72 : 0.94;
   const maxTractionG =
-    drivetrain === 'AWD' ? 1.16 : drivetrain === 'FWD' ? 0.72 : 0.98;
+    Math.round(baseLaunchG * phys.tireProfile.launchGripFactor * 100) / 100;
 
   if (vehicle.specs?.fuel_type === 'electric') {
     return {
       gearRatios: [1.9, 1.0],
       finalDrive: 8.0,
       tireRadiusM: 0.355,
-      cd: 0.25,
-      frontalAreaM2: 2.3,
-      efficiency: 0.93,
-      crr: 0.011,
+      cd: phys.cd,
+      frontalAreaM2: phys.frontalAreaM2,
+      efficiency: phys.drivetrainEfficiency,
+      crr: phys.crr0,
       shiftTimeSec: 0.12,
       maxTractionG,
     };
   }
 
-  const defaultGears = [3.85, 2.45, 1.75, 1.35, 1.08, 0.9, 0.76];
-  const targetTopMs = (vehicle.specs?.top_speed_kmh || 300) / 3.6;
-  const tireRadiusM = 0.355;
+  const defaultGears =
+    phys.segment === 'hatchback' || phys.powerPs < 240
+      ? [3.77, 2.12, 1.36, 0.97, 0.78, 0.65]
+      : [3.85, 2.45, 1.75, 1.35, 1.08, 0.9, 0.76];
+  const targetTopMs = (phys.specTopSpeedKmh ?? (phys.powerPs < 220 ? 225 : 290)) / 3.6;
+  const tireRadiusM = phys.segment === 'hatchback' ? 0.316 : 0.348;
   const topGear = defaultGears[defaultGears.length - 1];
   const computedFinalDrive =
     (curve.redlineRpm * 2 * Math.PI * tireRadiusM) /
     (60 * targetTopMs * topGear);
-  const finalDrive = Math.round(Math.min(5.0, Math.max(2.6, computedFinalDrive)) * 100) / 100;
+  const finalDrive =
+    Math.round(Math.min(5.0, Math.max(2.6, computedFinalDrive)) * 100) / 100;
 
   return {
     gearRatios: defaultGears,
     finalDrive,
     tireRadiusM,
-    cd: 0.32,
-    frontalAreaM2: 2.18,
-    efficiency: drivetrain === 'AWD' ? 0.86 : 0.89,
-    crr: 0.013,
-    shiftTimeSec: 0.08,
+    cd: phys.cd,
+    frontalAreaM2: phys.frontalAreaM2,
+    efficiency: phys.drivetrainEfficiency,
+    crr: phys.crr0,
+    shiftTimeSec: phys.powerPs < 240 ? 0.18 : 0.09,
     maxTractionG,
   };
 }
@@ -178,7 +180,8 @@ function rpmFromSpeedMs(
 
 /**
  * Computes theoretical top speed across available gears, considering both
- * aerodynamic + rolling resistance equilibrium and top-gear redline limit.
+ * aerodynamic + speed-dependent rolling resistance equilibrium (shared with Aero)
+ * and top-gear redline limit.
  */
 function computeTheoreticalTopSpeed(
   vehicle: Vehicle,
@@ -186,13 +189,12 @@ function computeTheoreticalTopSpeed(
   finalDrive: number,
   massKg: number,
   cd: number,
+  cl: number,
   redlineRpm: number
 ): { topSpeedKmh: number; limiter: TopSpeedLimiter } {
-  const rollingForce = profile.crr * massKg * GRAVITY;
   let bestSpeedMs = 0;
   let limiter: TopSpeedLimiter = 'aero';
 
-  // Scan speed in 0.5 m/s increments up to 130 m/s (~468 km/h)
   const maxGearSpeedMs = speedMsFromRpm(
     redlineRpm,
     profile.gearRatios[profile.gearRatios.length - 1],
@@ -204,8 +206,15 @@ function computeTheoreticalTopSpeed(
 
   for (let v = 10; v <= scanLimitMs + 0.001; v += 0.25) {
     const clampedV = Math.min(v, scanLimitMs);
-    const dragForce = 0.5 * AIR_DENSITY * cd * profile.frontalAreaM2 * clampedV * clampedV;
-    const totalResist = dragForce + rollingForce;
+    const forces = computeLongitudinalForces({
+      speedMs: clampedV,
+      cd,
+      cl,
+      frontalAreaM2: profile.frontalAreaM2,
+      massKg,
+      crr0: profile.crr,
+    });
+    const eff = computeEffectiveEfficiency(profile.efficiency, clampedV);
 
     // Best available drive force at this speed across any gear below redline
     let maxDriveForce = 0;
@@ -213,15 +222,14 @@ function computeTheoreticalTopSpeed(
       const rpm = rpmFromSpeedMs(clampedV, ratio, finalDrive, profile.tireRadiusM);
       if (rpm <= redlineRpm) {
         const torque = getTorqueAtRpm(vehicle, rpm);
-        const fWheel =
-          (torque * ratio * finalDrive * profile.efficiency) / profile.tireRadiusM;
+        const fWheel = (torque * ratio * finalDrive * eff) / profile.tireRadiusM;
         if (fWheel > maxDriveForce) {
           maxDriveForce = fWheel;
         }
       }
     }
 
-    if (maxDriveForce >= totalResist) {
+    if (maxDriveForce >= forces.totalResistForceN) {
       bestSpeedMs = clampedV;
     } else if (clampedV > 25) {
       break;
@@ -278,6 +286,7 @@ export function runAccelerationSimulation(
   vehicle: Vehicle,
   overrides?: SimulationOverrides
 ): SimulationResult {
+  const phys = sanitizeVehiclePhysics(vehicle);
   const curve = getEngineCurve(vehicle);
   const profile = getFactoryDrivetrainProfile(vehicle);
   const isElectric = vehicle.specs?.fuel_type === 'electric';
@@ -285,10 +294,7 @@ export function runAccelerationSimulation(
   const finalDriveMultiplier = overrides?.finalDriveMultiplier ?? 1;
   const effectiveFinalDrive =
     Math.round(profile.finalDrive * finalDriveMultiplier * 100) / 100;
-  const effectiveMassKg = Math.max(
-    600,
-    overrides?.massKg ?? vehicle.specs?.weight_kg ?? 1500
-  );
+  const effectiveMassKg = Math.max(600, overrides?.massKg ?? phys.massKg);
   const effectiveCd = Math.max(0.18, overrides?.cd ?? profile.cd);
 
   const minShiftRpm = Math.round((curve.redlineRpm * 0.65) / 100) * 100;
@@ -369,12 +375,10 @@ export function runAccelerationSimulation(
     });
   }
 
-  // Time-stepped 1D longitudinal integration
+  // Time-stepped 1D longitudinal integration (shared core.ts forces & efficiency)
   const dt = 0.02;
   const maxTimeSec = Math.max(10, overrides?.maxTimeSec ?? 25);
-  const effectiveInertialMass = effectiveMassKg * ROTATIONAL_INERTIA_FACTOR;
   const maxTractionForce = effectiveMassKg * profile.maxTractionG * GRAVITY;
-  const rollingForce = profile.crr * effectiveMassKg * GRAVITY;
   const launchRpm = isElectric ? 0 : Math.min(curve.redlineRpm * 0.48, 3400);
 
   let t = 0;
@@ -443,17 +447,31 @@ export function runAccelerationSimulation(
         driveForce = 0;
       } else {
         const engineTorque = getTorqueAtRpm(vehicle, evalRpm);
+        const eff = computeEffectiveEfficiency(profile.efficiency, v);
         const wheelForce =
-          (engineTorque * ratio * effectiveFinalDrive * profile.efficiency) /
+          (engineTorque * ratio * effectiveFinalDrive * eff) /
           profile.tireRadiusM;
         driveForce = Math.min(wheelForce, maxTractionForce);
       }
     }
 
-    const dragForce =
-      0.5 * AIR_DENSITY * effectiveCd * profile.frontalAreaM2 * v * v;
-    const netForce = driveForce - dragForce - (v > 0.01 || driveForce > 0 ? rollingForce : 0);
-    const accelMs2 = netForce / effectiveInertialMass;
+    const forces = computeLongitudinalForces({
+      speedMs: v,
+      cd: effectiveCd,
+      cl: phys.baseCl,
+      frontalAreaM2: profile.frontalAreaM2,
+      massKg: effectiveMassKg,
+      crr0: profile.crr,
+    });
+    const activeRollingForce =
+      v > 0.01 || driveForce > 0
+        ? forces.rollingForceN || profile.crr * effectiveMassKg * GRAVITY
+        : 0;
+    const netForce = driveForce - forces.dragForceN - activeRollingForce;
+    // Gear-dependent rotational inertia (engine flywheel + gearbox scales with overall ratio)
+    const gearInertiaFactor =
+      1.04 + Math.min(0.11, ratio * effectiveFinalDrive * 0.0065);
+    const accelMs2 = netForce / (effectiveMassKg * gearInertiaFactor);
 
     // Sample every 0.1s (5 steps) plus t=0
     if (sampleCounter % 5 === 0) {
@@ -507,6 +525,7 @@ export function runAccelerationSimulation(
     effectiveFinalDrive,
     effectiveMassKg,
     effectiveCd,
+    phys.baseCl,
     curve.redlineRpm
   );
 

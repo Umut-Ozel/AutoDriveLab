@@ -67,6 +67,7 @@ export function AeroClient({
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const [visualTab, setVisualTab] = useState<MainVisualTab>('tunnel');
   const [narrowPanel, setNarrowPanel] = useState<NarrowDesktopPanel>('visual');
+  const [pinnedToVmax, setPinnedToVmax] = useState(false);
 
   useEffect(() => {
     setSelectedSlug(initialSlug);
@@ -127,20 +128,43 @@ export function AeroClient({
     activeInputs.windSpeedKmh !== 0 ||
     activeInputs.altitudeM !== 0;
 
-  const liveResult = useMemo(
+  // Solve Vmax first for current aero/wind/altitude so Vmax-pinned speed tracks live changes
+  const baseResult = useMemo(
     () => runAeroSimulation(vehicle, activeInputs),
     [vehicle, activeInputs]
   );
 
+  const effectiveSpeedKmh = pinnedToVmax
+    ? Math.min(380, Math.max(60, Math.round(baseResult.vmaxKmh)))
+    : activeInputs.testSpeedKmh;
+
+  const liveResult = useMemo(
+    () =>
+      pinnedToVmax && Math.abs(effectiveSpeedKmh - activeInputs.testSpeedKmh) > 0.1
+        ? runAeroSimulation(vehicle, {
+            ...activeInputs,
+            testSpeedKmh: effectiveSpeedKmh,
+          })
+        : baseResult,
+    [pinnedToVmax, effectiveSpeedKmh, activeInputs, vehicle, baseResult]
+  );
+
+  const isAtVmax =
+    pinnedToVmax || Math.abs(effectiveSpeedKmh - liveResult.vmaxKmh) <= 0.6;
+
   const handleVehicleChange = (nextSlug: string) => {
     setSelectedSlug(nextSlug);
     setOverrides(null);
+    setPinnedToVmax(false);
     const params = new URLSearchParams();
     params.set('vehicle', nextSlug);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const handleReset = () => setOverrides(null);
+  const handleReset = () => {
+    setOverrides(null);
+    setPinnedToVmax(false);
+  };
 
   const formatNum = (val: number, decimals = 1) =>
     val.toLocaleString(numLocale, {
@@ -179,7 +203,7 @@ export function AeroClient({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-silver">
-              {aDict.analysis.powerSplit} ({Math.round(activeInputs.testSpeedKmh)} {dict.units.kmh})
+              {aDict.analysis.powerSplit} ({Math.round(effectiveSpeedKmh)} {dict.units.kmh})
             </p>
             <span className="telemetry-num font-mono text-[10px] text-white">
               {liveResult.wheelPowerHp} {hpUnit}
@@ -234,7 +258,8 @@ export function AeroClient({
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg border border-silver/15 bg-carbon/60 px-2.5 py-2">
               <p className="truncate font-mono text-[9px] uppercase tracking-wider text-silver">
-                {aDict.analysis.airDensity}
+                {aDict.analysis.airDensity.replace('(ρ)', '').trim()}{' '}
+                <span className="normal-case">(ρ)</span>
               </p>
               <p className="telemetry-num mt-0.5 font-mono text-xs font-semibold text-white">
                 {liveResult.airDensityKgM3.toFixed(3)}
@@ -435,7 +460,7 @@ export function AeroClient({
                   {aDict.controls.testSpeed}
                 </label>
                 <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
-                  {Math.round(activeInputs.testSpeedKmh)} {dict.units.kmh}
+                  {Math.round(effectiveSpeedKmh)} {dict.units.kmh}
                 </span>
               </div>
               <input
@@ -444,10 +469,11 @@ export function AeroClient({
                 min={60}
                 max={380}
                 step={2}
-                value={activeInputs.testSpeedKmh}
-                onChange={(e) =>
-                  updateInput({ testSpeedKmh: Number(e.target.value) })
-                }
+                value={effectiveSpeedKmh}
+                onChange={(e) => {
+                  setPinnedToVmax(false);
+                  updateInput({ testSpeedKmh: Number(e.target.value) });
+                }}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
               />
               <div className="flex items-center gap-1">
@@ -455,9 +481,12 @@ export function AeroClient({
                   <button
                     key={spd}
                     type="button"
-                    onClick={() => updateInput({ testSpeedKmh: spd })}
+                    onClick={() => {
+                      setPinnedToVmax(false);
+                      updateInput({ testSpeedKmh: spd });
+                    }}
                     className={`flex-1 rounded py-0.5 font-mono text-[10px] font-medium transition-colors ${
-                      Math.round(activeInputs.testSpeedKmh) === spd
+                      !pinnedToVmax && Math.round(effectiveSpeedKmh) === spd
                         ? 'bg-racing text-white'
                         : 'border border-silver/15 bg-carbon text-silver hover:text-white'
                     }`}
@@ -467,13 +496,14 @@ export function AeroClient({
                 ))}
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    setPinnedToVmax(true);
                     updateInput({
                       testSpeedKmh: Math.min(380, Math.max(60, Math.round(liveResult.vmaxKmh))),
-                    })
-                  }
+                    });
+                  }}
                   className={`flex-1 rounded py-0.5 font-mono text-[10px] font-semibold transition-colors ${
-                    Math.abs(activeInputs.testSpeedKmh - liveResult.vmaxKmh) <= 1.5
+                    isAtVmax
                       ? 'bg-sky-500 text-carbon'
                       : 'border border-sky-400/35 bg-carbon text-sky-300 hover:bg-sky-400/15'
                   }`}
@@ -648,7 +678,7 @@ export function AeroClient({
             </div>
             <p className="telemetry-num mt-1 truncate font-mono text-[10px] text-racing">
               {formatNum(liveResult.atTestSpeed.aeroPowerHp, 1)} {hpUnit} @{' '}
-              {Math.round(activeInputs.testSpeedKmh)} {dict.units.kmh}
+              {Math.round(effectiveSpeedKmh)} {dict.units.kmh}
             </p>
           </div>
 

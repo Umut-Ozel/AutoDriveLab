@@ -11,7 +11,8 @@
     "sync:vehicles": "tsx scripts/sync-vehicles.ts",
     "sync:media": "tsx scripts/sync-media.ts",
     "verify:braking": "tsx scripts/verify-braking.ts",
-    "verify:aero": "tsx scripts/verify-aero.ts"
+    "verify:aero": "tsx scripts/verify-aero.ts",
+    "verify:physics": "tsx scripts/verify-physics.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

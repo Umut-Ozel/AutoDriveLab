@@ -23,8 +23,8 @@ import {
   computeReferenceStops,
   getDefaultBrakingInputs,
   getFactoryBrakeType,
+  getSurfaceMuPresetsForVehicle,
   runBrakingSimulation,
-  SURFACE_MU_PRESETS,
   type BrakeSystemType,
   type BrakingInputs,
   type SurfacePreset,
@@ -67,6 +67,10 @@ export function BrakingClient({
   );
 
   const defaults = useMemo(() => getDefaultBrakingInputs(vehicle), [vehicle]);
+  const surfacePresets = useMemo(
+    () => getSurfaceMuPresetsForVehicle(vehicle),
+    [vehicle]
+  );
   const factoryBrakeType = useMemo(
     () => getFactoryBrakeType(vehicle),
     [vehicle]
@@ -157,11 +161,11 @@ export function BrakingClient({
   const distDeltaImproved = distDiff < 0;
 
   const activeSurfacePreset: SurfacePreset | null =
-    Math.abs(activeInputs.surfaceMu - SURFACE_MU_PRESETS.dry) < 0.015
+    Math.abs(activeInputs.surfaceMu - surfacePresets.dry) < 0.015
       ? 'dry'
-      : Math.abs(activeInputs.surfaceMu - SURFACE_MU_PRESETS.wet) < 0.015
+      : Math.abs(activeInputs.surfaceMu - surfacePresets.wet) < 0.015
         ? 'wet'
-        : Math.abs(activeInputs.surfaceMu - SURFACE_MU_PRESETS.snow) < 0.015
+        : Math.abs(activeInputs.surfaceMu - surfacePresets.snow) < 0.015
           ? 'snow'
           : null;
 
@@ -529,7 +533,7 @@ export function BrakingClient({
                     type="button"
                     onClick={() =>
                       updateInput({
-                        surfaceMu: SURFACE_MU_PRESETS[preset.key],
+                        surfaceMu: surfacePresets[preset.key],
                       })
                     }
                     className={`flex-1 rounded py-0.5 font-mono text-[10px] font-medium transition-colors ${
