@@ -68,11 +68,13 @@ export function DragStripModule({
   locale,
   dict,
   compact = false,
+  initialDistance = 400,
+  onDistanceChange,
 }: SimulationModuleProps) {
   const dragDict = dict.simulationLab.drag;
   const numLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
 
-  const [distance, setDistance] = useState<RaceDistance>(400);
+  const [distance, setDistance] = useState<RaceDistance>(initialDistance);
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
   const [status, setStatus] = useState<RaceStatus>('ready');
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -334,7 +336,10 @@ export function DragStripModule({
               <button
                 key={dist}
                 type="button"
-                onClick={() => setDistance(dist)}
+                onClick={() => {
+                  setDistance(dist);
+                  onDistanceChange?.(dist);
+                }}
                 className={`rounded px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                   distance === dist
                     ? 'bg-racing text-white'

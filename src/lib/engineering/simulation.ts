@@ -117,10 +117,19 @@ export function getFactoryDrivetrainProfile(vehicle: Vehicle): DrivetrainProfile
   const maxTractionG =
     Math.round(baseLaunchG * phys.tireProfile.launchGripFactor * 100) / 100;
 
-  if (vehicle.specs?.fuel_type === 'electric') {
+  const customGearCount = vehicle?.specs?.customPhysics?.gearCount;
+  const customFinalDrive = vehicle?.specs?.customPhysics?.finalDrive;
+
+  if (vehicle.specs?.fuel_type === 'electric' && (!customGearCount || customGearCount <= 2)) {
+    const evGears = customGearCount === 1 ? [1.0] : [1.9, 1.0];
     return {
-      gearRatios: [1.9, 1.0],
-      finalDrive: 8.0,
+      gearRatios: evGears,
+      finalDrive:
+        typeof customFinalDrive === 'number' &&
+        Number.isFinite(customFinalDrive) &&
+        customFinalDrive > 0
+          ? Math.round(Math.min(12, Math.max(2.0, customFinalDrive)) * 100) / 100
+          : 8.0,
       tireRadiusM: 0.355,
       cd: phys.cd,
       frontalAreaM2: phys.frontalAreaM2,
@@ -131,10 +140,20 @@ export function getFactoryDrivetrainProfile(vehicle: Vehicle): DrivetrainProfile
     };
   }
 
+  const gearRatioPresets: Record<number, number[]> = {
+    5: [3.35, 2.02, 1.38, 1.0, 0.77],
+    6: [3.77, 2.18, 1.48, 1.09, 0.85, 0.68],
+    7: [3.85, 2.45, 1.75, 1.35, 1.08, 0.88, 0.73],
+    8: [4.71, 3.14, 2.11, 1.67, 1.29, 1.0, 0.84, 0.67],
+    9: [5.35, 3.24, 2.25, 1.64, 1.21, 1.0, 0.86, 0.72, 0.6],
+  };
+
   const defaultGears =
-    phys.segment === 'hatchback' || phys.powerPs < 240
-      ? [3.77, 2.12, 1.36, 0.97, 0.78, 0.65]
-      : [3.85, 2.45, 1.75, 1.35, 1.08, 0.9, 0.76];
+    typeof customGearCount === 'number' && gearRatioPresets[Math.round(customGearCount)]
+      ? [...gearRatioPresets[Math.round(customGearCount)]]
+      : phys.segment === 'hatchback' || phys.powerPs < 240
+        ? [3.77, 2.12, 1.36, 0.97, 0.78, 0.65]
+        : [3.85, 2.45, 1.75, 1.35, 1.08, 0.9, 0.76];
   const targetTopMs = (phys.specTopSpeedKmh ?? (phys.powerPs < 220 ? 225 : 290)) / 3.6;
   const tireRadiusM = phys.segment === 'hatchback' ? 0.316 : 0.348;
   const topGear = defaultGears[defaultGears.length - 1];
@@ -142,7 +161,11 @@ export function getFactoryDrivetrainProfile(vehicle: Vehicle): DrivetrainProfile
     (curve.redlineRpm * 2 * Math.PI * tireRadiusM) /
     (60 * targetTopMs * topGear);
   const finalDrive =
-    Math.round(Math.min(5.0, Math.max(2.6, computedFinalDrive)) * 100) / 100;
+    typeof customFinalDrive === 'number' &&
+    Number.isFinite(customFinalDrive) &&
+    customFinalDrive > 0
+      ? Math.round(Math.min(6.0, Math.max(2.2, customFinalDrive)) * 100) / 100
+      : Math.round(Math.min(5.0, Math.max(2.6, computedFinalDrive)) * 100) / 100;
 
   return {
     gearRatios: defaultGears,

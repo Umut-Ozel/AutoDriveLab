@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Activity, ArrowLeft } from 'lucide-react';
 import { i18n, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { vehicleRepository } from '@/lib/repositories';
@@ -36,7 +34,13 @@ export default async function DragSimulatorPage({
   searchParams,
 }: {
   params: Promise<{ lang: string }>;
-  searchParams: Promise<{ a?: string | string[]; b?: string | string[] }>;
+  searchParams: Promise<{
+    a?: string | string[];
+    b?: string | string[];
+    cva?: string | string[];
+    cvb?: string | string[];
+    dist?: string | string[];
+  }>;
 }) {
   const { lang } = await params;
 
@@ -62,10 +66,12 @@ export default async function DragSimulatorPage({
   const paramB = getQueryParam(resolvedSearchParams.b);
 
   const initialSlugA =
-    paramA && validSlugs.has(paramA) ? paramA : defaultPool[0].slug;
+    paramA && (validSlugs.has(paramA) || paramA.startsWith('custom-'))
+      ? paramA
+      : defaultPool[0].slug;
 
   let initialSlugB: string;
-  if (paramB && validSlugs.has(paramB)) {
+  if (paramB && (validSlugs.has(paramB) || paramB.startsWith('custom-'))) {
     initialSlugB = paramB;
   } else {
     const fallbackB =
@@ -77,38 +83,19 @@ export default async function DragSimulatorPage({
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:flex lg:h-[calc(100dvh-65px)] lg:flex-col lg:overflow-hidden lg:py-3">
-      {/* Compact Cockpit Header Bar (identical to /simulator/acceleration) */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-silver/15 pb-3 lg:mb-3 lg:shrink-0 lg:pb-2.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <Link
-            href={`/${lang}/simulator`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-silver/20 bg-anthracite px-3 py-1.5 font-mono text-[11px] font-medium tracking-wide text-white transition-colors hover:border-silver/40 hover:bg-anthracite/80"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 text-silver" />
-            {dict.simulator.backToHub}
-          </Link>
-
-          <h1 className="truncate text-lg font-semibold tracking-tight text-white sm:text-xl">
-            {dict.simulator.dragPage.title}
-          </h1>
-        </div>
-
-        <span className="hidden items-center gap-1.5 rounded border border-silver/20 bg-anthracite px-2.5 py-1 font-mono text-[10px] font-medium text-silver sm:inline-flex">
-          <Activity className="h-3 w-3 text-racing" />
-          {dict.simulator.physicsBadge}
-        </span>
-      </div>
-
-      {/* Single-Screen Cockpit Workspace on lg+, Natural Vertical Flow on < lg */}
-      <div className="lg:min-h-0 lg:flex-1">
-        <DragSimulatorClient
-          vehicles={vehicles}
-          initialSlugA={initialSlugA}
-          initialSlugB={initialSlugB}
-          locale={lang}
-          compareDict={dict.compare}
-        />
-      </div>
+      <DragSimulatorClient
+        vehicles={vehicles}
+        initialSlugA={initialSlugA}
+        initialSlugB={initialSlugB}
+        initialShareParams={{
+          cva: getQueryParam(resolvedSearchParams.cva),
+          cvb: getQueryParam(resolvedSearchParams.cvb),
+          dist: getQueryParam(resolvedSearchParams.dist),
+        }}
+        locale={lang}
+        compareDict={dict.compare}
+        simulatorDict={dict.simulator}
+      />
     </div>
   );
 }

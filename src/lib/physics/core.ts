@@ -181,6 +181,18 @@ export function clamp(val: number, min: number, max: number): number {
 }
 
 export function inferVehicleSegment(vehicle?: Partial<Vehicle> | null): VehicleSegment {
+  const customSeg = vehicle?.specs?.customPhysics?.segment;
+  if (
+    customSeg === 'hatchback' ||
+    customSeg === 'sedan' ||
+    customSeg === 'wagon' ||
+    customSeg === 'suv' ||
+    customSeg === 'coupe' ||
+    customSeg === 'supercar'
+  ) {
+    return customSeg;
+  }
+
   const slug = (vehicle?.slug ?? '').toLowerCase();
   const model = `${vehicle?.model ?? ''} ${vehicle?.trim ?? ''}`.toLowerCase();
 
@@ -214,6 +226,15 @@ const SEMI_SLICK_SLUGS = new Set([
 ]);
 
 export function inferTireClass(vehicle?: Partial<Vehicle> | null): TireClass {
+  const customTire = vehicle?.specs?.customPhysics?.tireClass;
+  if (
+    customTire === 'standard' ||
+    customTire === 'uhp' ||
+    customTire === 'semi_slick'
+  ) {
+    return customTire;
+  }
+
   const slug = (vehicle?.slug ?? '').toLowerCase();
   if (SEMI_SLICK_SLUGS.has(slug)) {
     return 'semi_slick';
@@ -249,6 +270,11 @@ const FACTORY_CCB_SLUGS = new Set([
 export function inferFactoryBrakeType(
   vehicle?: Partial<Vehicle> | null
 ): BrakeSystemType {
+  const customBrake = vehicle?.specs?.customPhysics?.brakeType;
+  if (customBrake === 'steel' || customBrake === 'ccb') {
+    return customBrake;
+  }
+
   const slug = (vehicle?.slug ?? '').toLowerCase();
   if (FACTORY_CCB_SLUGS.has(slug) || vehicle?.body_type === 'supercar') {
     return 'ccb';
@@ -417,29 +443,42 @@ export function sanitizeVehiclePhysics(
 
   // Aspiration
   let aspiration: AspirationType = 'turbo_hybrid';
-  try {
-    if (vehicle?.specs) {
-      const arch = detectEngineArchetype(vehicle as Vehicle);
-      aspiration =
-        arch === 'electric'
-          ? 'electric'
-          : arch === 'na_high_rev'
-            ? 'na'
-            : 'turbo_hybrid';
+  const customAsp = vehicle?.specs?.customPhysics?.aspiration;
+  if (
+    customAsp === 'na' ||
+    customAsp === 'turbo_hybrid' ||
+    customAsp === 'electric'
+  ) {
+    aspiration = customAsp;
+  } else {
+    try {
+      if (vehicle?.specs) {
+        const arch = detectEngineArchetype(vehicle as Vehicle);
+        aspiration =
+          arch === 'electric'
+            ? 'electric'
+            : arch === 'na_high_rev'
+              ? 'na'
+              : 'turbo_hybrid';
+      }
+    } catch {
+      aspiration = 'turbo_hybrid';
     }
-  } catch {
-    aspiration = 'turbo_hybrid';
   }
 
-  // Cd
-  const rawCd = finitePositive(catProfile?.cd);
+  // Cd (custom override -> catalog -> segment default)
+  const rawCustomCd = finitePositive(vehicle?.specs?.customPhysics?.cd);
+  const rawCd = rawCustomCd ?? finitePositive(catProfile?.cd);
   const cd = rawCd !== null ? clamp(rawCd, 0.18, 0.6) : segDef.cd;
   if (rawCd === null) {
     usedFallbackFields.push('cd');
   }
 
   // Frontal Area (m^2)
-  const rawArea = finitePositive(catProfile?.frontalAreaM2);
+  const rawCustomArea = finitePositive(
+    vehicle?.specs?.customPhysics?.frontalAreaM2
+  );
+  const rawArea = rawCustomArea ?? finitePositive(catProfile?.frontalAreaM2);
   const frontalAreaM2 =
     rawArea !== null ? clamp(rawArea, 1.6, 3.2) : segDef.frontalAreaM2;
   if (rawArea === null) {

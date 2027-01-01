@@ -24,16 +24,16 @@ const CAMERA_TARGETS: Record<
 };
 
 /**
- * Generates an extruded sleek side-profile silhouette matching vehicle bodyType & dimensions.
+ * Generates an extruded sleek side-profile silhouette matching all 6 vehicle segments.
  */
 function buildBodyShape(
   length: number,
   height: number,
-  bodyType: AeroResult['bodyType']
+  segment: AeroResult['segment']
 ): THREE.Shape {
   const halfL = length * 0.5;
   const floorY = 0.22;
-  const beltY = bodyType === 'suv' ? height * 0.58 : height * 0.52;
+  const beltY = segment === 'suv' ? height * 0.58 : height * 0.52;
   const roofY = height;
 
   const s = new THREE.Shape();
@@ -41,19 +41,33 @@ function buildBodyShape(
   s.moveTo(-halfL, floorY + 0.05);
   s.lineTo(-halfL + 0.14, floorY + 0.28);
 
-  if (bodyType === 'supercar') {
+  if (segment === 'supercar') {
     s.lineTo(-halfL * 0.42, beltY * 0.92);
     s.lineTo(-halfL * 0.04, roofY);
     s.lineTo(halfL * 0.35, roofY * 0.94);
     s.lineTo(halfL * 0.88, beltY * 1.05);
     s.lineTo(halfL, beltY * 0.84);
-  } else if (bodyType === 'suv') {
+  } else if (segment === 'suv') {
     s.lineTo(-halfL * 0.48, beltY * 0.98);
     s.lineTo(-halfL * 0.18, roofY);
     s.lineTo(halfL * 0.72, roofY * 0.97);
     s.lineTo(halfL * 0.96, beltY * 1.02);
     s.lineTo(halfL, floorY + 0.2);
-  } else if (bodyType === 'sedan') {
+  } else if (segment === 'hatchback') {
+    // Compact hatchback with steep rear hatch
+    s.lineTo(-halfL * 0.48, beltY * 0.96);
+    s.lineTo(-halfL * 0.12, roofY);
+    s.lineTo(halfL * 0.62, roofY * 0.97);
+    s.lineTo(halfL * 0.94, beltY * 0.96);
+    s.lineTo(halfL, floorY + 0.18);
+  } else if (segment === 'wagon') {
+    // Long-roof performance wagon / Avant / Touring
+    s.lineTo(-halfL * 0.45, beltY * 0.95);
+    s.lineTo(-halfL * 0.14, roofY);
+    s.lineTo(halfL * 0.68, roofY * 0.96);
+    s.lineTo(halfL * 0.95, beltY * 0.98);
+    s.lineTo(halfL, floorY + 0.18);
+  } else if (segment === 'sedan') {
     s.lineTo(-halfL * 0.46, beltY * 0.95);
     s.lineTo(-halfL * 0.12, roofY);
     s.lineTo(halfL * 0.36, roofY * 0.98);
@@ -83,7 +97,7 @@ function profileHeightAtX(
   x: number,
   halfL: number,
   height: number,
-  bodyType: AeroResult['bodyType']
+  segment: AeroResult['segment']
 ): number {
   if (x < -halfL - 0.45 || x > halfL + 0.35) {
     return 0;
@@ -96,11 +110,11 @@ function profileHeightAtX(
     return Math.max(0, (1 - (u - 1) / 0.25) * height * 0.45);
   }
 
-  if (bodyType === 'suv') {
+  if (segment === 'suv' || segment === 'wagon' || segment === 'hatchback') {
     if (u < 0.28) return height * (0.3 + (u / 0.28) * 0.32);
     if (u < 0.42) return height * (0.62 + ((u - 0.28) / 0.14) * 0.38);
-    if (u < 0.88) return height * 1.0;
-    return height * (1.0 - ((u - 0.88) / 0.12) * 0.35);
+    if (u < 0.86) return height * 1.0;
+    return height * (1.0 - ((u - 0.86) / 0.14) * 0.38);
   }
 
   // Smooth aerodynamic coupe / supercar / sedan canopy curve
@@ -141,8 +155,8 @@ export function AeroTunnel3D({
     liveRef.current.playing = playing;
   }, [playing]);
 
-  // Rebuild car chassis only when vehicle shape / dimensions change
-  const chassisKey = `${result.bodyType}-${result.dimensionsMm.length}-${result.dimensionsMm.width}-${result.dimensionsMm.height}-${result.dimensionsMm.wheelbase}`;
+  // Rebuild car chassis only when vehicle segment / dimensions change
+  const chassisKey = `${result.segment}-${result.dimensionsMm.length}-${result.dimensionsMm.width}-${result.dimensionsMm.height}-${result.dimensionsMm.wheelbase}`;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -251,7 +265,7 @@ export function AeroTunnel3D({
     }
 
     // --- 2. Procedural 3D Wireframe + Translucent Dark Vehicle Chassis ---
-    const { dimensionsMm, bodyType } = liveRef.current.result;
+    const { dimensionsMm, segment } = liveRef.current.result;
     const scale = 1 / 1000; // mm -> meters
     const carLen = dimensionsMm.length * scale;
     const carWid = dimensionsMm.width * scale;
@@ -263,7 +277,7 @@ export function AeroTunnel3D({
     const carGroup = new THREE.Group();
     scene.add(carGroup);
 
-    const bodyShape = buildBodyShape(carLen, carHgt, bodyType);
+    const bodyShape = buildBodyShape(carLen, carHgt, segment);
     const bodyDepth = carWid * 0.92;
     const bodyGeo = trackGeo(
       new THREE.ExtrudeGeometry(bodyShape, {
@@ -574,7 +588,7 @@ export function AeroTunnel3D({
           const x = xStart + u * (xEnd - xStart);
 
           // Deflect vertically over car body & wing
-          const bodyTop = profileHeightAtX(x, halfL, carHgt, bodyType);
+          const bodyTop = profileHeightAtX(x, halfL, carHgt, segment);
           const zAtten = Math.max(0, 1 - Math.abs(sl.zBase) / (halfW * 1.15));
           const clearance = bodyTop > 0 ? bodyTop + 0.12 + (sl.yBase - 0.25) * 0.42 : sl.yBase;
           let y = sl.yBase + (clearance - sl.yBase) * zAtten;

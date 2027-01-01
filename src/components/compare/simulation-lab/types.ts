@@ -23,6 +23,10 @@ export interface SimulationModuleProps {
   dict: Dictionary['compare'];
   /** Compact single-viewport cockpit layout (used in `/simulator/drag`) */
   compact?: boolean;
+  /** Optional initial track distance (400m or 1000m) */
+  initialDistance?: 400 | 1000;
+  /** Optional callback when user switches track distance */
+  onDistanceChange?: (distance: 400 | 1000) => void;
 }
 
 export interface SimulationModuleDefinition {

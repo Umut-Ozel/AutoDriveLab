@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Gauge,
   LineChart,
+  Pencil,
   RotateCcw,
   Sliders,
   Wind,
@@ -27,8 +28,19 @@ import {
   type AeroInputs,
   type AeroPackage,
 } from '@/lib/physics/aero';
+import {
+  decodeCustomDraft,
+  encodeCustomDraft,
+  useCustomVehicles,
+  type CustomVehicleDraft,
+} from '@/lib/custom-vehicles';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { AeroCharts } from './AeroCharts';
+import { AeroAssumptionsButton } from './AeroAssumptionsButton';
+import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
+import { ShareTelemetryMenu } from './ShareTelemetryMenu';
+import { CustomVehicleModal } from './CustomVehicleModal';
+import { VehicleSelectOptions } from './VehicleSelectOptions';
 
 const AeroTunnel3D = dynamic(
   () => import('./AeroTunnel3D').then((m) => m.AeroTunnel3D),
@@ -42,9 +54,19 @@ const AeroTunnel3D = dynamic(
   }
 );
 
+interface AeroShareParams {
+  cv?: string;
+  spd?: string;
+  pkg?: string;
+  cd?: string;
+  wind?: string;
+  alt?: string;
+}
+
 interface AeroClientProps {
   vehicles: VehicleWithBrand[];
   initialSlug: string;
+  initialShareParams?: AeroShareParams;
   locale: Locale;
   dict: Dictionary['simulator'];
 }
@@ -52,9 +74,23 @@ interface AeroClientProps {
 type MainVisualTab = 'tunnel' | 'chart';
 type NarrowDesktopPanel = 'visual' | 'analysis';
 
+function parseNum(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseAeroPackage(raw: string | undefined): AeroPackage | null {
+  if (raw === 'low_drag' || raw === 'factory' || raw === 'high_downforce') {
+    return raw;
+  }
+  return null;
+}
+
 export function AeroClient({
-  vehicles,
+  vehicles: catalogVehicles,
   initialSlug,
+  initialShareParams,
   locale,
   dict,
 }: AeroClientProps) {
@@ -64,25 +100,83 @@ export function AeroClient({
   const numLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
   const hpUnit = locale === 'tr' ? 'BG' : 'HP';
 
-  const [selectedSlug, setSelectedSlug] = useState(initialSlug);
+  const urlSharedDraft = useMemo(
+    () => decodeCustomDraft(initialShareParams?.cv),
+    [initialShareParams?.cv]
+  );
+
+  const {
+    savedDrafts,
+    mergedDrafts,
+    customVehicles,
+    allVehicles,
+    upsertDraft,
+    deleteDraft,
+  } = useCustomVehicles(
+    catalogVehicles,
+    useMemo(() => (urlSharedDraft ? [urlSharedDraft] : []), [urlSharedDraft])
+  );
+
+  const [selectedSlug, setSelectedSlug] = useState(
+    urlSharedDraft ? `custom-${urlSharedDraft.id}` : initialSlug
+  );
   const [visualTab, setVisualTab] = useState<MainVisualTab>('tunnel');
   const [narrowPanel, setNarrowPanel] = useState<NarrowDesktopPanel>('visual');
-  const [pinnedToVmax, setPinnedToVmax] = useState(false);
+  const [pinnedToVmax, setPinnedToVmax] = useState(
+    initialShareParams?.spd === 'vmax'
+  );
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [editingDraft, setEditingDraft] = useState<CustomVehicleDraft | null>(
+    null
+  );
 
   useEffect(() => {
-    setSelectedSlug(initialSlug);
-  }, [initialSlug]);
+    if (!urlSharedDraft) {
+      setSelectedSlug(initialSlug);
+    }
+  }, [initialSlug, urlSharedDraft]);
 
   const vehicle = useMemo(
-    () => vehicles.find((v) => v.slug === selectedSlug) ?? vehicles[0],
-    [vehicles, selectedSlug]
+    () => allVehicles.find((v) => v.slug === selectedSlug) ?? allVehicles[0],
+    [allVehicles, selectedSlug]
+  );
+
+  const activeCustomDraft = useMemo(
+    () =>
+      vehicle.isCustom
+        ? mergedDrafts.find((d) => `custom-${d.id}` === vehicle.slug) ?? null
+        : null,
+    [vehicle, mergedDrafts]
   );
 
   const defaults = useMemo(() => getDefaultAeroInputs(vehicle), [vehicle]);
 
   const [overrides, setOverrides] = useState<
     ({ slug: string } & AeroInputs) | null
-  >(null);
+  >(() => {
+    const spd = parseNum(initialShareParams?.spd);
+    const pkg = parseAeroPackage(initialShareParams?.pkg);
+    const cd = parseNum(initialShareParams?.cd);
+    const wind = parseNum(initialShareParams?.wind);
+    const alt = parseNum(initialShareParams?.alt);
+    if (
+      spd === null &&
+      pkg === null &&
+      cd === null &&
+      wind === null &&
+      alt === null
+    ) {
+      return null;
+    }
+    return {
+      slug: vehicle.slug,
+      testSpeedKmh: spd ?? defaults.testSpeedKmh,
+      aeroPackage: pkg ?? defaults.aeroPackage,
+      cd: cd ?? defaults.cd,
+      windSpeedKmh: wind ?? defaults.windSpeedKmh,
+      altitudeM: alt ?? defaults.altitudeM,
+    };
+  });
 
   const activeInputs: AeroInputs = useMemo(() => {
     if (overrides && overrides.slug === vehicle.slug) {
@@ -166,6 +260,22 @@ export function AeroClient({
     setPinnedToVmax(false);
   };
 
+  const handleSaveCustom = (draft: CustomVehicleDraft) => {
+    const created = upsertDraft(draft);
+    setSelectedSlug(created.slug);
+    setOverrides(null);
+    setPinnedToVmax(false);
+  };
+
+  const handleDeleteCustom = (id: string) => {
+    deleteDraft(id);
+    if (selectedSlug === `custom-${id}`) {
+      setSelectedSlug(catalogVehicles[0].slug);
+      setOverrides(null);
+      setPinnedToVmax(false);
+    }
+  };
+
   const formatNum = (val: number, decimals = 1) =>
     val.toLocaleString(numLocale, {
       minimumFractionDigits: decimals,
@@ -182,6 +292,85 @@ export function AeroClient({
       : activeInputs.windSpeedKmh < 0
         ? aDict.controls.tailwind
         : aDict.controls.calm;
+
+  const packageLabel =
+    activeInputs.aeroPackage === 'low_drag'
+      ? aDict.controls.lowDrag
+      : activeInputs.aeroPackage === 'high_downforce'
+        ? aDict.controls.highDownforce
+        : aDict.controls.factory;
+
+  const displayTitle = vehicle.isCustom
+    ? vehicle.model
+    : `${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`.trim();
+
+  const buildShareUrl = () => {
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://autodrivelab.vercel.app';
+    const params = new URLSearchParams();
+    params.set('vehicle', vehicle.slug);
+    if (activeCustomDraft) {
+      params.set('cv', encodeCustomDraft(activeCustomDraft));
+    }
+    params.set('spd', pinnedToVmax ? 'vmax' : String(Math.round(effectiveSpeedKmh)));
+    if (activeInputs.aeroPackage !== 'factory') {
+      params.set('pkg', activeInputs.aeroPackage);
+    }
+    if (Math.abs(activeInputs.cd - defaults.cd) > 0.002) {
+      params.set('cd', activeInputs.cd.toFixed(2));
+    }
+    if (activeInputs.windSpeedKmh !== 0) {
+      params.set('wind', String(activeInputs.windSpeedKmh));
+    }
+    if (activeInputs.altitudeM !== 0) {
+      params.set('alt', String(activeInputs.altitudeM));
+    }
+    return `${origin}${pathname}?${params.toString()}`;
+  };
+
+  const buildCardPayload = () => ({
+    filename: `autodrivelab-aero-${vehicle.slug}.png`,
+    moduleTitle: aDict.title,
+    vehicleTitle: displayTitle,
+    vehicleSubtitle: `Cd ${liveResult.effectiveCd.toFixed(2)} · A ${liveResult.frontalAreaM2.toFixed(2)} m² · Cd·A ${liveResult.cdAreaM2.toFixed(2)} m² · ${vehicle.horsepower} ${hpUnit}`,
+    kpis: [
+      {
+        label: aDict.kpi.topSpeed,
+        value: `${formatNum(liveResult.vmaxKmh, 1)} ${dict.units.kmh}`,
+        subtext: `${aDict.kpi.specLabel}: ${Math.round(baselineVmax)} ${dict.units.kmh}`,
+        accent: 'red' as const,
+      },
+      {
+        label: aDict.kpi.drag,
+        value: `${Math.round(liveResult.atTestSpeed.dragForceN).toLocaleString(numLocale)} N`,
+        subtext: `${formatNum(liveResult.atTestSpeed.aeroPowerHp, 1)} ${hpUnit} @ ${Math.round(effectiveSpeedKmh)} ${dict.units.kmh}`,
+        accent: 'amber' as const,
+      },
+      {
+        label: aDict.kpi.downforce,
+        value: `${formatNum(liveResult.atTestSpeed.downforceKgf, 1)} kgf`,
+        subtext: `${Math.round(liveResult.atTestSpeed.downforceN).toLocaleString(numLocale)} N · ${liveResult.frontDownforcePct}/${liveResult.rearDownforcePct}%`,
+        accent: 'blue' as const,
+      },
+      {
+        label: aDict.kpi.powerUsage,
+        value: `${formatNum(liveResult.powerUsagePct, 0)}%`,
+        subtext: `${Math.round(liveResult.atTestSpeed.totalRequiredPowerHp)} / ${liveResult.wheelPowerHp} ${hpUnit}`,
+        accent:
+          liveResult.powerUsagePct > 100
+            ? ('red' as const)
+            : ('emerald' as const),
+      },
+    ],
+    conditions: [
+      `${Math.round(effectiveSpeedKmh)} ${dict.units.kmh}`,
+      `${packageLabel} (Cd ${liveResult.effectiveCd.toFixed(2)})`,
+      `${aDict.controls.wind}: ${activeInputs.windSpeedKmh > 0 ? `+${activeInputs.windSpeedKmh}` : activeInputs.windSpeedKmh} ${dict.units.kmh}`,
+      `${aDict.controls.altitude}: ${activeInputs.altitudeM} m (ρ ${liveResult.airDensityKgM3.toFixed(3)})`,
+    ],
+  });
 
   const coverImage = getPrimaryVehicleImage(vehicle);
   const clampedUsageBarPct = Math.min(100, Math.max(0, liveResult.powerUsagePct));
@@ -344,84 +533,126 @@ export function AeroClient({
   );
 
   return (
-    <div className="flex flex-col gap-5 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)]">
-      {/* LEFT COLUMN: Compact Control Panel */}
-      <aside className="gallery-scrollbar flex flex-col gap-2 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
-        {/* Compact Vehicle Selector + Preview Card */}
-        <div className="rounded-xl border border-silver/15 bg-anthracite p-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="aero-vehicle-select"
-              className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-silver"
-            >
-              {dict.selectVehicle}
-            </label>
-            <Link
-              href={`/${locale}/catalog/${vehicle.slug}`}
-              className="inline-flex items-center gap-1 font-mono text-[10px] text-silver transition-colors hover:text-white"
-            >
-              {dict.inspectDetail}
-              <ArrowUpRight className="h-3 w-3" />
-            </Link>
-          </div>
-
-          <div className="relative mt-1.5">
-            <select
-              id="aero-vehicle-select"
-              value={vehicle.slug}
-              onChange={(e) => handleVehicleChange(e.target.value)}
-              className="min-h-[32px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-1 pl-2.5 pr-7 text-xs font-medium text-white transition-colors focus:border-racing focus:outline-none"
-            >
-              {vehicles.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.slug}
-                  className="bg-carbon text-white"
-                >
-                  {item.brand.name} {item.model} {item.trim} ({item.year})
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-silver"
-              aria-hidden="true"
+    <>
+      <SimulatorCockpitHeader
+        locale={locale}
+        title={aDict.title}
+        backLabel={dict.backToHub}
+        physicsBadge={dict.physicsBadge}
+        rightSlot={
+          <>
+            <ShareTelemetryMenu
+              dict={dict.share}
+              buildShareUrl={buildShareUrl}
+              buildCardPayload={buildCardPayload}
             />
-          </div>
+            <AeroAssumptionsButton dict={aDict.assumptions} />
+          </>
+        }
+      />
 
-          <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-silver/15 bg-carbon/60 p-1.5">
-            <div className="relative aspect-[16/10] w-16 shrink-0 overflow-hidden rounded border border-silver/15 bg-carbon">
-              {coverImage ? (
-                <Image
-                  src={coverImage}
-                  alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
+      <div className="lg:min-h-0 lg:flex-1">
+        <div className="flex flex-col gap-5 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)]">
+          {/* LEFT COLUMN: Compact Control Panel */}
+          <aside className="gallery-scrollbar flex flex-col gap-2 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
+            {/* Compact Vehicle Selector + Preview Card */}
+            <div className="rounded-xl border border-silver/15 bg-anthracite p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="aero-vehicle-select"
+                  className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-silver"
+                >
+                  {dict.selectVehicle}
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingDraft(null);
+                      setCustomModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1 rounded border border-racing/45 bg-racing/15 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-white transition-colors hover:bg-racing"
+                  >
+                    {dict.customVehicle.addButton}
+                  </button>
+                  {vehicle.isCustom && activeCustomDraft ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingDraft(activeCustomDraft);
+                        setCustomModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300 transition-colors hover:text-white"
+                      title={dict.customVehicle.editAction}
+                    >
+                      <Pencil className="h-3 w-3" />
+                      {dict.customVehicle.editAction}
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/${locale}/catalog/${vehicle.slug}`}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-silver transition-colors hover:text-white"
+                    >
+                      {dict.inspectDetail}
+                      <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              <div className="relative mt-1.5">
+                <select
+                  id="aero-vehicle-select"
+                  value={vehicle.slug}
+                  onChange={(e) => handleVehicleChange(e.target.value)}
+                  className="min-h-[32px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-1 pl-2.5 pr-7 text-xs font-medium text-white transition-colors focus:border-racing focus:outline-none"
+                >
+                  <VehicleSelectOptions
+                    customVehicles={customVehicles}
+                    catalogVehicles={catalogVehicles}
+                    customGroupLabel={dict.customVehicle.savedGroup}
+                    catalogGroupLabel={dict.customVehicle.catalogGroup}
+                  />
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-silver"
+                  aria-hidden="true"
                 />
-              ) : (
-                <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
-              )}
-            </div>
+              </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-white">
-                {vehicle.brand.name} {vehicle.model}{' '}
-                <span className="font-normal text-silver">{vehicle.trim}</span>
-              </p>
-              <div className="telemetry-num mt-1 flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
-                <span className="rounded bg-anthracite px-1.5 py-0.5 font-semibold text-white">
-                  Cd {liveResult.effectiveCd.toFixed(2)}
-                </span>
-                <span className="rounded bg-anthracite px-1.5 py-0.5 text-silver">
-                  A {liveResult.frontalAreaM2.toFixed(2)}m²
-                </span>
-                <span className="rounded bg-anthracite px-1.5 py-0.5 text-sky-300">
-                  Cd·A {liveResult.cdAreaM2.toFixed(2)}
-                </span>
+              <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-silver/15 bg-carbon/60 p-1.5">
+                <div className="relative aspect-[16/10] w-16 shrink-0 overflow-hidden rounded border border-silver/15 bg-carbon">
+                  {coverImage ? (
+                    <Image
+                      src={coverImage}
+                      alt={displayTitle}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-white">
+                    {displayTitle}
+                  </p>
+                  <div className="telemetry-num mt-1 flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
+                    <span className="rounded bg-anthracite px-1.5 py-0.5 font-semibold text-white">
+                      Cd {liveResult.effectiveCd.toFixed(2)}
+                    </span>
+                    <span className="rounded bg-anthracite px-1.5 py-0.5 text-silver">
+                      A {liveResult.frontalAreaM2.toFixed(2)}m²
+                    </span>
+                    <span className="rounded bg-anthracite px-1.5 py-0.5 text-sky-300">
+                      Cd·A {liveResult.cdAreaM2.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
 
         {/* Hairline-Divided 4 Aero Controls */}
         <div className="flex flex-col rounded-xl border border-silver/15 bg-anthracite px-3 py-2.5">
@@ -833,5 +1064,18 @@ export function AeroClient({
         </div>
       </div>
     </div>
+      </div>
+
+      <CustomVehicleModal
+        open={customModalOpen}
+        onClose={() => setCustomModalOpen(false)}
+        catalogVehicles={catalogVehicles}
+        savedDrafts={savedDrafts}
+        initialEditDraft={editingDraft}
+        dict={dict.customVehicle}
+        onSave={handleSaveCustom}
+        onDelete={handleDeleteCustom}
+      />
+    </>
   );
 }

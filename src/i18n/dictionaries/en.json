@@ -440,6 +440,69 @@
       "kmh": "km/h",
       "kg": "kg",
       "m": "m"
+    },
+    "customVehicle": {
+      "addButton": "+ Custom Car",
+      "modalTitle": "Create Custom Vehicle (Sandbox)",
+      "editTitle": "Edit Custom Vehicle",
+      "savedGroup": "My Custom Vehicles",
+      "catalogGroup": "Catalog",
+      "cloneLabel": "Template",
+      "clonePlaceholder": "Clone from existing vehicle...",
+      "blankPreset": "From Scratch",
+      "copySuffix": "Tuned",
+      "defaultName": "Custom Build",
+      "editAction": "Edit",
+      "deleteAction": "Delete",
+      "saveAction": "Save & Simulate",
+      "updateAction": "Update & Simulate",
+      "cancel": "Cancel",
+      "advancedToggle": "Advanced Parameters (Optional — Cd, Area, Redline, Gears)",
+      "autoPlaceholder": "Auto (Class)",
+      "fields": {
+        "name": "Vehicle Name",
+        "namePlaceholder": "e.g. Golf 1.5 eTSI Stage 1 or Lightweight GT3",
+        "segment": "Body Style",
+        "drivetrain": "Drivetrain",
+        "engineType": "Engine Type",
+        "power": "Power (HP)",
+        "torque": "Torque (Nm)",
+        "weight": "Weight (kg)",
+        "tireClass": "Tire Class",
+        "brakeType": "Brake System",
+        "frontalArea": "Frontal Area (m²)",
+        "redline": "Redline (RPM)",
+        "gears": "Gears",
+        "finalDrive": "Final Drive"
+      },
+      "segments": {
+        "hatchback": "Hatchback",
+        "sedan": "Sedan",
+        "wagon": "Wagon / Touring",
+        "suv": "SUV",
+        "coupe": "Coupe",
+        "supercar": "Supercar"
+      },
+      "aspirations": {
+        "na": "Naturally Aspirated",
+        "turbo_hybrid": "Turbocharged",
+        "electric": "Hybrid / Electric"
+      },
+      "tires": {
+        "standard": "Standard",
+        "uhp": "UHP",
+        "semi_slick": "Semi-Slick"
+      },
+      "brakes": {
+        "steel": "Steel",
+        "ccb": "Carbon-Ceramic"
+      }
+    },
+    "share": {
+      "button": "Share",
+      "copyLink": "Copy Link",
+      "copied": "Link Copied!",
+      "downloadPng": "Download Telemetry Card (PNG)"
     }
   },
   "brands": {

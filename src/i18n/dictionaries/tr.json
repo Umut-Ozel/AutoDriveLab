@@ -440,6 +440,69 @@
       "kmh": "km/h",
       "kg": "kg",
       "m": "m"
+    },
+    "customVehicle": {
+      "addButton": "+ Özel Araç",
+      "modalTitle": "Özel Araç Oluştur (Sandbox)",
+      "editTitle": "Özel Aracı Düzenle",
+      "savedGroup": "Özel Araçlarım",
+      "catalogGroup": "Katalog",
+      "cloneLabel": "Şablon",
+      "clonePlaceholder": "Mevcut araçtan kopyala...",
+      "blankPreset": "Sıfırdan",
+      "copySuffix": "Modifiye",
+      "defaultName": "Özel Araç",
+      "editAction": "Düzenle",
+      "deleteAction": "Sil",
+      "saveAction": "Kaydet & Test Et",
+      "updateAction": "Güncelle & Test Et",
+      "cancel": "İptal",
+      "advancedToggle": "Gelişmiş Parametreler (Opsiyonel — Cd, Alan, Kesici, Vites)",
+      "autoPlaceholder": "Oto (Sınıf)",
+      "fields": {
+        "name": "Araç Adı",
+        "namePlaceholder": "Örn. Golf 1.5 eTSI Stage 1 veya GT3 RS Hafif",
+        "segment": "Kasa Tipi",
+        "drivetrain": "Çekiş Sistemi",
+        "engineType": "Motor Tipi",
+        "power": "Güç (BG)",
+        "torque": "Tork (Nm)",
+        "weight": "Ağırlık (kg)",
+        "tireClass": "Lastik Sınıfı",
+        "brakeType": "Fren Tipi",
+        "frontalArea": "Ön Alan (m²)",
+        "redline": "Kesici (RPM)",
+        "gears": "Vites Sayısı",
+        "finalDrive": "Son Dişli"
+      },
+      "segments": {
+        "hatchback": "Hatchback",
+        "sedan": "Sedan",
+        "wagon": "Wagon / Touring",
+        "suv": "SUV",
+        "coupe": "Coupe",
+        "supercar": "Supercar"
+      },
+      "aspirations": {
+        "na": "Atmosferik",
+        "turbo_hybrid": "Turbo",
+        "electric": "Hibrit / Elektrik"
+      },
+      "tires": {
+        "standard": "Standart",
+        "uhp": "UHP",
+        "semi_slick": "Semi-Slick"
+      },
+      "brakes": {
+        "steel": "Çelik",
+        "ccb": "Karbon-Seramik"
+      }
+    },
+    "share": {
+      "button": "Paylaş",
+      "copyLink": "Bağlantıyı Kopyala",
+      "copied": "Bağlantı Kopyalandı!",
+      "downloadPng": "Telemetri Kartı İndir (PNG)"
     }
   },
   "brands": {

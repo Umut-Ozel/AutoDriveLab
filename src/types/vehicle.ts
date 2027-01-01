@@ -36,6 +36,17 @@ export interface MeasuredDynoPoint {
   torque_nm: number;
 }
 
+export interface CustomPhysicsOverrides {
+  segment?: 'hatchback' | 'sedan' | 'wagon' | 'suv' | 'coupe' | 'supercar';
+  aspiration?: 'na' | 'turbo_hybrid' | 'electric';
+  tireClass?: 'standard' | 'uhp' | 'semi_slick';
+  brakeType?: 'steel' | 'ccb';
+  cd?: number;
+  frontalAreaM2?: number;
+  gearCount?: number;
+  finalDrive?: number;
+}
+
 /**
  * Maps 1:1 to future Supabase `vehicles.specs` JSONB column.
  */
@@ -56,6 +67,8 @@ export interface VehicleSpecs {
   /** Optional real measured dyno points (prioritized over physics model when present) */
   dyno_curve?: MeasuredDynoPoint[];
   redline_rpm?: number;
+  /** Optional user-defined custom sandbox physics overrides (client-side localStorage/URL) */
+  customPhysics?: CustomPhysicsOverrides;
 }
 
 /**
@@ -90,6 +103,7 @@ export interface Vehicle {
 
 export interface VehicleWithBrand extends Vehicle {
   brand: Brand;
+  isCustom?: boolean;
 }
 
 export interface VehicleFilterParams {

@@ -9,6 +9,7 @@ import {
   sanitizeVehiclePhysics,
   solveAeroEquilibriumVmaxKmh,
   type AspirationType,
+  type VehicleSegment,
 } from './core';
 
 export { computeAirDensity, computeAltitudePowerFactor };
@@ -48,6 +49,7 @@ export interface AeroInputs {
 }
 
 export interface SanitizedAeroContext {
+  segment: VehicleSegment;
   bodyType: BodyType;
   massKg: number;
   powerPs: number;
@@ -82,6 +84,7 @@ export interface AeroPointMetrics {
 }
 
 export interface AeroResult {
+  segment: VehicleSegment;
   bodyType: BodyType;
   aspiration: AspirationType;
   inputs: AeroInputs;
@@ -210,6 +213,7 @@ export function sanitizeAeroInput(
   };
 
   return {
+    segment: phys.segment,
     bodyType: phys.bodyType,
     massKg: phys.massKg,
     powerPs: phys.powerPs,
@@ -285,6 +289,7 @@ export function runAeroSimulation(
 ): AeroResult {
   const ctx = sanitizeAeroInput(vehicle, partialInputs);
   const {
+    segment,
     bodyType,
     massKg,
     powerPs,
@@ -414,6 +419,7 @@ export function runAeroSimulation(
   );
 
   return {
+    segment,
     bodyType,
     aspiration,
     inputs,

@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   ChevronDown,
   LineChart,
+  Pencil,
   RotateCcw,
   Sliders,
   Table2,
@@ -23,21 +24,47 @@ import {
   runAccelerationSimulation,
 } from '@/lib/engineering/simulation';
 import { getEngineCurve } from '@/lib/engineering/dyno';
+import {
+  decodeCustomDraft,
+  encodeCustomDraft,
+  useCustomVehicles,
+  type CustomVehicleDraft,
+} from '@/lib/custom-vehicles';
 import { StudioTelemetryPlaceholder } from '@/components/vehicle/StudioTelemetryPlaceholder';
 import { SimulatorCharts } from './SimulatorCharts';
+import { SimulatorCockpitHeader } from './SimulatorCockpitHeader';
+import { ShareTelemetryMenu } from './ShareTelemetryMenu';
+import { CustomVehicleModal } from './CustomVehicleModal';
+import { VehicleSelectOptions } from './VehicleSelectOptions';
+
+interface AccelShareParams {
+  cv?: string;
+  fd?: string;
+  bal?: string;
+  srpm?: string;
+  cd?: string;
+}
 
 interface SimulatorClientProps {
   vehicles: VehicleWithBrand[];
   initialSlug: string;
+  initialShareParams?: AccelShareParams;
   locale: Locale;
   dict: Dictionary['simulator'];
 }
 
 type NarrowDesktopPanel = 'chart' | 'table';
 
+function parseNumParam(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
 export function SimulatorClient({
-  vehicles,
+  vehicles: catalogVehicles,
   initialSlug,
+  initialShareParams,
   locale,
   dict,
 }: SimulatorClientProps) {
@@ -46,19 +73,49 @@ export function SimulatorClient({
   const numLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
   const hpUnit = locale === 'tr' ? 'BG' : 'HP';
 
-  const [selectedSlug, setSelectedSlug] = useState(initialSlug);
-  const [narrowPanel, setNarrowPanel] = useState<NarrowDesktopPanel>('chart');
-
-  useEffect(() => {
-    setSelectedSlug(initialSlug);
-  }, [initialSlug]);
-
-  const vehicle = useMemo(
-    () => vehicles.find((v) => v.slug === selectedSlug) ?? vehicles[0],
-    [vehicles, selectedSlug]
+  const urlSharedDraft = useMemo(
+    () => decodeCustomDraft(initialShareParams?.cv),
+    [initialShareParams?.cv]
   );
 
-  // Factory defaults for the currently selected vehicle
+  const {
+    savedDrafts,
+    mergedDrafts,
+    customVehicles,
+    allVehicles,
+    upsertDraft,
+    deleteDraft,
+  } = useCustomVehicles(
+    catalogVehicles,
+    useMemo(() => (urlSharedDraft ? [urlSharedDraft] : []), [urlSharedDraft])
+  );
+
+  const [selectedSlug, setSelectedSlug] = useState(
+    urlSharedDraft ? `custom-${urlSharedDraft.id}` : initialSlug
+  );
+  const [narrowPanel, setNarrowPanel] = useState<NarrowDesktopPanel>('chart');
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [editingDraft, setEditingDraft] = useState<CustomVehicleDraft | null>(null);
+
+  useEffect(() => {
+    if (!urlSharedDraft) {
+      setSelectedSlug(initialSlug);
+    }
+  }, [initialSlug, urlSharedDraft]);
+
+  const vehicle = useMemo(
+    () => allVehicles.find((v) => v.slug === selectedSlug) ?? allVehicles[0],
+    [allVehicles, selectedSlug]
+  );
+
+  const activeCustomDraft = useMemo(
+    () =>
+      vehicle.isCustom
+        ? mergedDrafts.find((d) => `custom-${d.id}` === vehicle.slug) ?? null
+        : null,
+    [vehicle, mergedDrafts]
+  );
+
   const factoryDefaults = useMemo(() => {
     const profile = getFactoryDrivetrainProfile(vehicle);
     const curve = getEngineCurve(vehicle);
@@ -75,15 +132,31 @@ export function SimulatorClient({
     };
   }, [vehicle]);
 
-  // Vehicle-keyed sandbox overrides so switching vehicles synchronously resets
-  // sliders with zero stale-state frames from the previous vehicle.
   const [sliderOverrides, setSliderOverrides] = useState<{
     slug: string;
     finalDrivePct: number;
     ballastKg: number;
     shiftRpm: number;
     cd: number;
-  } | null>(null);
+  } | null>(() => {
+    const fd = parseNumParam(initialShareParams?.fd);
+    const bal = parseNumParam(initialShareParams?.bal);
+    const srpm = parseNumParam(initialShareParams?.srpm);
+    const cdVal = parseNumParam(initialShareParams?.cd);
+    if (fd === null && bal === null && srpm === null && cdVal === null) {
+      return null;
+    }
+    return {
+      slug: vehicle.slug,
+      finalDrivePct: fd !== null ? Math.max(80, Math.min(125, fd)) : 100,
+      ballastKg: bal !== null ? Math.max(-200, Math.min(300, bal)) : 0,
+      shiftRpm:
+        srpm !== null
+          ? Math.max(factoryDefaults.minShiftRpm, Math.min(factoryDefaults.redlineRpm, srpm))
+          : factoryDefaults.shiftRpm,
+      cd: cdVal !== null ? Math.max(0.2, Math.min(0.48, cdVal)) : factoryDefaults.cd,
+    };
+  });
 
   const activeOverrides =
     sliderOverrides && sliderOverrides.slug === vehicle.slug
@@ -136,13 +209,25 @@ export function SimulatorClient({
     setSliderOverrides(null);
   };
 
-  // Factory Baseline Simulation
+  const handleSaveCustom = (draft: CustomVehicleDraft) => {
+    const created = upsertDraft(draft);
+    setSelectedSlug(created.slug);
+    setSliderOverrides(null);
+  };
+
+  const handleDeleteCustom = (id: string) => {
+    deleteDraft(id);
+    if (selectedSlug === `custom-${id}`) {
+      setSelectedSlug(catalogVehicles[0].slug);
+      setSliderOverrides(null);
+    }
+  };
+
   const factoryResult = useMemo(
     () => runAccelerationSimulation(vehicle),
     [vehicle]
   );
 
-  // Active (Live) Simulation
   const liveResult = useMemo(
     () =>
       isModified
@@ -195,7 +280,6 @@ export function SimulatorClient({
     return { text, isImprovement };
   };
 
-  // 4-card single-row KPI bar: 0-100, 0-200 (+100-200 subtext), 400m (+trap), Top Speed
   const kpiCards = [
     {
       label: dict.metrics.zeroTo100,
@@ -263,6 +347,77 @@ export function SimulatorClient({
   const effectiveFinalDrive = liveResult.effectiveFinalDrive;
   const effectiveWeight = liveResult.effectiveMassKg;
   const coverImage = getPrimaryVehicleImage(vehicle);
+  const displayTitle = vehicle.isCustom
+    ? vehicle.model
+    : `${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`.trim();
+
+  const buildShareUrl = () => {
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://autodrivelab.vercel.app';
+    const params = new URLSearchParams();
+    params.set('vehicle', vehicle.slug);
+    if (activeCustomDraft) {
+      params.set('cv', encodeCustomDraft(activeCustomDraft));
+    }
+    if (isModified) {
+      if (finalDrivePct !== 100) params.set('fd', String(finalDrivePct));
+      if (ballastKg !== 0) params.set('bal', String(ballastKg));
+      if (shiftRpm !== factoryDefaults.shiftRpm)
+        params.set('srpm', String(shiftRpm));
+      if (Math.abs(cd - factoryDefaults.cd) > 0.001)
+        params.set('cd', cd.toFixed(2));
+    }
+    return `${origin}${pathname}?${params.toString()}`;
+  };
+
+  const buildCardPayload = () => ({
+    filename: `autodrivelab-accel-${vehicle.slug}.png`,
+    moduleTitle: dict.title,
+    vehicleTitle: displayTitle,
+    vehicleSubtitle: `${vehicle.horsepower} ${hpUnit} · ${vehicle.torque_nm} Nm · ${effectiveWeight} ${dict.units.kg} · ${vehicle.specs.drivetrain}`,
+    kpis: [
+      {
+        label: dict.metrics.zeroTo100,
+        value: `${formatTime(liveResult.zeroTo100Sec)} ${dict.units.sec}`,
+        accent: 'red' as const,
+      },
+      {
+        label: dict.metrics.zeroTo200,
+        value: `${formatTime(liveResult.zeroTo200Sec)} ${dict.units.sec}`,
+        subtext:
+          liveResult.hundredTo200Sec !== null
+            ? `100–200: ${formatTime(liveResult.hundredTo200Sec)} ${dict.units.sec}`
+            : undefined,
+        accent: 'blue' as const,
+      },
+      {
+        label: dict.metrics.quarterMile,
+        value: `${formatTime(liveResult.quarterMileSec)} ${dict.units.sec}`,
+        subtext:
+          liveResult.quarterMileTrapKmh !== null
+            ? `${dict.metrics.trapSpeed}: ${Math.round(liveResult.quarterMileTrapKmh)} ${dict.units.kmh}`
+            : undefined,
+        accent: 'amber' as const,
+      },
+      {
+        label: dict.metrics.topSpeed,
+        value: `${liveResult.theoreticalTopSpeedKmh} ${dict.units.kmh}`,
+        subtext:
+          liveResult.topSpeedLimiter === 'redline'
+            ? dict.metrics.redlineLimited
+            : dict.metrics.aeroLimited,
+        accent: 'emerald' as const,
+      },
+    ],
+    conditions: [
+      `Final Drive ${effectiveFinalDrive.toFixed(2)} (${finalDrivePct}%)`,
+      `${dict.sliders.shiftRpm}: ${shiftRpm} RPM`,
+      `Cd ${cd.toFixed(2)}`,
+      `${effectiveWeight} ${dict.units.kg}`,
+    ],
+  });
 
   const gearTableSection = (
     <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-silver/15 bg-anthracite">
@@ -324,360 +479,406 @@ export function SimulatorClient({
   );
 
   return (
-    <div className="flex flex-col gap-5 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)]">
-      {/* LEFT COLUMN: Fixed-Width Control Panel (independently scrollable only on very short screens) */}
-      <aside className="gallery-scrollbar flex flex-col gap-2 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
-        {/* Compact Vehicle Selector + Mini Preview Card */}
-        <div className="rounded-xl border border-silver/15 bg-anthracite p-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="sim-vehicle-select"
-              className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-silver"
-            >
-              {dict.selectVehicle}
-            </label>
-            <Link
-              href={`/${locale}/catalog/${vehicle.slug}`}
-              className="inline-flex items-center gap-1 font-mono text-[10px] text-silver transition-colors hover:text-white"
-            >
-              {dict.inspectDetail}
-              <ArrowUpRight className="h-3 w-3" />
-            </Link>
-          </div>
+    <>
+      <SimulatorCockpitHeader
+        locale={locale}
+        backLabel={dict.backToHub}
+        title={dict.title}
+        physicsBadge={dict.physicsBadge}
+        rightSlot={
+          <ShareTelemetryMenu
+            dict={dict.share}
+            buildShareUrl={buildShareUrl}
+            buildCardPayload={buildCardPayload}
+          />
+        }
+      />
 
-          <div className="relative mt-1.5">
-            <select
-              id="sim-vehicle-select"
-              value={vehicle.slug}
-              onChange={(e) => handleVehicleChange(e.target.value)}
-              className="min-h-[32px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-1 pl-2.5 pr-7 text-xs font-medium text-white transition-colors focus:border-racing focus:outline-none"
-            >
-              {vehicles.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.slug}
-                  className="bg-carbon text-white"
-                >
-                  {item.brand.name} {item.model} {item.trim} ({item.year})
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-silver"
-              aria-hidden="true"
-            />
-          </div>
-
-          {/* Compact Vehicle Summary Strip */}
-          <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-silver/15 bg-carbon/60 p-1.5">
-            <div className="relative aspect-[16/10] w-16 shrink-0 overflow-hidden rounded border border-silver/15 bg-carbon">
-              {coverImage ? (
-                <Image
-                  src={coverImage}
-                  alt={`${vehicle.brand.name} ${vehicle.model} ${vehicle.trim}`}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              ) : (
-                <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-white">
-                {vehicle.brand.name} {vehicle.model}{' '}
-                <span className="font-normal text-silver">{vehicle.trim}</span>
-              </p>
-              <div className="telemetry-num mt-1 flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
-                <span className="rounded bg-anthracite px-1.5 py-0.5 font-semibold text-white">
-                  {vehicle.horsepower} {hpUnit}
-                </span>
-                <span className="rounded bg-anthracite px-1.5 py-0.5 text-silver">
-                  {vehicle.torque_nm} Nm
-                </span>
-                <span className="rounded bg-anthracite px-1.5 py-0.5 text-silver">
-                  {factoryDefaults.massKg} {dict.units.kg}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Sandbox Engineering Controls — hairline-divided compact rows */}
-        <div className="flex flex-col rounded-xl border border-silver/15 bg-anthracite px-3 py-2.5">
-          <div className="flex items-center justify-between gap-2 border-b border-silver/15 pb-2">
-            <div className="flex items-center gap-1.5">
-              <Sliders className="h-3.5 w-3.5 text-racing" />
-              <h2 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white">
-                {dict.controlsTitle}
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={!isModified}
-              title={dict.resetFactory}
-              className={`inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-medium transition-colors ${
-                isModified
-                  ? 'border border-racing bg-racing text-white hover:bg-racing-hover'
-                  : 'cursor-not-allowed border border-silver/15 bg-carbon text-silver/45'
-              }`}
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>{dict.factoryLabel}</span>
-            </button>
-          </div>
-
-          <div className="divide-y divide-silver/10">
-            {/* Slider 1: Final Drive */}
-            <div className="space-y-1 py-2">
+      <div className="lg:min-h-0 lg:flex-1">
+        <div className="flex flex-col gap-5 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[352px_minmax(0,1fr)]">
+          {/* LEFT COLUMN */}
+          <aside className="gallery-scrollbar flex flex-col gap-2 lg:min-h-0 lg:overflow-y-auto lg:pr-0.5">
+            {/* Vehicle Selector + +Custom Button + Preview */}
+            <div className="rounded-xl border border-silver/15 bg-anthracite p-2.5">
               <div className="flex items-center justify-between gap-2">
                 <label
-                  htmlFor="slider-final-drive"
-                  className="text-[11px] font-medium text-silver"
+                  htmlFor="sim-vehicle-select"
+                  className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-silver"
                 >
-                  {dict.sliders.finalDrive}
+                  {dict.selectVehicle}
                 </label>
-                <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
-                  {effectiveFinalDrive.toFixed(2)}{' '}
-                  <span className="text-silver">({finalDrivePct}%)</span>
-                </span>
-              </div>
-              <input
-                id="slider-final-drive"
-                type="range"
-                min={80}
-                max={125}
-                step={1}
-                value={finalDrivePct}
-                onChange={(e) =>
-                  updateSlider({ finalDrivePct: Number(e.target.value) })
-                }
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
-              />
-              <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
-                <span>80%</span>
-                <span>
-                  {dict.factoryLabel}: {factoryDefaults.profile.finalDrive.toFixed(2)}
-                </span>
-                <span>125%</span>
-              </div>
-            </div>
-
-            {/* Slider 2: Weight / Ballast */}
-            <div className="space-y-1 py-2">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="slider-weight"
-                  className="text-[11px] font-medium text-silver"
-                >
-                  {dict.sliders.weight}
-                </label>
-                <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
-                  {effectiveWeight.toLocaleString(numLocale)} {dict.units.kg}
-                  {ballastKg !== 0 && (
-                    <span className="ml-1 text-silver">
-                      ({ballastKg > 0 ? `+${ballastKg}` : ballastKg})
-                    </span>
-                  )}
-                </span>
-              </div>
-              <input
-                id="slider-weight"
-                type="range"
-                min={-200}
-                max={300}
-                step={10}
-                value={ballastKg}
-                onChange={(e) =>
-                  updateSlider({ ballastKg: Number(e.target.value) })
-                }
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
-              />
-              <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
-                <span>-200 {dict.units.kg}</span>
-                <span>
-                  {dict.factoryLabel}: {factoryDefaults.massKg} {dict.units.kg}
-                </span>
-                <span>+300 {dict.units.kg}</span>
-              </div>
-            </div>
-
-            {/* Slider 3: Shift RPM */}
-            <div className="space-y-1 py-2">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="slider-shift-rpm"
-                  className="text-[11px] font-medium text-silver"
-                >
-                  {dict.sliders.shiftRpm}
-                </label>
-                <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
-                  {shiftRpm.toLocaleString(numLocale)} RPM
-                </span>
-              </div>
-              <input
-                id="slider-shift-rpm"
-                type="range"
-                min={factoryDefaults.minShiftRpm}
-                max={factoryDefaults.redlineRpm}
-                step={100}
-                value={shiftRpm}
-                onChange={(e) =>
-                  updateSlider({ shiftRpm: Number(e.target.value) })
-                }
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
-              />
-              <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
-                <span>{factoryDefaults.minShiftRpm}</span>
-                <span>
-                  {dict.factoryLabel}: {factoryDefaults.shiftRpm}
-                </span>
-                <span>{factoryDefaults.redlineRpm}</span>
-              </div>
-            </div>
-
-            {/* Slider 4: Aerodynamic Drag Cd */}
-            <div className="space-y-1 pt-2 pb-0.5">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="slider-cd"
-                  className="text-[11px] font-medium text-silver"
-                >
-                  {dict.sliders.cd}
-                </label>
-                <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
-                  {cd.toFixed(2)}
-                </span>
-              </div>
-              <input
-                id="slider-cd"
-                type="range"
-                min={0.2}
-                max={0.48}
-                step={0.01}
-                value={cd}
-                onChange={(e) => updateSlider({ cd: Number(e.target.value) })}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
-              />
-              <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
-                <span>0.20</span>
-                <span>
-                  {dict.factoryLabel}: {factoryDefaults.cd.toFixed(2)}
-                </span>
-                <span>0.48</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* RIGHT COLUMN: Live Telemetry Area (KPI Bar + Chart & Gear Table) */}
-      <div className="flex min-w-0 flex-col gap-3 lg:h-full lg:min-h-0">
-        {/* Top Strip: 4-Card Single-Row Compact KPI Bar */}
-        <section
-          aria-label="Key Performance Telemetry"
-          className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4"
-        >
-          {kpiCards.map((card) => (
-            <div
-              key={card.label}
-              className="flex flex-col justify-between rounded-xl border border-silver/15 bg-anthracite px-3.5 py-2.5"
-            >
-              <div className="flex items-center justify-between gap-1.5">
-                <p className="truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-silver">
-                  {card.label}
-                </p>
-                {card.delta && (
-                  <span
-                    className={`telemetry-num shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-                      card.delta.isImprovement
-                        ? 'bg-emerald-500/15 text-emerald-400'
-                        : 'bg-racing/20 text-red-400'
-                    }`}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingDraft(null);
+                      setCustomModalOpen(true);
+                    }}
+                    className="rounded border border-racing/45 bg-racing/15 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-racing transition-colors hover:bg-racing hover:text-white"
                   >
-                    {card.delta.text}
-                  </span>
-                )}
+                    {dict.customVehicle.addButton}
+                  </button>
+                  {vehicle.isCustom && activeCustomDraft ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingDraft(activeCustomDraft);
+                        setCustomModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300 transition-colors hover:text-white"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      {dict.customVehicle.editAction}
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/${locale}/catalog/${vehicle.slug}`}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-silver transition-colors hover:text-white"
+                    >
+                      {dict.inspectDetail}
+                      <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-1.5 flex items-baseline gap-1">
-                <span className="telemetry-num font-mono text-xl font-semibold text-white xl:text-2xl">
-                  {card.value}
-                </span>
-                {card.unit && (
-                  <span className="font-mono text-[11px] text-silver">
-                    {card.unit}
-                  </span>
-                )}
+              <div className="relative mt-1.5">
+                <select
+                  id="sim-vehicle-select"
+                  value={vehicle.slug}
+                  onChange={(e) => handleVehicleChange(e.target.value)}
+                  className="min-h-[32px] w-full appearance-none rounded-md border border-silver/20 bg-carbon py-1 pl-2.5 pr-7 text-xs font-medium text-white transition-colors focus:border-racing focus:outline-none"
+                >
+                  <VehicleSelectOptions
+                    customVehicles={customVehicles}
+                    catalogVehicles={catalogVehicles}
+                    customGroupLabel={dict.customVehicle.savedGroup}
+                    catalogGroupLabel={dict.customVehicle.catalogGroup}
+                  />
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-silver"
+                  aria-hidden="true"
+                />
               </div>
 
-              {card.subtext && (
-                <p className="telemetry-num mt-1 truncate font-mono text-[10px] text-silver/80">
-                  {card.subtext}
-                </p>
-              )}
+              {/* Compact Vehicle Summary Strip */}
+              <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-silver/15 bg-carbon/60 p-1.5">
+                <div className="relative aspect-[16/10] w-16 shrink-0 overflow-hidden rounded border border-silver/15 bg-carbon">
+                  {coverImage ? (
+                    <Image
+                      src={coverImage}
+                      alt={displayTitle}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <StudioTelemetryPlaceholder vehicle={vehicle} variant="card" />
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-white">
+                    {displayTitle}
+                  </p>
+                  <div className="telemetry-num mt-1 flex flex-wrap items-center gap-1 font-mono text-[9.5px]">
+                    <span className="rounded bg-anthracite px-1.5 py-0.5 font-semibold text-white">
+                      {vehicle.horsepower} {hpUnit}
+                    </span>
+                    <span className="rounded bg-anthracite px-1.5 py-0.5 text-silver">
+                      {vehicle.torque_nm} Nm
+                    </span>
+                    <span className="rounded bg-anthracite px-1.5 py-0.5 text-silver">
+                      {factoryDefaults.massKg} {dict.units.kg}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-          ))}
-        </section>
 
-        {/* Narrow Desktop Switcher (lg to xl only) to prevent cramping */}
-        <div className="hidden shrink-0 items-center gap-1 self-start rounded-md border border-silver/20 bg-anthracite p-1 lg:inline-flex xl:hidden">
-          <button
-            type="button"
-            onClick={() => setNarrowPanel('chart')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
-              narrowPanel === 'chart'
-                ? 'bg-racing text-white'
-                : 'text-silver hover:text-white'
-            }`}
-          >
-            <LineChart className="h-3.5 w-3.5" />
-            {dict.charts.chartTab}
-          </button>
-          <button
-            type="button"
-            onClick={() => setNarrowPanel('table')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
-              narrowPanel === 'table'
-                ? 'bg-racing text-white'
-                : 'text-silver hover:text-white'
-            }`}
-          >
-            <Table2 className="h-3.5 w-3.5" />
-            {dict.gearTable.title}
-          </button>
-        </div>
+            {/* Sandbox Controls */}
+            <div className="flex flex-col rounded-xl border border-silver/15 bg-anthracite px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-silver/15 pb-2">
+                <div className="flex items-center gap-1.5">
+                  <Sliders className="h-3.5 w-3.5 text-racing" />
+                  <h2 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white">
+                    {dict.controlsTitle}
+                  </h2>
+                </div>
 
-        {/* Main Telemetry Body:
-            - < lg: stacked vertically (chart + table both visible)
-            - lg..xl: single-click toggle between chart & table (zero cramping)
-            - xl+: horizontal 58% / 42% split (chart left, gear table right) */}
-        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 xl:grid xl:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] xl:gap-3">
-          <div
-            className={`min-h-0 ${
-              narrowPanel === 'chart' ? 'block' : 'block lg:hidden xl:block'
-            } lg:h-full`}
-          >
-            <SimulatorCharts
-              result={liveResult}
-              locale={locale}
-              dict={dict}
-              compact
-            />
-          </div>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  disabled={!isModified}
+                  title={dict.resetFactory}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                    isModified
+                      ? 'border border-racing bg-racing text-white hover:bg-racing-hover'
+                      : 'cursor-not-allowed border border-silver/15 bg-carbon text-silver/45'
+                  }`}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>{dict.factoryLabel}</span>
+                </button>
+              </div>
 
-          <div
-            className={`min-h-0 ${
-              narrowPanel === 'table' ? 'block' : 'block lg:hidden xl:block'
-            } lg:h-full`}
-          >
-            {gearTableSection}
+              <div className="divide-y divide-silver/10">
+                {/* Slider 1: Final Drive */}
+                <div className="space-y-1 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="slider-final-drive"
+                      className="text-[11px] font-medium text-silver"
+                    >
+                      {dict.sliders.finalDrive}
+                    </label>
+                    <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
+                      {effectiveFinalDrive.toFixed(2)}{' '}
+                      <span className="text-silver">({finalDrivePct}%)</span>
+                    </span>
+                  </div>
+                  <input
+                    id="slider-final-drive"
+                    type="range"
+                    min={80}
+                    max={125}
+                    step={1}
+                    value={finalDrivePct}
+                    onChange={(e) =>
+                      updateSlider({ finalDrivePct: Number(e.target.value) })
+                    }
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
+                  />
+                  <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
+                    <span>80%</span>
+                    <span>
+                      {dict.factoryLabel}: {factoryDefaults.profile.finalDrive.toFixed(2)}
+                    </span>
+                    <span>125%</span>
+                  </div>
+                </div>
+
+                {/* Slider 2: Weight / Ballast */}
+                <div className="space-y-1 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="slider-weight"
+                      className="text-[11px] font-medium text-silver"
+                    >
+                      {dict.sliders.weight}
+                    </label>
+                    <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
+                      {effectiveWeight.toLocaleString(numLocale)} {dict.units.kg}
+                      {ballastKg !== 0 && (
+                        <span className="ml-1 text-silver">
+                          ({ballastKg > 0 ? `+${ballastKg}` : ballastKg})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <input
+                    id="slider-weight"
+                    type="range"
+                    min={-200}
+                    max={300}
+                    step={10}
+                    value={ballastKg}
+                    onChange={(e) =>
+                      updateSlider({ ballastKg: Number(e.target.value) })
+                    }
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
+                  />
+                  <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
+                    <span>-200 {dict.units.kg}</span>
+                    <span>
+                      {dict.factoryLabel}: {factoryDefaults.massKg} {dict.units.kg}
+                    </span>
+                    <span>+300 {dict.units.kg}</span>
+                  </div>
+                </div>
+
+                {/* Slider 3: Shift RPM */}
+                <div className="space-y-1 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="slider-shift-rpm"
+                      className="text-[11px] font-medium text-silver"
+                    >
+                      {dict.sliders.shiftRpm}
+                    </label>
+                    <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
+                      {shiftRpm.toLocaleString(numLocale)} RPM
+                    </span>
+                  </div>
+                  <input
+                    id="slider-shift-rpm"
+                    type="range"
+                    min={factoryDefaults.minShiftRpm}
+                    max={factoryDefaults.redlineRpm}
+                    step={100}
+                    value={shiftRpm}
+                    onChange={(e) =>
+                      updateSlider({ shiftRpm: Number(e.target.value) })
+                    }
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
+                  />
+                  <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
+                    <span>{factoryDefaults.minShiftRpm}</span>
+                    <span>
+                      {dict.factoryLabel}: {factoryDefaults.shiftRpm}
+                    </span>
+                    <span>{factoryDefaults.redlineRpm}</span>
+                  </div>
+                </div>
+
+                {/* Slider 4: Cd */}
+                <div className="space-y-1 pt-2 pb-0.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="slider-cd"
+                      className="text-[11px] font-medium text-silver"
+                    >
+                      {dict.sliders.cd}
+                    </label>
+                    <span className="telemetry-num font-mono text-[11px] font-semibold text-white">
+                      {cd.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    id="slider-cd"
+                    type="range"
+                    min={0.2}
+                    max={0.48}
+                    step={0.01}
+                    value={cd}
+                    onChange={(e) => updateSlider({ cd: Number(e.target.value) })}
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-silver/25 accent-racing"
+                  />
+                  <div className="flex justify-between font-mono text-[9.5px] text-silver/70">
+                    <span>0.20</span>
+                    <span>
+                      {dict.factoryLabel}: {factoryDefaults.cd.toFixed(2)}
+                    </span>
+                    <span>0.48</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* RIGHT COLUMN */}
+          <div className="flex min-w-0 flex-col gap-3 lg:h-full lg:min-h-0">
+            <section
+              aria-label="Key Performance Telemetry"
+              className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4"
+            >
+              {kpiCards.map((card) => (
+                <div
+                  key={card.label}
+                  className="flex flex-col justify-between rounded-xl border border-silver/15 bg-anthracite px-3.5 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <p className="truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-silver">
+                      {card.label}
+                    </p>
+                    {card.delta && (
+                      <span
+                        className={`telemetry-num shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          card.delta.isImprovement
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-racing/20 text-red-400'
+                        }`}
+                      >
+                        {card.delta.text}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-1.5 flex items-baseline gap-1">
+                    <span className="telemetry-num font-mono text-xl font-semibold text-white xl:text-2xl">
+                      {card.value}
+                    </span>
+                    {card.unit && (
+                      <span className="font-mono text-[11px] text-silver">
+                        {card.unit}
+                      </span>
+                    )}
+                  </div>
+
+                  {card.subtext && (
+                    <p className="telemetry-num mt-1 truncate font-mono text-[10px] text-silver/80">
+                      {card.subtext}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </section>
+
+            {/* Narrow Desktop Switcher */}
+            <div className="hidden shrink-0 items-center gap-1 self-start rounded-md border border-silver/20 bg-anthracite p-1 lg:inline-flex xl:hidden">
+              <button
+                type="button"
+                onClick={() => setNarrowPanel('chart')}
+                className={`inline-flex items-center gap-1.5 rounded px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
+                  narrowPanel === 'chart'
+                    ? 'bg-racing text-white'
+                    : 'text-silver hover:text-white'
+                }`}
+              >
+                <LineChart className="h-3.5 w-3.5" />
+                {dict.charts.chartTab}
+              </button>
+              <button
+                type="button"
+                onClick={() => setNarrowPanel('table')}
+                className={`inline-flex items-center gap-1.5 rounded px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
+                  narrowPanel === 'table'
+                    ? 'bg-racing text-white'
+                    : 'text-silver hover:text-white'
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5" />
+                {dict.gearTable.title}
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 xl:grid xl:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] xl:gap-3">
+              <div
+                className={`min-h-0 ${
+                  narrowPanel === 'chart' ? 'block' : 'block lg:hidden xl:block'
+                } lg:h-full`}
+              >
+                <SimulatorCharts
+                  result={liveResult}
+                  locale={locale}
+                  dict={dict}
+                  compact
+                />
+              </div>
+
+              <div
+                className={`min-h-0 ${
+                  narrowPanel === 'table' ? 'block' : 'block lg:hidden xl:block'
+                } lg:h-full`}
+              >
+                {gearTableSection}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <CustomVehicleModal
+        open={customModalOpen}
+        onClose={() => setCustomModalOpen(false)}
+        catalogVehicles={catalogVehicles}
+        savedDrafts={savedDrafts}
+        initialEditDraft={editingDraft}
+        dict={dict.customVehicle}
+        onSave={handleSaveCustom}
+        onDelete={handleDeleteCustom}
+      />
+    </>
   );
 }
