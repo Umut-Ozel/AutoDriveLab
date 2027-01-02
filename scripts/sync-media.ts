@@ -10,8 +10,8 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 
 const BUCKET_NAME = 'vehicle-images';
 const MEDIA_INBOX_DIR = path.resolve(process.cwd(), 'media-inbox');
-const MAX_WIDTH = 2560;
-const JPEG_QUALITY = 90;
+const MAX_WIDTH = 1600;
+const WEBP_QUALITY = 82;
 const REMOTE_FETCH_TIMEOUT_MS = 20_000;
 const SUPPORTED_EXTENSIONS = new Set([
   '.jpg',
@@ -61,7 +61,7 @@ function buildLabelFromFilename(filename: string): string {
 }
 
 /**
- * Sanitizes filename into a URL-safe lowercase `.jpg` filename.
+ * Sanitizes filename into a URL-safe lowercase `.webp` filename.
  */
 function toStorageFilename(filename: string): string {
   const baseName = path
@@ -71,7 +71,7 @@ function toStorageFilename(filename: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 
-  return `${baseName || 'image'}.jpg`;
+  return `${baseName || 'image'}.webp`;
 }
 
 /**
@@ -212,7 +212,7 @@ function buildRemoteStorageFilename(
     // Fallback below
   }
 
-  return `${prefix}-remote-photo.jpg`;
+  return `${prefix}-remote-photo.webp`;
 }
 
 async function main() {
@@ -321,7 +321,7 @@ async function main() {
         const { data: optimizedBuffer, info } = await sharp(filePath)
           .rotate()
           .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-          .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+          .webp({ quality: WEBP_QUALITY })
           .toBuffer({ resolveWithObject: true });
 
         const resolution = `${info.width}x${info.height}`;
@@ -332,7 +332,7 @@ async function main() {
         const { error: uploadError } = await supabase.storage
           .from(BUCKET_NAME)
           .upload(storagePath, optimizedBuffer, {
-            contentType: 'image/jpeg',
+            contentType: 'image/webp',
             cacheControl: '31536000',
             upsert: true,
           });
@@ -376,7 +376,7 @@ async function main() {
         const { data: optimizedBuffer, info } = await sharp(rawBuffer)
           .rotate()
           .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-          .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+          .webp({ quality: WEBP_QUALITY })
           .toBuffer({ resolveWithObject: true });
 
         const resolution = `${info.width}x${info.height}`;
@@ -388,7 +388,7 @@ async function main() {
         const { error: uploadError } = await supabase.storage
           .from(BUCKET_NAME)
           .upload(storagePath, optimizedBuffer, {
-            contentType: 'image/jpeg',
+            contentType: 'image/webp',
             cacheControl: '31536000',
             upsert: true,
           });
