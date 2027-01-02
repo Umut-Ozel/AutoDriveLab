@@ -13,6 +13,7 @@ import type {
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 
 const CATALOG_PATH = path.resolve(process.cwd(), 'data', 'catalog.json');
+const MEDIA_INBOX_DIR = path.resolve(process.cwd(), 'media-inbox');
 const VALID_BODY_TYPES = new Set<BodyType>(['coupe', 'sedan', 'supercar', 'suv']);
 
 interface CatalogBrand {
@@ -111,6 +112,41 @@ async function loadCatalog(): Promise<CatalogFile> {
   }
 
   return parsed;
+}
+
+async function ensureMediaInboxDirs(
+  vehicles: CatalogVehicle[]
+): Promise<{ createdDirs: number; createdUrlFiles: number }> {
+  await fs.mkdir(MEDIA_INBOX_DIR, { recursive: true });
+
+  let createdDirs = 0;
+  let createdUrlFiles = 0;
+
+  for (const vehicle of vehicles) {
+    const dirPath = path.join(MEDIA_INBOX_DIR, vehicle.slug);
+    let dirExisted = true;
+    try {
+      await fs.access(dirPath);
+    } catch {
+      dirExisted = false;
+      await fs.mkdir(dirPath, { recursive: true });
+      createdDirs++;
+    }
+
+    const urlsPath = path.join(dirPath, 'urls.txt');
+    try {
+      await fs.access(urlsPath);
+    } catch {
+      await fs.writeFile(urlsPath, '', 'utf-8');
+      createdUrlFiles++;
+    }
+
+    if (!dirExisted) {
+      console.log(`  📁 media-inbox/${vehicle.slug}/ (+ urls.txt) oluşturuldu`);
+    }
+  }
+
+  return { createdDirs, createdUrlFiles };
 }
 
 async function main() {
@@ -294,9 +330,12 @@ async function main() {
     }
   }
 
+  console.log('\n📁 media-inbox/ klasörleri kontrol ediliyor...');
+  const inboxSummary = await ensureMediaInboxDirs(catalog.vehicles);
+
   console.log('\n────────────────────────────────────────────────────────');
   console.log(
-    `✅ Senkronizasyon tamamlandı: ${brandsUpserted} marka, ${vehiclesInserted} yeni araç eklendi, ${vehiclesUpdated} mevcut araç güncellendi (görseller korundu).`
+    `✅ Senkronizasyon tamamlandı: ${brandsUpserted} marka, ${vehiclesInserted} yeni araç eklendi, ${vehiclesUpdated} mevcut araç güncellendi (görseller korundu), ${inboxSummary.createdDirs} yeni klasör ve ${inboxSummary.createdUrlFiles} urls.txt oluşturuldu.`
   );
   console.log('────────────────────────────────────────────────────────\n');
 }
